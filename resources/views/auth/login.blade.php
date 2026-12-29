@@ -1,0 +1,11 @@
+<x-sign-in-box :title="__('Sign in')">
+    <form method="post" action="{{ route('login') }}" class="space-y-5">
+        @csrf
+        <x-input name="email" type="email" :label="__('Email')" :value="old('email')" autocomplete="username" required autofocus />
+        <x-input name="password" type="password" :label="__('Password')" autocomplete="current-password" required />
+        <label class="flex min-h-11 items-center gap-3"><input type="checkbox" name="remember" class="size-5"> {{ __('Remember me') }}</label>
+        <button class="button">{{ __('Sign in') }}</button>
+    </form>
+    <p><a class="link" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a></p>
+    <p class="text-soft">{{ __("Accounts are given by the family's administrators.") }}</p>
+</x-sign-in-box>

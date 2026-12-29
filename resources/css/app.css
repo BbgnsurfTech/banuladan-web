@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource/noto-sans/latin-400.css';
+@import '@fontsource/noto-sans/latin-ext-400.css';
+@import '@fontsource/noto-sans/latin-600.css';
+@import '@fontsource/noto-sans/latin-ext-600.css';
+@import '@fontsource/reem-kufi/latin-700.css';
+@import '@fontsource/harmattan/400.css';
+@import '@fontsource/harmattan/700.css';
+@import '@fontsource/alkalami/400.css';
+
+@source '../**/*.blade.php';
+
+@theme {
+    --font-sans: 'Noto Sans', sans-serif;
+    --font-display: 'Reem Kufi', 'Noto Sans', sans-serif;
+    --color-page: light-dark(#fff, #0a2423);
+    --color-ink: light-dark(#102b2b, #eef6f4);
+    --color-soft: light-dark(#4b6463, #a9c4c1);
+    --color-teal: light-dark(#0a6766, #0c4f4f);
+    --color-deep: light-dark(#084f4f, #073939);
+    --color-link: light-dark(#0a6766, #8fd6cf);
+    --color-clay: light-dark(#d98a5f, #e09a72);
+    --color-hot: #c4204b;
+    --color-alert: light-dark(#b01c43, #ff9db3);
+    --color-line: light-dark(#bfd3d1, #2b4f4d);
+    --color-tint: light-dark(#e3f1ef, #12393a);
+}
+
+@layer base {
+    :root { color-scheme: light dark; }
+    body { @apply bg-page text-ink font-sans leading-relaxed; }
+    h1 { @apply font-semibold leading-tight text-3xl sm:text-4xl text-balance; }
+    h2 { @apply font-semibold text-xl; }
+    :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; }
+
+    /* Ajami: right to left, in Nigerian Arabic-script typefaces that carry every Hausa letter. */
+    :root:lang(ha-Arab) { font-size: 112%; }
+    :lang(ha-Arab) { font-family: 'Harmattan', 'Noto Naskh Arabic', sans-serif; }
+    body:lang(ha-Arab) { @apply text-xl leading-loose; }
+    h1:lang(ha-Arab), h2:lang(ha-Arab) { font-family: 'Alkalami', 'Harmattan', sans-serif; font-weight: 400; line-height: 1.7; word-spacing: .4em; }
+}
+
+@layer components {
+    .button { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-hot px-5 py-2 font-semibold text-white hover:brightness-110; }
+    .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }
+    .link { @apply text-link underline underline-offset-4; }
+    .latin { direction: ltr; unicode-bidi: isolate; font-family: 'Noto Sans', sans-serif; @apply block text-sm text-soft; }
+    [dir='rtl'] .latin { text-align: right; }
+}
