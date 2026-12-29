@@ -75,7 +75,7 @@ Once, on your own computer, after switching on SSH, choosing PHP 8.3 or newer, a
 bash deploy/setup.sh
 ```
 
-It writes the settings file on the hosting account and gives GitHub the five secrets it needs. Then open **Actions**, **Test and deploy**, **Run workflow**:
+It connects with an SSH key only. It makes the key, shows you where to add the public half in cPanel, writes the settings file on the hosting account and gives GitHub the five secrets it needs. Then open **Actions**, **Test and deploy**, **Run workflow**:
 
 | Choice | What it does |
 | --- | --- |
@@ -83,7 +83,7 @@ It writes the settings file on the hosting account and gives GitHub the five sec
 | Put the site on the domain | Shows the site at the domain. The old web folder is kept beside it |
 | Go back to the version before | Returns to the previous version. The database stays as it is |
 
-To make the first administrator, sign in to the hosting account over SSH and run `cd "$(cat ~/family-site/current)" && php artisan family:user`. Choose the role `admin`.
+To make the first administrator, sign in with the `ssh` command that the script prints at the end, and run `cd "$(cat ~/family-site/current)" && php artisan family:user`. Choose the role `admin`.
 
 ## Stages
 

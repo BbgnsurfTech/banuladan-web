@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run once on your own computer: bash deploy/setup.sh
-# It gives GitHub its own key to the hosting account and writes the settings file there.
-# Passwords go straight from your keyboard to the hosting account. They are not saved on this computer.
+# It makes an SSH key for GitHub, waits while you add the public half in cPanel, and writes the settings file there.
+# It connects with the key only and never asks for the cPanel password. The private half never goes into the repository.
+# The database and mailbox passwords go straight from your keyboard to the hosting account. They are not saved on this computer.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,21 +22,30 @@ domain="$(ask 'Domain, without https')"
 
 key="$HOME/.ssh/family_site_deploy"
 mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-[ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C 'github-deploy' -f "$key"
+[ -f "$key" ] || ssh-keygen -q -t rsa -b 4096 -N '' -C 'github-deploy' -f "$key"
 
 known="$(ssh-keyscan -p "$port" "$host" 2>/dev/null || true)"
 [ -n "$known" ] || { echo "No answer from $host on port $port. Check the server name, and that SSH access is on in cPanel, Manage Shell."; exit 1; }
 hosts="$(mktemp)"; trap 'rm -f "$hosts"' EXIT
 printf '%s\n' "$known" > "$hosts"
 remote() { # "-n" first keeps ssh away from the keyboard
-    local quiet=(); if [ "$1" = -n ]; then quiet=(-n -o BatchMode=yes); shift; fi
-    ssh ${quiet[@]+"${quiet[@]}"} -i "$key" -p "$port" -o UserKnownHostsFile="$hosts" -o StrictHostKeyChecking=yes "$user@$host" "$@"
+    local quiet=(); if [ "$1" = -n ]; then quiet=(-n); shift; fi
+    ssh ${quiet[@]+"${quiet[@]}"} -i "$key" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -o UserKnownHostsFile="$hosts" -o StrictHostKeyChecking=yes "$user@$host" "$@"
 }
 
 if ! remote -n true 2>/dev/null; then
-    echo; echo "Next, type your cPanel password when it asks. This happens once."
-    remote 'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys' < "$key.pub"
-    remote -n true || { echo "The key was added but does not work yet. In cPanel, SSH Access, Manage SSH Keys, authorize it and run this again."; exit 1; }
+    echo; echo "Add this public key in cPanel. It is safe to show. Copy the whole line:"
+    echo; cat "$key.pub"; echo
+    if command -v pbcopy >/dev/null; then pbcopy < "$key.pub"; echo "It is already copied, so you only paste it."; fi
+    echo "  1. Open SSH Access, Manage SSH Keys, Import Key."
+    echo "  2. Name it github-deploy. Paste into the PUBLIC key box. Leave the private key and passphrase boxes empty. Press Import."
+    echo "  3. Go back to the list, press Manage beside the public key github-deploy, then Authorize."
+    while :; do
+        read -r -p "Press Enter when it says authorized. " _ || exit 1
+        problem="$(remote -n true 2>&1)" && break
+        printf '%s\n' "$problem" | tail -n 1
+        echo "The key does not work yet. Check the cPanel username, and that the key is authorized. Try again, or press Control and C to stop."
+    done
 fi
 echo "GitHub's key works on the hosting account."
 
@@ -104,3 +114,4 @@ fi
 echo
 echo "Done. Open https://github.com/$repo/actions/workflows/deploy.yml and press Run workflow, Update the site."
 echo "When that is green, run it again with Put the site on the domain."
+echo "To sign in to the hosting account yourself, with the same key: ssh -i $key -p $port $user@$host"
