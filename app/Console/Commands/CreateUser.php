@@ -36,7 +36,7 @@ class CreateUser extends Command
 
         $user = new User($data);
         $user->role = Role::from($data['role']);
-        $user->save();
+        $user->forceFill(['approved_at' => now(), 'email_verified_at' => now()])->save();
         $this->info("{$user->name} can now sign in.");
 
         return self::SUCCESS;

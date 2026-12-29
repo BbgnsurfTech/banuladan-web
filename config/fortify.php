@@ -143,7 +143,8 @@ return [
     */
 
     'features' => [
-        // Accounts are created by an administrator or, from stage 2, by invitation.
+        // Accounts open by invitation or after a custodian says yes: see App\Livewire\Join.
+        Features::emailVerification(),
         Features::resetPasswords(),
         Features::updatePasswords(),
     ],

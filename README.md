@@ -1,8 +1,8 @@
 # Banu Ladan
 
-The private family record and platform of the Banu Ladan family, built with Laravel 13, Livewire 4 and Tailwind 4.
+The family record and platform of the Banu Ladan family, built with Laravel 13, Livewire 4 and Tailwind 4.
 
-This repository holds code only. **Never commit relatives' names, lists, photos or spellings.** CSV and Excel files are ignored on purpose, except the invented family in `database/demo`.
+This repository is public and holds code only. The family's own record is private and lives only in the live database. **Never commit relatives' names, lists, photos or spellings.** CSV and Excel files are ignored on purpose, except the invented family in `database/demo`.
 
 ## Run it on a Mac
 
@@ -31,7 +31,7 @@ Open http://localhost:8000 and sign in with `admin@example.com` and the password
 | `php artisan family:import file.csv` | Adds people who are not recorded yet, and lists those who differ |
 | `php artisan family:import file.csv --update` | Also changes people already recorded. Old values stay in the history |
 | `php artisan family:import-spellings file.csv --checked` | Loads Ajami spellings (`word`, `ajami`) that a reader has checked |
-| `php artisan family:user` | Creates a login. Public registration is off |
+| `php artisan family:user` | Creates a login that is let in at once, for the first administrator. Everyone else asks to join on the site |
 | `php artisan test` | Runs the tests |
 
 To load the real list later, run `php artisan migrate:fresh` first so the invented family is gone. That empties the database. Keep the list outside this folder.
@@ -47,7 +47,15 @@ Only `record_id` and `name` are required. The others are `sex` (m, f or empty), 
 - Parents and marriages are links of their own, so one child can belong to two houses.
 - Nobody is assumed to be living or late: `living_status` starts as `unknown`.
 - `citations` say where each record came from. `change_log` keeps every old value and cannot be edited through the models.
-- Relationships are calculated and never typed in (stage 2).
+- Relationships are calculated from parents and marriages (`app/Support/Kinship.php`) and never typed in.
+
+## Accounts and who may do what
+
+- Someone asks to join at `/join`, or opens an invitation made on a relative's page. They see no names until a custodian has matched them with a person and they have confirmed their email.
+- A **custodian** decides for one or more houses, an **elder** for every house, and an **administrator** also chooses who does what (`/access`).
+- Members suggest corrections. Nothing changes until someone who may decide accepts it, and nobody accepts their own.
+- Phone, email, town, address, birth date and "about me" are seen only by their owner until the owner chooses close family or all members. A person can also hide their name.
+- Accounts are for people aged 18 or over.
 
 ## Languages
 
@@ -55,12 +63,32 @@ English, Hausa (`ha`) and Ajami (`ha-Arab`, right to left). Texts are in `lang/h
 
 ## Database
 
-SQLite is enough on your own computer. Use PostgreSQL for the pilot and the live system: set `DB_CONNECTION=pgsql` and the other `DB_` values in `.env`.
+SQLite is enough on your own computer. The live site uses MariaDB, and GitHub runs the tests on both.
+
+## Going live
+
+Every push to `master` is tested on GitHub. If the tests pass, the new version is sent to the hosting account and switched on. The database is copied first, and the site returns to the version before by itself if the new one does not answer.
+
+Once, on your own computer, after switching on SSH, choosing PHP 8.3 or newer, and making a database and a mailbox in cPanel:
+
+```sh
+bash deploy/setup.sh
+```
+
+It writes the settings file on the hosting account and gives GitHub the five secrets it needs. Then open **Actions**, **Test and deploy**, **Run workflow**:
+
+| Choice | What it does |
+| --- | --- |
+| Update the site | Sends the newest version |
+| Put the site on the domain | Shows the site at the domain. The old web folder is kept beside it |
+| Go back to the version before | Returns to the previous version. The database stays as it is |
+
+To make the first administrator, sign in to the hosting account over SSH and run `cd "$(cat ~/family-site/current)" && php artisan family:user`. Choose the role `admin`.
 
 ## Stages
 
-1. **Foundation** (this version): database, sign-in, three languages, import, searchable names.
-2. Tree and accounts: claiming, profiles, privacy, relationships, corrections, custodians.
+1. Foundation (built): database, sign-in, three languages, import, searchable names.
+2. **Tree and accounts** (this version): claiming, profiles, privacy, relationships, corrections, custodians.
 3. Pilot with one house.
 4. Public website, then the skills directory.
 5. Family life: announcements, events, photos, messages.

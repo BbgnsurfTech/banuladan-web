@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Invitation;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+class AcceptInvitation extends Component
+{
+    #[Locked]
+    public string $token = '';
+
+    public string $email = '';
+
+    public string $password = '';
+
+    public string $password_confirmation = '';
+
+    public bool $adult = false;
+
+    public function mount(string $token): void
+    {
+        $this->token = $token;
+        $this->email = Invitation::open($token)?->email ?? '';
+    }
+
+    public function accept()
+    {
+        $this->email = mb_strtolower(trim($this->email));
+        $data = $this->validate([
+            'email' => 'required|email|max:255|unique:users',
+            'password' => ['required', 'confirmed', Password::default()],
+            'adult' => 'accepted',
+        ]);
+
+        $user = DB::transaction(function () use ($data) {
+            $invitation = Invitation::open($this->token);
+            // Deleting first means that two people who press at once cannot both use the link.
+            if (! $invitation || ! Invitation::whereKey($invitation->id)->delete() || User::where('person_id', $invitation->person_id)->exists()) {
+                return null;
+            }
+            $user = new User(['name' => $invitation->person->name, 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
+            $user->person_id = $invitation->person_id;
+            $user->approved_at = now();
+            $user->save();
+
+            return $user;
+        });
+
+        if (! $user) {
+            return null; // the page now says that the link no longer works
+        }
+        rescue(fn () => $user->sendEmailVerificationNotification());
+        Auth::login($user);
+        session()->regenerate();
+
+        return $this->redirectRoute('me');
+    }
+
+    public function render()
+    {
+        return view('livewire.accept-invitation', ['invitation' => Invitation::open($this->token)])->title(__('Your invitation'));
+    }
+}

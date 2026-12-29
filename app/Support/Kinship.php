@@ -1,0 +1,318 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Confidence;
+use App\Models\Marriage;
+use App\Models\ParentLink;
+use App\Models\Person;
+
+/**
+ * Works out how people are related from the parent and marriage links. Nothing here is typed in or stored.
+ * One copy serves a whole request (see AppServiceProvider), and forget() starts it again after a change.
+ */
+class Kinship
+{
+    /** @var array<int, int[]> */
+    private array $parents = [];
+
+    /** @var array<int, int[]> */
+    private array $children = [];
+
+    /** @var array<int, int[]> */
+    private array $spouses = [];
+
+    /** @var array<int, ?string> */
+    private array $sex = [];
+
+    private bool $loaded = false;
+
+    public function forget(): void
+    {
+        $this->loaded = false;
+    }
+
+    private function load(): void
+    {
+        if ($this->loaded) {
+            return;
+        }
+
+        $this->parents = $this->children = $this->spouses = [];
+        $this->sex = Person::orderBy('position')->orderBy('id')->pluck('sex', 'id')->all();
+
+        foreach (ParentLink::where('confidence', '!=', Confidence::Disputed)->orderBy('id')->toBase()->get(['child_id', 'parent_id']) as $link) {
+            $this->parents[$link->child_id][] = (int) $link->parent_id;
+            $this->children[$link->parent_id][] = (int) $link->child_id;
+        }
+        foreach (Marriage::where('confidence', '!=', Confidence::Disputed)->toBase()->get(['first_person_id', 'second_person_id']) as $couple) {
+            $this->spouses[$couple->first_person_id][] = (int) $couple->second_person_id;
+            $this->spouses[$couple->second_person_id][] = (int) $couple->first_person_id;
+        }
+        $this->loaded = true;
+    }
+
+    public function married(int $a, int $b): bool
+    {
+        $this->load();
+
+        return in_array($b, $this->spouses[$a] ?? [], true);
+    }
+
+    /** @return int[] the person's ancestors, without the person */
+    public function ancestors(int $id): array
+    {
+        $this->load();
+
+        return $this->walk($id, $this->parents);
+    }
+
+    /** @return int[] the person's descendants, without the person */
+    public function descendants(int $id): array
+    {
+        $this->load();
+
+        return $this->walk($id, $this->children);
+    }
+
+    private function walk(int $id, array $links): array
+    {
+        $seen = [];
+        $next = $links[$id] ?? [];
+
+        while ($next) {
+            $one = array_shift($next);
+            if ($one !== $id && ! isset($seen[$one])) {
+                $seen[$one] = true;
+                array_push($next, ...($links[$one] ?? []));
+            }
+        }
+
+        return array_keys($seen);
+    }
+
+    /** The forefather with the most descendants. The whole tree starts there, whoever is looking. */
+    public function root(): ?int
+    {
+        $this->load();
+        $best = null;
+        $most = -1;
+
+        foreach (array_keys($this->children) as $id) {
+            if (empty($this->parents[$id]) && ($count = count($this->descendants($id))) > $most) {
+                [$best, $most] = [$id, $count];
+            }
+        }
+
+        return $best ?? array_key_first($this->sex);
+    }
+
+    /** One line from the person up to the root or the top, oldest first. */
+    public function line(int $id, ?int $root = null): array
+    {
+        $paths = $this->paths($id);
+        usort($paths, fn ($a, $b) => [end($b) === $root, count($b)] <=> [end($a) === $root, count($a)]);
+
+        return array_reverse($paths[0]);
+    }
+
+    /**
+     * Everyone a custodian looks after: the head of the house, the descendants, and those married to them.
+     *
+     * @param  int[]  $heads
+     * @return int[]
+     */
+    public function house(array $heads): array
+    {
+        $this->load();
+        $house = $heads;
+        foreach ($heads as $head) {
+            array_push($house, ...$this->descendants($head));
+        }
+        foreach ($house as $id) {
+            array_push($house, ...($this->spouses[$id] ?? []));
+        }
+
+        return array_values(array_unique($house));
+    }
+
+    /** Parents, grandparents, children, grandchildren, brothers and sisters, husband or wife, aunts and uncles, nieces and nephews, first cousins. */
+    public function close(int $a, int $b): bool
+    {
+        if ($a === $b || $this->married($a, $b)) {
+            return true;
+        }
+
+        foreach ($this->links($a, $b) as $link) {
+            if ($link['up'] <= 2 && $link['down'] <= 2) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Every way up from a person. Each one starts with the person. */
+    private function paths(int $id): array
+    {
+        $this->load();
+        $all = [];
+        $climb = function (int $id, array $path) use (&$climb, &$all) {
+            if (in_array($id, $path, true)) {
+                return; // a wrong link that makes a circle must not hang the page
+            }
+            $path[] = $id;
+            $all[] = $path;
+            foreach ($this->parents[$id] ?? [] as $parent) {
+                $climb($parent, $path);
+            }
+        };
+        $climb($id, []);
+
+        return $all;
+    }
+
+    /**
+     * Every line that joins two people, nearest first. "up" counts the steps from the first person to the
+     * shared ancestors, "down" the steps from them to the second person.
+     *
+     * @return array<int, array{up: int, down: int, shared: int[], first: int[], second: int[]}>
+     */
+    public function links(int $a, int $b): array
+    {
+        $found = [];
+
+        foreach ($this->paths($a) as $x) {
+            foreach ($this->paths($b) as $y) {
+                if (end($x) === end($y) && ! array_intersect(array_slice($x, 0, -1), $y)) {
+                    $found[] = [$x, $y];
+                }
+            }
+        }
+        usort($found, fn ($m, $n) => count($m[0]) + count($m[1]) <=> count($n[0]) + count($n[1]));
+
+        $links = [];
+        foreach ($found as [$x, $y]) {
+            $shared = array_pop($x);
+            array_pop($y);
+            $key = implode(',', $x).'|'.implode(',', $y);
+            // A father and a mother shared by the same two lines count as one link.
+            if (isset($links[$key]) && $x && $y) {
+                $links[$key]['shared'][] = $shared;
+            } else {
+                $links[$x && $y ? $key : $key.'|'.$shared] = ['up' => count($x), 'down' => count($y), 'shared' => [$shared], 'first' => $x, 'second' => $y];
+            }
+        }
+
+        return array_values($links);
+    }
+
+    /** What the second person is to the first, for example "first cousin". Null when the record shows no link. */
+    public function term(int $a, int $b): ?string
+    {
+        if ($this->married($a, $b)) {
+            return $this->by($b, __('husband'), __('wife'), __('husband or wife'));
+        }
+        $link = $this->links($a, $b)[0] ?? null;
+
+        return $link ? $this->linkTerm($link, $b) : null;
+    }
+
+    public function linkTerm(array $link, int $person): string
+    {
+        return app()->getLocale() === 'en' ? $this->english($link, $person) : $this->described($link, $person);
+    }
+
+    private function by(?int $id, string $male, string $female, string $unknown): string
+    {
+        $this->load();
+
+        return ['m' => $male, 'f' => $female][$this->sex[$id] ?? ''] ?? $unknown;
+    }
+
+    private function english(array $link, int $person): string
+    {
+        ['up' => $up, 'down' => $down] = $link;
+        $is = fn (string $m, string $f, string $u) => $this->by($person, $m, $f, $u);
+        $great = fn (int $steps) => $steps > 1 ? str_repeat('great-', $steps - 2).'grand' : '';
+
+        if (! $up && ! $down) {
+            return 'the same person';
+        }
+        if (! $up) {
+            return $great($down).$is('son', 'daughter', 'child');
+        }
+        if (! $down) {
+            return $great($up).$is('father', 'mother', 'parent');
+        }
+        if ($up === 1 && $down === 1) {
+            return $is('brother', 'sister', 'brother or sister');
+        }
+        if ($up === 1) {
+            return str_repeat('great-', $down - 2).$is('nephew', 'niece', 'niece or nephew');
+        }
+        if ($down === 1) {
+            return str_repeat('great-', $up - 2).$is('uncle', 'aunt', 'aunt or uncle');
+        }
+
+        $degree = min($up, $down) - 1;
+        $apart = abs($up - $down);
+        $names = [1 => 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+
+        return ($names[$degree] ?? $degree.'th').' cousin'.($apart ? ', '.(['', 'once', 'twice'][$apart] ?? $apart.' times').' removed' : '');
+    }
+
+    /** Hausa says how the link runs, until elders confirm which kinship words the family wants. */
+    private function described(array $link, int $person): string
+    {
+        ['up' => $up, 'down' => $down] = $link;
+        $is = fn (string $m, string $f, string $u) => $this->by($person, $m, $f, $u);
+
+        if (! $up && ! $down) {
+            return __('the same person');
+        }
+        if (! $up) {
+            return match ($down) {
+                1 => $is(__('son'), __('daughter'), __('child')),
+                2 => __('grandchild'),
+                3 => __('great-grandchild'),
+                default => __('descendant :count generations down', ['count' => $down]),
+            };
+        }
+        if (! $down) {
+            return match ($up) {
+                1 => $is(__('father'), __('mother'), __('parent')),
+                2 => __('grandparent'),
+                default => __('ancestor :count generations up', ['count' => $up]),
+            };
+        }
+        if ($up === 1 && $down === 1) {
+            return $is(__('brother'), __('sister'), __('brother or sister'));
+        }
+        if ($up === 1) {
+            $sibling = $this->by(end($link['second']), __('brother'), __('sister'), __('brother or sister'));
+
+            return match ($down) {
+                2 => $is(__('son of a :relative', ['relative' => $sibling]), __('daughter of a :relative', ['relative' => $sibling]), __('child of a :relative', ['relative' => $sibling])),
+                3 => __('grandchild of a :relative', ['relative' => $sibling]),
+                default => __('descendant of a :relative, :count generations down', ['relative' => $sibling, 'count' => $down - 1]),
+            };
+        }
+        if ($down === 1) {
+            $elder = match ($up) {
+                2 => $this->by(end($link['first']), __('father'), __('mother'), __('parent')),
+                3 => __('grandparent'),
+                default => __('ancestor :count generations up', ['count' => $up - 1]),
+            };
+
+            return $is(__('brother of a :relative', ['relative' => $elder]), __('sister of a :relative', ['relative' => $elder]), __('brother or sister of a :relative', ['relative' => $elder]));
+        }
+
+        $degree = min($up, $down) - 1;
+        $apart = abs($up - $down);
+
+        return $is(__('male cousin'), __('female cousin'), __('cousin'))
+            .($degree > 1 ? __(', degree :count', ['count' => $degree]) : '')
+            .($apart ? __(', :count generations apart', ['count' => $apart]) : '');
+    }
+}

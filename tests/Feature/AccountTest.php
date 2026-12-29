@@ -1,0 +1,333 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Role;
+use App\Livewire\AcceptInvitation;
+use App\Livewire\Access;
+use App\Livewire\Join;
+use App\Livewire\MyPage;
+use App\Livewire\People;
+use App\Livewire\PersonPicker;
+use App\Livewire\Requests;
+use App\Livewire\ShowPerson;
+use App\Livewire\SuggestChange;
+use App\Livewire\Waiting;
+use App\Models\Change;
+use App\Models\ChangeRequest;
+use App\Models\Claim;
+use App\Models\Custodian;
+use App\Models\Invitation;
+use App\Models\Marriage;
+use App\Models\ParentLink;
+use App\Models\Person;
+use App\Models\Profile;
+use App\Models\User;
+use App\Notifications\FamilyMail;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AccountTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Person $head;
+
+    private Person $child;
+
+    private Person $grandchild;
+
+    private Person $outsider;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        Notification::fake();
+        $this->head = $this->person(1, 'Musa', 'm');
+        $this->child = $this->person(2, 'Bala', 'm', $this->head);
+        $this->grandchild = $this->person(3, 'Kande', 'f', $this->child);
+        $this->outsider = $this->person(4, 'Zuwa', 'm');
+    }
+
+    private function person(int $no, string $name, ?string $sex, ?Person $parent = null): Person
+    {
+        $person = Person::create(['record_no' => $no, 'name' => $name, 'sex' => $sex, 'position' => $no]);
+        if ($parent) {
+            ParentLink::create(['child_id' => $person->id, 'parent_id' => $parent->id, 'role' => 'father']);
+        }
+
+        return $person;
+    }
+
+    private function user(Role $role = Role::Member, ?Person $person = null, ?Person $house = null): User
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => $role, 'person_id' => $person?->id])->save();
+        if ($house) {
+            Custodian::create(['user_id' => $user->id, 'head_person_id' => $house->id]);
+        }
+
+        return $user->fresh();
+    }
+
+    public function test_an_invitation_opens_one_account_once(): void
+    {
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $this->actingAs($custodian);
+        Livewire::test(ShowPerson::class, ['person' => $this->outsider])->call('invite')->assertForbidden();
+        $link = Livewire::test(ShowPerson::class, ['person' => $this->grandchild])->set('email', 'Kande@example.com')->call('invite')->assertHasNoErrors()->get('link');
+        Notification::assertSentOnDemand(FamilyMail::class);
+        $token = basename($link);
+        $this->assertDatabaseMissing('invitations', ['token' => $token]);
+        auth()->logout();
+
+        $this->get($link)->assertOk()->assertSee('Kande');
+        $page = Livewire::test(AcceptInvitation::class, ['token' => $token])->assertSet('email', 'kande@example.com')
+            ->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->call('accept')->assertHasErrors('adult');
+        $page->set('adult', true)->call('accept')->assertRedirect('/me');
+        $user = User::where('email', 'kande@example.com')->first();
+        $this->assertTrue($user->isMember());
+        $this->assertSame([$this->grandchild->id, Role::Member], [$user->person_id, $user->fresh()->role]);
+        auth()->logout();
+        $this->get($link)->assertOk()->assertDontSee('Kande')->assertSee('no longer works');
+        Livewire::test(AcceptInvitation::class, ['token' => $token])->set('email', 'x@example.com')->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->set('adult', true)->call('accept')->assertNoRedirect();
+        $this->assertGuest();
+    }
+
+    public function test_an_old_invitation_does_not_work(): void
+    {
+        $token = basename(Invitation::issue($this->child, null));
+        $second = basename(Invitation::issue($this->child, null));
+        $this->assertNull(Invitation::open($token));
+        $this->assertNotNull(Invitation::open($second));
+        $this->travel(15)->days();
+        $this->assertNull(Invitation::open($second));
+    }
+
+    public function test_someone_without_an_invitation_sees_no_names_until_a_custodian_agrees(): void
+    {
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $stranger = $this->user(Role::Custodian, null, $this->outsider);
+        Livewire::test(Join::class)->set(['full_name' => 'Kande Bala', 'parents' => 'Bala, Ladi', 'email' => 'new@example.com', 'password' => 'a long secret', 'password_confirmation' => 'a long secret', 'adult' => true])
+            ->call('send')->assertHasNoErrors()->assertRedirect('/waiting');
+        $user = User::where('email', 'new@example.com')->first();
+        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($custodian, FamilyMail::class);
+
+        $this->actingAs($user);
+        foreach (['/people', '/people/1', '/tree', '/related', '/me', '/requests', '/access', '/people/1/suggest'] as $url) {
+            $this->get($url)->assertRedirect('/waiting');
+        }
+        $this->get('/waiting')->assertOk()->assertDontSee('Musa');
+
+        $claim = Claim::first();
+        $this->actingAs($custodian);
+        $page = Livewire::test(Requests::class)->assertSee('Kande Bala')->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
+        $page->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertSee('not confirmed yet');
+        $this->assertFalse($user->fresh()->isMember());
+
+        $verify = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+        $this->actingAs($user->fresh())->get($verify)->assertRedirect();
+
+        $this->actingAs($stranger);
+        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
+        $this->actingAs($custodian);
+        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors();
+        $this->assertSame($this->grandchild->id, $user->fresh()->person_id);
+        $this->actingAs($user->fresh())->get('/people')->assertOk()->assertSee('Musa');
+    }
+
+    public function test_a_refused_person_can_explain_and_ask_again(): void
+    {
+        $user = User::factory()->create(['approved_at' => null]);
+        $claim = Claim::create(['user_id' => $user->id, 'full_name' => 'X', 'parents' => 'Y']);
+        $this->actingAs($this->user(Role::Elder));
+        Livewire::test(Requests::class)->call('refuse', $claim->id)->assertHasErrors()->set('answer.claim-'.$claim->id, 'Who is your grandfather?')->call('refuse', $claim->id)->assertHasNoErrors();
+        $this->actingAs($user->fresh());
+        Livewire::test(Waiting::class)->assertSee('Who is your grandfather?')->set('grandparents', 'Musa')->call('again')->assertSee('Waiting for a custodian');
+        $this->assertSame('waiting', $claim->fresh()->status);
+    }
+
+    public function test_only_the_right_people_open_the_requests_and_access_pages(): void
+    {
+        $this->actingAs($this->user())->get('/requests')->assertForbidden();
+        $this->actingAs($this->user(Role::Elder))->get('/requests')->assertOk();
+        $this->actingAs($this->user(Role::Elder))->get('/access')->assertForbidden();
+        $admin = $this->user(Role::Admin);
+        $member = $this->user();
+        $this->actingAs($admin);
+        Livewire::test(Access::class)->call('setRole', $member->id, 'custodian')->set('head.'.$member->id, $this->child->id)->call('addHouse', $member->id)->assertHasNoErrors();
+        $this->assertTrue($member->fresh()->caresFor($this->grandchild));
+        $this->assertFalse($member->fresh()->caresFor($this->head));
+        Livewire::test(Access::class)->call('setRole', $admin->id, 'member')->assertForbidden();
+        Livewire::test(Access::class)->call('setAccess', $member->id, false);
+        $this->assertFalse($member->fresh()->caresFor($this->grandchild));
+        $this->actingAs($member->fresh())->get('/people')->assertRedirect('/waiting');
+        $this->get('/waiting')->assertSee('switched off');
+    }
+
+    public function test_a_member_decides_who_sees_each_detail(): void
+    {
+        $cousin = $this->person(5, 'Tanko', 'm', $this->person(6, 'Sani', 'm', $this->head));
+        $me = $this->user(Role::Member, $this->grandchild);
+        $close = $this->user(Role::Member, $cousin);
+        $other = $this->user(Role::Member, $this->outsider);
+        $admin = $this->user(Role::Admin);
+
+        $this->actingAs($me);
+        Livewire::test(MyPage::class)
+            ->set('profile.phone', '0800 111')->set('profile.town', 'Kano city')->set('profile.about', 'I like maps')
+            ->set('visible.phone', 'close')->set('visible.town', 'members')->call('save')->assertHasNoErrors()
+            ->set('profile.birth_date', now()->subYears(10)->format('Y-m-d'))->call('save')->assertHasErrors('profile.birth_date');
+
+        $sees = fn (User $user) => $this->actingAs($user)->get('/people/3')->assertOk()->getContent();
+        foreach ([[$me, 1, 1, 1], [$close, 1, 1, 0], [$other, 0, 1, 0], [$admin, 0, 1, 0]] as [$user, $phone, $town, $about]) {
+            $page = $sees($user);
+            $this->assertSame([$phone, $town, $about], [(int) str_contains($page, '0800 111'), (int) str_contains($page, 'Kano city'), (int) str_contains($page, 'I like maps')]);
+        }
+        $this->assertStringNotContainsString('0800', Change::all()->toJson());
+    }
+
+    public function test_a_hidden_name_is_only_seen_by_its_owner_and_custodians(): void
+    {
+        $me = $this->user(Role::Member, $this->grandchild);
+        $other = $this->user(Role::Member, $this->outsider);
+        $this->actingAs($me);
+        Livewire::test(MyPage::class)->set('hidden', true)->call('save');
+
+        $this->actingAs($other);
+        foreach (['/people', '/people/2', '/people/3', '/tree?show=3', '/related?second='.$this->grandchild->id] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('Kande');
+        }
+        $this->get('/people/3/suggest')->assertNotFound();
+        Livewire::test(People::class)->set('search', 'Kande')->assertSee('No one by that name');
+        Livewire::test(PersonPicker::class)->set('search', 'kan')->assertDontSee('Kande')->set('value', $this->grandchild->id)->assertDontSee('Kande');
+        foreach ([$me, $this->user(Role::Custodian, null, $this->head), $this->user(Role::Admin)] as $user) {
+            $this->actingAs($user->fresh())->get('/people/3')->assertSee('Kande');
+            Livewire::test(People::class)->set('search', 'Kande')->assertSee('Kande');
+        }
+        $this->actingAs($this->user(Role::Custodian, null, $this->outsider));
+        $this->get('/people/3')->assertDontSee('Kande');
+    }
+
+    public function test_deleting_an_account_removes_the_details_but_not_the_name(): void
+    {
+        $me = $this->user(Role::Member, $this->grandchild);
+        Profile::create(['user_id' => $me->id, 'phone' => '0800']);
+        $this->actingAs($me);
+        Livewire::test(MyPage::class)->set('delete_password', 'wrong')->call('deleteAccount')->assertHasErrors('delete_password')
+            ->set('delete_password', 'password')->call('deleteAccount')->assertRedirect('/');
+        $this->assertGuest();
+        $this->assertNull(User::find($me->id));
+        $this->assertSame(0, Profile::count());
+        $this->assertNotNull($this->grandchild->fresh());
+
+        $admin = $this->user(Role::Admin);
+        $this->actingAs($admin);
+        Livewire::test(MyPage::class)->set('delete_password', 'password')->call('deleteAccount')->assertHasErrors('delete_password');
+    }
+
+    public function test_a_member_changes_their_password(): void
+    {
+        $this->actingAs($this->user())->from('/me')->put('/user/password', ['current_password' => 'no', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSessionHasErrorsIn('updatePassword', 'current_password');
+        $this->from('/me')->followingRedirects()->put('/user/password', ['current_password' => 'password', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSee('Your password was changed.');
+    }
+
+    private function suggest(Person $person, array $fields): ChangeRequest
+    {
+        Livewire::test(SuggestChange::class, ['person' => $person])->set($fields)->call('send')->assertHasNoErrors()->assertSee('Your suggestion was sent');
+
+        return ChangeRequest::latest('id')->first();
+    }
+
+    public function test_nothing_changes_until_a_custodian_of_the_house_agrees(): void
+    {
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $stranger = $this->user(Role::Custodian, null, $this->outsider);
+        $member = $this->user();
+
+        $this->actingAs($member);
+        $change = $this->suggest($this->child, ['kind' => 'name', 'name' => 'Bala Musa']);
+        Notification::assertSentTo($custodian, FamilyMail::class);
+        Notification::assertNotSentTo($stranger, FamilyMail::class);
+        $this->assertSame('Bala', $this->child->fresh()->name);
+
+        $this->actingAs($stranger);
+        Livewire::test(Requests::class)->assertDontSee('Bala Musa')->call('approve', $change->id)->assertNotFound();
+        $this->actingAs($custodian);
+        Livewire::test(Requests::class)->assertSee('Bala Musa')->call('approve', $change->id)->assertHasNoErrors()->assertDontSee('Bala Musa');
+        $this->assertSame('Bala Musa', $this->child->fresh()->name);
+        $log = Change::latest('id')->first();
+        $this->assertSame([$custodian->id, 'Suggestion '.$change->id, ['name' => 'Bala']], [$log->user_id, $log->reason, $log->before]);
+        Notification::assertSentTo($member, FamilyMail::class);
+    }
+
+    public function test_each_kind_of_correction_changes_the_record(): void
+    {
+        $this->actingAs($this->user(Role::Admin));
+        $do = function (Person $person, array $fields) {
+            $change = $this->suggest($person, $fields);
+
+            return Livewire::test(Requests::class)->call('approve', $change->id);
+        };
+
+        $do($this->child, ['kind' => 'child', 'name' => 'Asabe', 'sex' => 'f'])->assertHasNoErrors();
+        $new = Person::where('name', 'Asabe')->first();
+        $this->assertSame([ChangeRequest::FIRST_NEW_RECORD, 'f', 'father'], [$new->record_no, $new->sex, $new->parents()->first()->pivot->role]);
+        $do($this->child, ['kind' => 'parent', 'role' => 'mother', 'name' => 'Ladi'])->assertHasNoErrors();
+        $this->assertSame(['f', 100002], array_values(Person::where('name', 'Ladi')->first()->only('sex', 'record_no')));
+        $do($this->child, ['kind' => 'parent', 'role' => 'father', 'other' => $this->outsider->id])->assertHasErrors();
+        $do($this->head, ['kind' => 'parent', 'role' => 'father', 'other' => $this->grandchild->id])->assertHasErrors();
+        $this->assertSame(2, ParentLink::where('child_id', $this->child->id)->count());
+
+        $do($this->grandchild, ['kind' => 'spouse', 'other' => $this->outsider->id])->assertHasNoErrors();
+        $this->assertSame('confirmed', Marriage::first()->confidence->value);
+        $do($this->grandchild, ['kind' => 'unlink', 'wrong' => $this->outsider->id])->assertHasNoErrors();
+        $this->assertSame(0, Marriage::count());
+        $do($this->grandchild, ['kind' => 'other_name', 'name' => 'Kandala'])->assertHasNoErrors();
+        $this->assertTrue(Person::search('kandala')->exists());
+        $do($this->outsider, ['kind' => 'late'])->assertHasNoErrors();
+        $do($this->outsider, ['kind' => 'sex', 'sex' => 'f'])->assertHasNoErrors();
+        $this->assertSame(['late', 'f'], [$this->outsider->fresh()->living_status->value, $this->outsider->fresh()->sex]);
+        $do($this->outsider, ['kind' => 'other', 'note' => 'Two people are mixed up'])->assertHasNoErrors();
+
+        Livewire::test(SuggestChange::class, ['person' => $this->child])->set(['kind' => 'child'])->call('send')->assertHasErrors('name');
+        Livewire::test(SuggestChange::class, ['person' => $this->child])->set(['kind' => 'other'])->call('send')->assertHasErrors('note');
+    }
+
+    public function test_a_custodian_can_refuse_or_pass_to_an_elder(): void
+    {
+        $member = $this->user();
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $this->actingAs($member);
+        $first = $this->suggest($this->child, ['kind' => 'late']);
+        $second = $this->suggest($this->child, ['kind' => 'name', 'name' => 'Balarabe']);
+
+        $this->actingAs($custodian);
+        Livewire::test(Requests::class)->set('answer.change-'.$first->id, 'Alhamdulillah, he is well')->call('decline', $first->id)->call('passOn', $second->id)->assertDontSee('Balarabe')
+            ->call('approve', $second->id)->assertNotFound();
+        $this->actingAs($this->user(Role::Elder));
+        Livewire::test(Requests::class)->assertSee('Balarabe')->call('approve', $second->id);
+        $this->assertSame(['refused', 'approved'], [$first->fresh()->status, $second->fresh()->status]);
+        $this->actingAs($member)->get('/me')->assertSee('Alhamdulillah, he is well');
+        $this->assertSame('unknown', $this->child->fresh()->living_status->value);
+    }
+
+    public function test_emails_are_written_in_the_language_of_the_reader(): void
+    {
+        $user = User::factory()->create(['locale' => 'ha-Arab']);
+        app()->setLocale('ha-Arab');
+        foreach ([new VerifyEmail, new FamilyMail(fn () => ['subject' => __('Your invitation'), 'lines' => [__('Your invitation')], 'button' => 'x', 'url' => 'https://example.test'])] as $mail) {
+            $html = (string) $mail->toMail($user)->render();
+            $this->assertStringContainsString('dir="rtl"', $html);
+            $this->assertStringContainsString('https://', str_replace('http://', 'https://', $html));
+        }
+        $this->assertStringContainsString(__('Your invitation'), $html);
+        $this->assertStringNotContainsString('Your invitation', $html);
+    }
+}

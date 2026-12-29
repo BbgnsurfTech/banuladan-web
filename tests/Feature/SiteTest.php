@@ -7,12 +7,15 @@ use App\Models\Change;
 use App\Models\NameSpelling;
 use App\Models\Person;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use LogicException;
+use RuntimeException;
 use Tests\TestCase;
 
 class SiteTest extends TestCase
@@ -34,6 +37,18 @@ class SiteTest extends TestCase
         $this->get('/people')->assertRedirect('/login');
         $this->get('/people/'.$person->record_no)->assertRedirect('/login');
         $this->assertFalse(Route::has('register'));
+    }
+
+    public function test_the_practice_family_and_login_cannot_reach_a_live_site(): void
+    {
+        $this->app['env'] = 'production';
+
+        try {
+            (new DatabaseSeeder)->run();
+            $this->fail('The seeder ran on a live site.');
+        } catch (RuntimeException) {
+            $this->assertSame([0, 0], [User::count(), Person::count()]);
+        }
     }
 
     public function test_signing_in_and_out(): void
@@ -69,12 +84,12 @@ class SiteTest extends TestCase
 
         foreach (['en' => 'ltr', 'ha' => 'ltr', 'ha-Arab' => 'rtl'] as $locale => $dir) {
             $this->withCookie('locale', $locale);
-            foreach (['/', '/login', '/forgot-password'] as $url) {
+            foreach (['/', '/login', '/forgot-password', '/join', '/invitation/wrong'] as $url) {
                 $this->get($url)->assertOk()->assertSee('lang="'.$locale.'" dir="'.$dir.'"', false);
             }
             $this->actingAs($user)->post('/language/'.$locale)->assertRedirect();
             $this->assertSame($locale, $user->fresh()->locale);
-            foreach (['/people', '/people/1', '/people/67'] as $url) {
+            foreach (['/people', '/people/1', '/people/67', '/people/7/suggest', '/tree', '/tree?show=60', '/related?second='.Person::where('record_no', 40)->value('id'), '/me', '/requests', '/access'] as $url) {
                 $this->actingAs($user->fresh())->get($url)->assertOk()->assertSee('lang="'.$locale.'" dir="'.$dir.'"', false);
             }
             auth()->logout();
@@ -85,12 +100,12 @@ class SiteTest extends TestCase
 
     public function test_every_text_on_the_pages_is_translated(): void
     {
-        $files = [...glob(resource_path('views/*.blade.php')), ...glob(resource_path('views/*/*.blade.php')), ...glob(app_path('Livewire/*.php'))];
+        $files = [...File::allFiles(resource_path('views')), ...File::allFiles(app_path())];
         $used = [];
 
         foreach ($files as $file) {
             preg_match_all('/__\(\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"[^"]*")/', file_get_contents($file), $found);
-            array_push($used, ...array_map(fn ($text) => substr($text, 1, -1), $found[1]));
+            array_push($used, ...array_map(fn ($text) => str_replace("\\'", "'", substr($text, 1, -1)), $found[1]));
         }
 
         $this->assertNotEmpty($used);

@@ -2,10 +2,16 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\MembersOnly;
+use App\Notifications\FamilyMail;
+use App\Support\Kinship;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(Kinship::class);
     }
 
     /**
@@ -24,6 +30,20 @@ class AppServiceProvider extends ServiceProvider
     {
         Password::defaults(fn () => app()->isProduction() ? Password::min(10)->uncompromised() : Password::min(8));
         URL::forceHttps(app()->isProduction());
+        // Livewire checks these again on every action, not only when the page opens.
+        Livewire::addPersistentMiddleware([MembersOnly::class]);
+        ResetPassword::toMailUsing(fn ($user, string $token) => FamilyMail::message([
+            'subject' => __('Choose a new password'),
+            'lines' => [__('Use this button to choose a new password. It works for one hour. If you did not ask for it, do nothing.')],
+            'button' => __('Choose a new password'),
+            'url' => route('password.reset', ['token' => $token, 'email' => $user->email]),
+        ]));
+        VerifyEmail::toMailUsing(fn ($user, string $url) => FamilyMail::message([
+            'subject' => __('Confirm your email address'),
+            'lines' => [__('Press the button so that we know this address is yours.')],
+            'button' => __('Confirm my email'),
+            'url' => $url,
+        ]));
         Model::shouldBeStrict(! app()->isProduction());
     }
 }

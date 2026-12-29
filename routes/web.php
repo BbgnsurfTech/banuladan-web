@@ -1,7 +1,17 @@
 <?php
 
+use App\Http\Middleware\MembersOnly;
+use App\Livewire\AcceptInvitation;
+use App\Livewire\Access;
+use App\Livewire\FamilyTree;
+use App\Livewire\Join;
+use App\Livewire\MyPage;
 use App\Livewire\People;
+use App\Livewire\Related;
+use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
+use App\Livewire\SuggestChange;
+use App\Livewire\Waiting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,8 +27,21 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
     return back()->withCookie(cookie()->forever('locale', $locale));
 })->name('language');
 
+Route::middleware('guest')->group(function () {
+    Route::livewire('/join', Join::class)->name('join');
+    Route::livewire('/invitation/{token}', AcceptInvitation::class)->middleware('throttle:30,1')->name('invitation');
+});
+
+Route::livewire('/waiting', Waiting::class)->middleware('auth')->name('waiting');
+
 // Names of relatives are for members only.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people', People::class)->name('people');
     Route::livewire('/people/{person:record_no}', ShowPerson::class)->name('people.show');
+    Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
+    Route::livewire('/tree', FamilyTree::class)->name('tree');
+    Route::livewire('/related', Related::class)->name('related');
+    Route::livewire('/me', MyPage::class)->name('me');
+    Route::livewire('/requests', Requests::class)->name('requests');
+    Route::livewire('/access', Access::class)->name('access');
 });

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Role;
+use App\Models\Person;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
@@ -22,6 +23,6 @@ class DatabaseSeeder extends Seeder
 
         $user = User::firstOrNew(['email' => 'admin@example.com'], ['name' => 'Example admin', 'password' => 'password']);
         $user->role = Role::Admin;
-        $user->save();
+        $user->forceFill(['approved_at' => now(), 'email_verified_at' => now(), 'person_id' => Person::where('record_no', 22)->value('id')])->save();
     }
 }

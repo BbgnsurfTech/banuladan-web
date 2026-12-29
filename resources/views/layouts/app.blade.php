@@ -23,15 +23,23 @@
                     </form>
                 @endforeach
             </div>
-            <nav class="flex items-center gap-4 max-sm:w-full">
+            <nav class="flex w-full flex-wrap items-center gap-x-5" aria-label="{{ __('Pages') }}">
+                @php($here = 'flex min-h-11 items-center underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline')
+                @if (auth()->user()?->isMember())
+                    @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
+                        + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['access' => __('Who does what')] : []))
+                    @foreach ($pages as $page => $text)
+                        <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+                    @endforeach
+                @endif
                 @auth
-                    <a href="{{ route('people') }}" class="flex min-h-11 items-center underline-offset-4 hover:underline">{{ __('Family record') }}</a>
-                    <form method="post" action="{{ route('logout') }}">
+                    <form method="post" action="{{ route('logout') }}" class="ms-auto">
                         @csrf
                         <button class="min-h-11 cursor-pointer underline-offset-4 hover:underline">{{ __('Sign out') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="flex min-h-11 items-center underline-offset-4 hover:underline">{{ __('Sign in') }}</a>
+                    <a href="{{ route('login') }}" class="{{ $here }}">{{ __('Sign in') }}</a>
+                    <a href="{{ route('join') }}" class="{{ $here }}">{{ __('Ask to join') }}</a>
                 @endauth
             </nav>
         </div>

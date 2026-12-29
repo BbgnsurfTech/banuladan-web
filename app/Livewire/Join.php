@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Enums\Role;
+use App\Livewire\Concerns\SlowsDown;
+use App\Models\Claim;
+use App\Models\User;
+use App\Notifications\FamilyMail;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Component;
+
+/** For a relative without an invitation. No name in the record is shown before a custodian says yes. */
+class Join extends Component
+{
+    use SlowsDown;
+
+    public string $full_name = '';
+
+    public string $parents = '';
+
+    public string $grandparents = '';
+
+    public string $phone = '';
+
+    public string $note = '';
+
+    public string $email = '';
+
+    public string $password = '';
+
+    public string $password_confirmation = '';
+
+    public bool $adult = false;
+
+    public function send()
+    {
+        $this->email = mb_strtolower(trim($this->email));
+        $data = $this->validate([
+            'full_name' => 'required|string|max:255',
+            'parents' => 'required|string|max:255',
+            'grandparents' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'note' => 'nullable|string|max:1000',
+            'email' => 'required|email|max:255|unique:users',
+            'password' => ['required', 'confirmed', Password::default()],
+            'adult' => 'accepted',
+        ]);
+        $this->slowDown('join', 10, 'email');
+
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create(['name' => $data['full_name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
+            Claim::create(['user_id' => $user->id, ...collect($data)->only('full_name', 'parents', 'grandparents', 'phone', 'note')->map(fn ($v) => $v ?: null)]);
+
+            return $user;
+        });
+        rescue(fn () => $user->sendEmailVerificationNotification());
+        self::tellDeciders();
+        Auth::login($user);
+        session()->regenerate();
+
+        return $this->redirectRoute('waiting');
+    }
+
+    /** The email says only that someone is waiting, because custodians read it outside the platform. */
+    public static function tellDeciders(): void
+    {
+        FamilyMail::deliver(User::whereNotNull('approved_at')->whereIn('role', [Role::Custodian, Role::Elder, Role::Admin])->get(), fn () => [
+            'subject' => __('Someone asks to join'),
+            'lines' => [__('A relative without an invitation asks to join. Please see if you know them.')],
+            'button' => __('Open the requests'),
+            'url' => route('requests'),
+        ]);
+    }
+
+    public function render()
+    {
+        return view('livewire.join')->title(__('Ask to join'));
+    }
+}

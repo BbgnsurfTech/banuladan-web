@@ -20,6 +20,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::loginView('auth.login');
         Fortify::requestPasswordResetLinkView('auth.forgot-password');
+        Fortify::verifyEmailView(fn () => redirect()->route('waiting'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
 
         RateLimiter::for('login', function (Request $request) {

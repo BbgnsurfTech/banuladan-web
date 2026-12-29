@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Someone in the family record. A person is not a login: see User::person(). */
 class Person extends Model
@@ -21,7 +22,7 @@ class Person extends Model
 
     protected function casts(): array
     {
-        return ['living_status' => LivingStatus::class];
+        return ['living_status' => LivingStatus::class, 'name_hidden' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -50,6 +51,12 @@ class Person extends Model
             ->withPivot('role', 'confidence')->orderBy('people.position');
     }
 
+    /** The login that belongs to this person, if there is one. */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
+    }
+
     public function citations(): HasMany
     {
         return $this->hasMany(Citation::class);
@@ -76,8 +83,35 @@ class Person extends Model
         }
     }
 
+    /** Hidden people are only found by themselves and by those who look after their record. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (! $user->overseesAll()) {
+            $query->where(fn (Builder $q) => $q->where('people.name_hidden', false)
+                ->orWhereIn('people.id', array_filter([$user->person_id, ...$user->house()])));
+        }
+    }
+
+    /** True when the person asked for their name to be hidden and the viewer is not one of those who may see it. */
+    public function concealed(): bool
+    {
+        $viewer = auth()->user();
+
+        return $this->name_hidden && $viewer?->person_id !== $this->id && ! $viewer?->caresFor($this);
+    }
+
+    /** The name in Latin letters, shown under the Ajami one. */
+    public function latinName(): ?string
+    {
+        return app()->getLocale() === 'ha-Arab' && ! $this->concealed() ? $this->name : null;
+    }
+
     public function displayName(): string
     {
+        if ($this->concealed()) {
+            return __('Name hidden');
+        }
+
         return app()->getLocale() === 'ha-Arab' ? NameSpelling::ajami($this->name) : $this->name;
     }
 

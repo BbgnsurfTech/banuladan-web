@@ -22,7 +22,7 @@ class People extends Component
     public function render()
     {
         return view('livewire.people', [
-            'people' => Person::search($this->search)->with('parents')->orderBy('position')->paginate(24),
+            'people' => Person::visibleTo(auth()->user())->search($this->search)->with('parents')->orderBy('position')->paginate(24),
         ])->title(__('Family record'));
     }
 }

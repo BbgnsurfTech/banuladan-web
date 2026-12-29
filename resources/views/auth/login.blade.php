@@ -7,5 +7,5 @@
         <button class="button">{{ __('Sign in') }}</button>
     </form>
     <p><a class="link" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a></p>
-    <p class="text-soft">{{ __("Accounts are given by the family's administrators.") }}</p>
+    <p>{{ __('No account yet?') }} <a class="link" href="{{ route('join') }}">{{ __('Ask to join') }}</a></p>
 </x-sign-in-box>

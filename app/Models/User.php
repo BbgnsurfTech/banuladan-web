@@ -2,23 +2,28 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Role;
+use App\Support\Kinship;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null];
 
     /**
      * Get the attributes that should be cast.
@@ -29,6 +34,7 @@ class User extends Authenticatable implements HasLocalePreference
     {
         return [
             'email_verified_at' => 'datetime',
+            'approved_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
         ];
@@ -38,6 +44,58 @@ class User extends Authenticatable implements HasLocalePreference
     public function person(): BelongsTo
     {
         return $this->belongsTo(Person::class);
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function claim(): HasOne
+    {
+        return $this->hasOne(Claim::class);
+    }
+
+    public function custodianOf(): HasMany
+    {
+        return $this->hasMany(Custodian::class);
+    }
+
+    /** Relatives' names are only shown to members. */
+    public function isMember(): bool
+    {
+        return $this->approved_at !== null;
+    }
+
+    public function overseesAll(): bool
+    {
+        return $this->isMember() && in_array($this->role, [Role::Elder, Role::Admin], true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->isMember() && $this->role === Role::Admin;
+    }
+
+    /** Custodians, elders and administrators decide on requests. */
+    public function decides(): bool
+    {
+        return $this->overseesAll() || ($this->isMember() && $this->role === Role::Custodian);
+    }
+
+    /** @return int[] ids of the people in the houses this custodian looks after */
+    public function house(): array
+    {
+        if ($this->role !== Role::Custodian) {
+            return [];
+        }
+
+        return app(Kinship::class)->house($this->custodianOf()->pluck('head_person_id')->all());
+    }
+
+    public function caresFor(Person $person): bool
+    {
+        return $this->overseesAll() || ($this->decides() && in_array($person->id, $this->house(), true));
     }
 
     public function preferredLocale(): string
