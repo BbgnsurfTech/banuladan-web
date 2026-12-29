@@ -63,6 +63,7 @@ activate() {
     local id="$1" release="$root/releases/$1" old=""
     [ -f "$release/artisan" ] || stop "Release $id did not arrive."
     [ -f "$shared/.env" ] || stop "There is no $shared/.env yet. Run deploy/setup.sh on your own computer first."
+    grep -qx 'APP_ENV=production' "$shared/.env" && grep -qx 'APP_DEBUG=false' "$shared/.env" || stop "The settings file must say APP_ENV=production and APP_DEBUG=false. Anything else would open the practice login or show errors to visitors."
     check_php
     mkdir -p "$shared"/storage/{app/private,framework/cache/data,framework/sessions,framework/views,logs}
     chmod 711 "$root" "$root/releases" "$release"

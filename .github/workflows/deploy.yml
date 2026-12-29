@@ -113,7 +113,7 @@ jobs:
         if: steps.ready.outputs.yes && env.TASK == 'Update the site'
         run: |
           id="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
-          tar -cz --exclude=./.git --exclude=./.github --exclude=./node_modules --exclude=./tests --exclude=./storage --exclude=./database/demo . \
+          tar -cz --exclude=./.git --exclude=./.github --exclude=./node_modules --exclude=./tests --exclude=./storage --exclude=./database/demo --exclude=./database/seeders --exclude=./database/factories . \
             | ssh live "mkdir -p ~/family-site/releases/$id && tar -xzm -C ~/family-site/releases/$id"
           ssh live "PHP_BIN='$PHP_BIN' WEB_DIR='$WEB_DIR' CHECK_URL='$SITE_URL' bash ~/family-site/releases/$id/deploy/server.sh activate $id"
       - name: Put the site on the domain
