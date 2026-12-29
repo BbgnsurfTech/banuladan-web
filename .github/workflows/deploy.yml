@@ -1,0 +1,124 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        default: Update the site
+        options:
+          - Update the site
+          - Put the site on the domain
+          - Go back to the version before
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch' || inputs.task == 'Update the site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        database: [sqlite, mariadb]
+    services:
+      mariadb:
+        image: mariadb:11.4 # the version on the hosting account
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: ./vendor/bin/pint --test
+      - run: php artisan test
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: ${{ matrix.database }}
+          DB_DATABASE: ${{ matrix.database == 'sqlite' && ':memory:' || 'test' }}
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: root
+          DB_PASSWORD: test
+
+  live:
+    needs: test
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '21098' }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      TASK: ${{ inputs.task || 'Update the site' }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      WEB_DIR: ${{ vars.WEB_DIR || 'public_html' }}
+      PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+    steps:
+      - name: Is the hosting account connected?
+        id: ready
+        env:
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
+            echo "::notice::The hosting account is not connected yet, so nothing was sent. Run deploy/setup.sh once on your own computer."
+            exit 0
+          fi
+          echo "yes=1" >> "$GITHUB_OUTPUT"
+      - if: steps.ready.outputs.yes
+        uses: actions/checkout@v6
+      - if: steps.ready.outputs.yes && env.TASK == 'Update the site'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - if: steps.ready.outputs.yes && env.TASK == 'Update the site'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build
+        if: steps.ready.outputs.yes && env.TASK == 'Update the site'
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --no-progress --classmap-authoritative
+          npm ci --ignore-scripts
+          npm run build
+      - name: Unlock the hosting account
+        if: steps.ready.outputs.yes
+        env:
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/key)
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host live\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
+      - name: Send and switch over
+        if: steps.ready.outputs.yes && env.TASK == 'Update the site'
+        run: |
+          id="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          tar -cz --exclude=./.git --exclude=./.github --exclude=./node_modules --exclude=./tests --exclude=./storage --exclude=./database/demo . \
+            | ssh live "mkdir -p ~/family-site/releases/$id && tar -xzm -C ~/family-site/releases/$id"
+          ssh live "PHP_BIN='$PHP_BIN' WEB_DIR='$WEB_DIR' CHECK_URL='$SITE_URL' bash ~/family-site/releases/$id/deploy/server.sh activate $id"
+      - name: Put the site on the domain
+        if: steps.ready.outputs.yes && env.TASK == 'Put the site on the domain'
+        run: ssh live "WEB_DIR='$WEB_DIR' bash -s connect" < deploy/server.sh
+      - name: Go back
+        if: steps.ready.outputs.yes && env.TASK == 'Go back to the version before'
+        run: ssh live "bash -s rollback" < deploy/server.sh
