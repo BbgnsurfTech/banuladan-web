@@ -6,6 +6,7 @@ use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Notifications\FamilyMail;
 use App\Support\Kinship;
+use App\Support\Pictures;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Kinship::class);
+        $this->app->scoped(Pictures::class);
         $this->app->singleton(Settings::class);
     }
 

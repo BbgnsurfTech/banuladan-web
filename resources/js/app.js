@@ -82,4 +82,104 @@ document.addEventListener('alpine:init', () => {
             if (menu.scrollHeight > menu.clientHeight && (box.top < view.top + 40 || box.bottom > view.bottom - 40)) menu.scrollBy({ top: box.top + box.height / 2 - view.top - view.height / 2 });
         },
     }));
+
+    // The invitation as a message that can be changed, copied or taken to WhatsApp.
+    window.Alpine.data('invitation', (messages, language) => ({
+        language,
+        message: messages[language],
+        copied: false,
+        init() {
+            this.$watch('message', () => (this.copied = false));
+        },
+        write() {
+            this.message = messages[this.language];
+        },
+        async copy() {
+            try {
+                await navigator.clipboard.writeText(this.message);
+                this.copied = true;
+            } catch {
+                this.$refs.message.select();
+                this.copied = document.execCommand('copy');
+            }
+        },
+    }));
+
+    // A member cuts a round picture out of a photo. Only the small square is sent, so it also works on a slow connection.
+    window.Alpine.data('picture', () => ({
+        photo: null,
+        zoom: 1,
+        x: 0.5,
+        y: 0.5,
+        held: null,
+        busy: false,
+        wrong: false,
+        async open(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            this.wrong = false;
+            try {
+                const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                Object.assign(this, { photo: true, zoom: 1, x: 0.5, y: 0.5 });
+                this.$root.image = image;
+                this.draw();
+            } catch {
+                this.stop();
+                this.wrong = true;
+            }
+        },
+        draw() {
+            const image = this.$root.image, pen = this.$refs.canvas.getContext('2d');
+            const side = Math.min(image.width, image.height) / this.zoom;
+            const inside = (at, whole) => Math.min(Math.max(at, side / 2 / whole), 1 - side / 2 / whole);
+            this.x = inside(this.x, image.width);
+            this.y = inside(this.y, image.height);
+            pen.fillStyle = '#fff';
+            pen.fillRect(0, 0, 512, 512);
+            pen.imageSmoothingQuality = 'high';
+            pen.drawImage(image, this.x * image.width - side / 2, this.y * image.height - side / 2, side, side, 0, 0, 512, 512);
+        },
+        shift(right, down) {
+            const image = this.$root.image, side = Math.min(image.width, image.height) / this.zoom;
+            this.x -= (right * side) / image.width;
+            this.y -= (down * side) / image.height;
+            this.draw();
+        },
+        hold(event) {
+            this.held = [event.clientX, event.clientY];
+            event.target.setPointerCapture(event.pointerId);
+        },
+        drag(event) {
+            if (!this.held) return;
+            const wide = event.target.clientWidth;
+            this.shift((event.clientX - this.held[0]) / wide, (event.clientY - this.held[1]) / wide);
+            this.held = [event.clientX, event.clientY];
+        },
+        move(event) {
+            const way = { ArrowLeft: [-0.04, 0], ArrowRight: [0.04, 0], ArrowUp: [0, -0.04], ArrowDown: [0, 0.04] }[event.key];
+            if (!way) return;
+            event.preventDefault();
+            this.shift(...way);
+        },
+        stop() {
+            this.photo = null;
+            this.$root.image = null;
+        },
+        async save() {
+            this.busy = true;
+            this.wrong = false;
+            try {
+                if (this.photo) {
+                    const blob = await new Promise((done) => this.$refs.canvas.toBlob(done, 'image/jpeg', 0.88));
+                    await new Promise((done, fail) => this.$wire.upload('picture', new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                }
+                await this.$wire.savePicture();
+                if (!this.$root.querySelector('.error[role=alert]:not([x-show])')) this.stop();
+            } catch {
+                this.wrong = true;
+            }
+            this.busy = false;
+        },
+    }));
 });

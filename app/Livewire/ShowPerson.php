@@ -7,6 +7,7 @@ use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
 use App\Support\Kinship;
+use App\Support\Pictures;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -19,6 +20,9 @@ class ShowPerson extends Component
 
     public string $link = '';
 
+    /** @var array<string, string> the message with the link, in each language */
+    public array $messages = [];
+
     public bool $emailed = false;
 
     /** Makes a link that opens an account for this person. It can be emailed, or copied into a message. */
@@ -28,6 +32,7 @@ class ShowPerson extends Component
         $this->email = mb_strtolower(trim($this->email));
         $this->validate(['email' => 'nullable|email|max:255|unique:users,email']);
         $this->link = Invitation::issue($this->person, auth()->user(), $this->email ?: null);
+        $this->messages = Invitation::messages($this->link, $this->person);
         $this->emailed = $this->email !== '' && Invitation::send($this->email, $this->link);
     }
 
@@ -35,6 +40,14 @@ class ShowPerson extends Component
     {
         abort_unless(auth()->user()->caresFor($this->person), 403);
         $this->person->update(['name_hidden' => $hidden]);
+    }
+
+    /** For a picture that does not belong on a family site. Only those who can see it can take it away. */
+    public function removePicture(): void
+    {
+        abort_unless(auth()->user()->caresFor($this->person) && app(Pictures::class)->of($this->person), 403);
+        Pictures::remove($this->person->user);
+        app()->forgetInstance(Pictures::class);
     }
 
     private function canInvite(): bool
@@ -55,6 +68,7 @@ class ShowPerson extends Component
             'concealed' => $concealed,
             'relation' => $other ? $kinship->term($viewer->person_id, $this->person->id) : null,
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
+            'picture' => app(Pictures::class)->of($this->person),
             'cares' => $viewer->caresFor($this->person),
             'canInvite' => $this->canInvite(),
         ])->title($this->person->displayName());

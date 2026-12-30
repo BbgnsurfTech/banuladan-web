@@ -79,6 +79,8 @@
     .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full bg-brick font-display font-bold text-[#2a1207]; }
     .face.big { @apply size-20 text-3xl sm:size-24 sm:text-4xl; }
 
+    .face.huge { @apply size-52 text-7xl; }
+
     /* Two lines of descent under the ancestor they share. */
     .answer { @apply font-display text-3xl leading-tight font-bold text-balance sm:text-5xl; word-spacing: .12em; }
     .answer:lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; @apply sm:text-4xl; }

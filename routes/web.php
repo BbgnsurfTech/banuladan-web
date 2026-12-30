@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PictureController;
 use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
@@ -54,6 +55,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/related', Related::class)->name('related');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
+    Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
 

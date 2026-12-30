@@ -25,6 +25,7 @@ $account = function (string $name, ?int $record, Role $role) use ($person) {
 $account('Murtala', 9, Role::Custodian)->custodianOf()->create(['head_person_id' => $person(2)->id]);
 $member = $account('Zainab', 8, Role::Member);
 $account('Hamza', 58, Role::Member);
+$account('Asmau', null, Role::Member)->forceFill(['approved_at' => now()])->save();
 
 Claim::create(['user_id' => $account('Khalifa', null, Role::Member)->id, 'full_name' => 'Aliyu Khalifa', 'parents' => 'Idris, Talatu', 'grandparents' => 'Ishaq, Nasir']);
 ChangeRequest::create(['person_id' => $person(7)->id, 'user_id' => $member->id, 'kind' => 'child', 'details' => ['name' => 'Bashir', 'sex' => 'm']]);

@@ -29,19 +29,21 @@ class Profile extends Model
         return Audience::tryFrom($this->audiences[$part] ?? '') ?? Audience::OnlyMe;
     }
 
+    public function shows(string $part, User $viewer): bool
+    {
+        $person = $this->user->person_id;
+
+        return filled($this->$part) && ($viewer->id === $this->user_id || match ($this->audience($part)) {
+            Audience::OnlyMe => false,
+            Audience::Close => $viewer->person_id && $person && app(Kinship::class)->close($viewer->person_id, $person),
+            Audience::Members => true,
+        });
+    }
+
     /** @return array<string, string> the parts this viewer may see */
     public function seenBy(User $viewer): array
     {
-        $own = $viewer->id === $this->user_id;
-        $person = $this->user->person_id;
-        $close = $own || ($viewer->person_id && $person && app(Kinship::class)->close($viewer->person_id, $person));
-
-        return collect(self::PARTS)
-            ->filter(fn ($part) => filled($this->$part) && match ($this->audience($part)) {
-                Audience::OnlyMe => $own,
-                Audience::Close => $close,
-                Audience::Members => true,
-            })
+        return collect(self::PARTS)->filter(fn ($part) => $this->shows($part, $viewer))
             ->mapWithKeys(fn ($part) => [$part => $part === 'birth_date' ? $this->birth_date->format('d/m/Y') : $this->$part])->all();
     }
 }

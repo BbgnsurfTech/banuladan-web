@@ -25,10 +25,14 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use App\Support\HowTo;
+use App\Support\Pictures;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -372,6 +376,67 @@ class AccountTest extends TestCase
         $this->assertStringContainsString("Call <i>me\n", $email->getTextBody());
         $this->assertStringContainsString('https://example.test/?a=1&b=2', $email->getTextBody());
         $this->assertCount(1, $email->getAttachments());
+    }
+
+    public function test_a_picture_is_only_shown_to_those_the_member_chose(): void
+    {
+        $this->app->useStoragePath($folder = sys_get_temp_dir().'/family-test-'.bin2hex(random_bytes(6)));
+        File::makeDirectory($folder.'/framework/views', 0755, true);
+        Storage::fake('local');
+        $owner = $this->user(person: $this->child);
+        $close = $this->user(person: $this->grandchild);
+        $far = $this->user(person: $this->outsider);
+        $sees = function (User $viewer, bool $yes) use (&$url) {
+            $this->app->forgetScopedInstances();
+            $answer = $this->actingAs($viewer)->get($url);
+            $yes ? $answer->assertOk()->assertHeader('Content-Type', 'image/jpeg') : $answer->assertNotFound();
+            $page = $this->get('/people/'.$this->child->id)->assertOk();
+            $yes ? $page->assertSee($url, false) : $page->assertDontSee($url, false);
+        };
+
+        $page = Livewire::actingAs($owner)->test(MyPage::class);
+        $page->set('picture', UploadedFile::fake()->image('me.png', 600, 900))->call('savePicture')->assertHasErrors('picture_for');
+        $page->set('picture', UploadedFile::fake()->create('me.jpg', 10, 'text/html'))->set('picture_for', 'me')->call('savePicture')->assertHasErrors('picture');
+        $page->set('picture', UploadedFile::fake()->image('me.png', 600, 900))->call('savePicture')->assertHasNoErrors();
+        $first = $owner->profile()->value('picture');
+        $this->assertSame([Pictures::SIZE, Pictures::SIZE], array_slice(getimagesize(Pictures::path($first)), 0, 2));
+        $url = route('picture', $first);
+        $sees($owner, true);
+        $sees($close, false);
+
+        Livewire::actingAs($owner)->test(MyPage::class)->set('picture_for', 'close')->call('savePicture')->assertHasNoErrors();
+        $sees($close, true);
+        $sees($far, false);
+
+        Livewire::actingAs($owner)->test(MyPage::class)->set('picture_for', 'members')->call('savePicture');
+        // Saving the rest of the page leaves the choice for the picture alone.
+        Livewire::actingAs($owner)->test(MyPage::class)->set('profile.town', 'Example')->call('save')->assertHasNoErrors();
+        $sees($far, true);
+        $this->child->update(['name_hidden' => true]);
+        $this->app->forgetScopedInstances();
+        $this->actingAs($far)->get($url)->assertNotFound();
+        $this->child->update(['name_hidden' => false]);
+        $far->forceFill(['approved_at' => null])->save();
+        $this->actingAs($far)->get($url)->assertRedirect();
+        auth()->logout();
+        $this->get($url)->assertRedirect('/login');
+
+        // Another picture replaces the file, and a custodian of the house can take it away.
+        Livewire::actingAs($owner)->test(MyPage::class)->set('picture', UploadedFile::fake()->image('new.jpg', 300, 200))->call('savePicture');
+        $second = $owner->profile()->value('picture');
+        $this->assertFileDoesNotExist(Pictures::path($first));
+        $this->app->forgetScopedInstances();
+        Livewire::actingAs($close)->test(ShowPerson::class, ['person' => $this->child])->call('removePicture')->assertForbidden();
+        $this->app->forgetScopedInstances();
+        Livewire::actingAs($this->user(Role::Custodian, house: $this->head))->test(ShowPerson::class, ['person' => $this->child])->call('removePicture')->assertOk();
+        $this->assertFileDoesNotExist(Pictures::path($second));
+
+        Livewire::actingAs($owner->fresh())->test(MyPage::class)->set('picture_for', 'me')->set('picture', UploadedFile::fake()->image('last.jpg', 300, 200))->call('savePicture');
+        $last = Pictures::path($owner->profile()->value('picture'));
+        $this->assertFileExists($last);
+        Livewire::actingAs($owner->fresh())->test(MyPage::class)->set('delete_password', 'password')->call('deleteAccount');
+        $this->assertFileDoesNotExist($last);
+        File::deleteDirectory($folder);
     }
 
     public function test_the_first_administrator_is_made_from_the_command_line(): void

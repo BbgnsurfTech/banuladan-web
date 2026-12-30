@@ -8,6 +8,7 @@ use App\Models\Custodian;
 use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -33,7 +34,58 @@ class Access extends Component
 
     public string $link = '';
 
+    /** @var array<string, string> the message with the link, in each language */
+    public array $messages = [];
+
     public bool $emailed = false;
+
+    /** The account that is being joined to a name, and the name. */
+    public ?int $joining = null;
+
+    public ?int $name = null;
+
+    /** My page sends an administrator here to join their own account. */
+    public function mount(): void
+    {
+        if ($user = User::find((int) request()->query('join'))) {
+            $this->search = $user->email;
+            $this->startJoining($user->id);
+        }
+    }
+
+    public function startJoining(?int $id): void
+    {
+        $this->reset('name');
+        $this->resetErrorBag();
+        $this->joining = $id;
+    }
+
+    /** For an account that was made without a name, or that got the wrong one. An administrator can also do this for themselves. */
+    public function joinName(): void
+    {
+        $user = User::whereNotNull('approved_at')->findOrFail($this->joining);
+        $this->validate(['name' => 'required|exists:people,id'], ['name.required' => __('First find this person in the family record.')]);
+        $person = Person::findOrFail($this->name);
+        if (User::where('person_id', $person->id)->whereKeyNot($user->id)->exists()) {
+            throw ValidationException::withMessages(['name' => __('This person already has an account.')]);
+        }
+        if ($person->living_status === LivingStatus::Late) {
+            throw ValidationException::withMessages(['name' => __('This person is recorded as late.')]);
+        }
+        DB::transaction(function () use ($user, $person) {
+            $user->forceFill(['person_id' => $person->id])->save();
+            // Nothing is left to decide or to open for this name.
+            $user->claim()->where('status', 'waiting')->update(['status' => 'approved', 'decided_by_id' => auth()->id()]);
+            Invitation::where('person_id', $person->id)->delete();
+        });
+        $this->startJoining(null);
+    }
+
+    public function removeName(int $id): void
+    {
+        User::findOrFail($id)->forceFill(['person_id' => null])->save();
+        $this->startJoining(null);
+    }
 
     /** Someone who has no account yet can be given a task at once. It starts when they open the link. */
     public function invite(): void
@@ -50,7 +102,9 @@ class Access extends Component
         if ($this->task === 'custodian' && ! $this->house) {
             throw ValidationException::withMessages(['house' => __('Choose the house that this custodian looks after.')]);
         }
-        $this->link = Invitation::issue($person, auth()->user(), $this->email ?: null, Role::from($this->task), $this->task === 'custodian' ? $this->house : null);
+        $head = $this->task === 'custodian' ? Person::findOrFail($this->house) : null;
+        $this->link = Invitation::issue($person, auth()->user(), $this->email ?: null, Role::from($this->task), $head?->id);
+        $this->messages = Invitation::messages($this->link, $person, Role::from($this->task), $head);
         $this->emailed = $this->email !== '' && Invitation::send($this->email, $this->link);
         $this->reset('guest', 'email', 'house');
     }

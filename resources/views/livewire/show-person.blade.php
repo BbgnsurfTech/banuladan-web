@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
         <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
         <div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
-            <x-face :name="$person->displayName()" big />
+            <x-face :name="$person->displayName()" :$picture big />
             <div>
                 <h1>{{ $person->displayName() }}</h1>
                 @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
@@ -87,11 +87,7 @@
         <section class="card">
             <h2>{{ __('For custodians') }}</h2>
             @if ($link)
-                <div class="note mt-4 space-y-2" role="status">
-                    <p>{{ $emailed ? __('The invitation was sent. You can also send this link yourself:') : __('Send this link to them yourself, for example on WhatsApp:') }}</p>
-                    <p class="font-semibold break-all" dir="ltr">{{ $link }}</p>
-                    <p>{{ __('It works once, for 14 days, and is not shown again.') }}</p>
-                </div>
+                <x-invitation class="mt-4" :$messages :$emailed />
             @elseif ($canInvite)
                 <form wire:submit="invite" class="mt-4 space-y-4">
                     <x-input name="email" type="email" :label="__('Their email, if you have it')" wire:model="email" autocomplete="off" />
@@ -100,6 +96,7 @@
             @elseif ($person->user)
                 <p class="mt-2">{{ __('This person has an account.') }}</p>
             @endif
+            @if ($picture && auth()->user()->person_id !== $person->id) <p class="mt-4"><button class="button-plain" wire:click="removePicture" wire:confirm="{{ __('Remove the picture of this person?') }}">{{ __('Remove their picture') }}</button></p> @endif
             <p class="mt-4"><button class="button-plain" wire:click="setHidden({{ $person->name_hidden ? 'false' : 'true' }})">{{ $person->name_hidden ? __('Show this name to members again') : __('Hide this name from members') }}</button></p>
         </section>
     @endif

@@ -6,13 +6,14 @@
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <x-face :name="$person?->displayName() ?? auth()->user()->name" big />
+            <x-face :name="$person?->displayName() ?? auth()->user()->name" :picture="$face" big />
             <div>
                 <p>{{ __('My page') }}</p>
                 <h1>{{ $person?->displayName() ?? auth()->user()->name }}</h1>
                 @if ($latin = $person?->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
                 @if ($person) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div>
-                @else <p class="mt-1 text-lg">{{ __('Your account is not joined to a name in the record.') }}</p> @endif
+                @else <p class="mt-1 text-lg">{{ __('Your account is not joined to a name in the record.') }}
+                    @if (auth()->user()->isAdmin()) <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('admin.access', ['join' => auth()->id()]) }}">{{ __('Join it to my name') }}</a> @else {{ __('An administrator can do that for you.') }} @endif</p> @endif
             </div>
         </div>
         @if ($person)
@@ -27,6 +28,45 @@
 <x-relief />
 <div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="space-y-8">
+    <section class="panel" id="picture" x-data="picture" x-on:keydown.escape="stop()">
+        <h2>{{ __('My picture') }}</h2>
+        <div class="mt-4 grid items-start gap-6 sm:grid-cols-[13rem_minmax(0,1fr)]">
+            <div>
+                <div x-show="! photo"><x-face :name="$person?->displayName() ?? auth()->user()->name" :picture="$face" class="huge" /></div>
+                <div x-show="photo" x-cloak wire:ignore>
+                    <canvas x-ref="canvas" width="512" height="512" tabindex="0" role="img" aria-label="{{ __('Your picture. Drag it, or use the arrow keys, to choose the part that shows.') }}" class="size-52 cursor-move touch-none rounded-full border-4 border-clay"
+                        @pointerdown="hold($event)" @pointermove="drag($event)" @pointerup="held = null" @pointercancel="held = null" @keydown="move($event)"></canvas>
+                    <label for="zoom" class="mt-3 block text-soft">{{ __('Larger or smaller') }}</label>
+                    <input id="zoom" type="range" min="1" max="4" step="0.05" x-model.number="zoom" @input="draw()" class="min-h-11 w-52 accent-teal">
+                </div>
+            </div>
+            <form @submit.prevent="save()" class="space-y-5">
+                <div>
+                    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" class="peer sr-only" @change="open($event)">
+                    <label for="photo" class="button-plain peer-focus-visible:outline-3 peer-focus-visible:outline-clay">{{ $face ? __('Choose another photo') : __('Choose a photo') }}</label>
+                    <p class="mt-2 text-soft" x-show="photo" x-cloak>{{ __('Drag the picture until your face is in the middle.') }}</p>
+                    <p class="error" role="alert" x-show="wrong" x-cloak>{{ __('This picture could not be used. Try another one.') }}</p>
+                    @error('picture') <p class="error" role="alert">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="picture_for" class="mb-1 block font-semibold">{{ __('Who may see my picture') }}</label>
+                    <select id="picture_for" class="field" wire:model="picture_for">
+                        <option value="" disabled>{{ __('Choose') }}</option>
+                        @foreach (App\Enums\Audience::cases() as $audience) <option value="{{ $audience->value }}">{{ $audience->label() }}</option> @endforeach
+                    </select>
+                    @error('picture_for') <p class="error" role="alert">{{ $message }}</p> @enderror
+                </div>
+                <p class="text-soft">{{ __('Visitors without an account never see it.') }}</p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button class="button disabled:opacity-60" :disabled="busy" @if (! $face) x-show="photo" x-cloak @endif><span x-show="! busy">{{ __('Save my picture') }}</span><span x-show="busy" x-cloak>{{ __('Working on it') }}</span></button>
+                    <button type="button" class="link min-h-11 cursor-pointer" x-show="photo" x-cloak @click="stop()">{{ __('Cancel') }}</button>
+                    @if ($face) <button type="button" class="link min-h-11 cursor-pointer" x-show="! photo" wire:click="removePicture" wire:confirm="{{ __('Remove your picture?') }}">{{ __('Remove my picture') }}</button> @endif
+                    <span role="status">{{ in_array(session('status'), [__('Your picture is saved.'), __('Your picture is removed.')], true) ? session('status') : '' }}</span>
+                </div>
+            </form>
+        </div>
+    </section>
+
     <form wire:submit="save" class="panel space-y-5">
         <h2>{{ __('About me') }}</h2>
         <p class="text-soft">{{ __('All of this is optional. Only you see it until you choose someone else.') }} {{ __('Close family means parents, grandparents, children, grandchildren, brothers and sisters, husband or wife, aunts and uncles, nieces and nephews, and first cousins.') }}</p>

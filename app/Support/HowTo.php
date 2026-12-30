@@ -50,7 +50,7 @@ class HowTo
             'invite' => ['title' => __('Bring a relative in with a link'), 'page' => 'people', 'steps' => [
                 __('Open {Names}, look for your relative and open their page. Write a parent\'s name too if many people have the same name.'),
                 __('Under {For custodians}, write their email if you have it, and press {Make an invitation}.'),
-                __('Copy the link and send it to that person only, for example on WhatsApp.'),
+                __('Press {Open WhatsApp}, choose that person and send the message. You can change the words first.'),
                 __('They open the link, write their email and choose a password. They are in at once.'),
             ], 'note' => __('A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.')],
             'let-in' => ['title' => __('Answer someone who asks to join'), 'page' => 'requests', 'steps' => [
@@ -96,7 +96,7 @@ class HowTo
             'custodian' => ['title' => __('Invite a custodian'), 'page' => 'admin.access', 'steps' => [
                 __('Open {Access and custodians}. Under {Who do you invite?}, look for the person.'),
                 __('At {Task}, choose {Custodian}. Then choose the head of the house they look after.'),
-                __('Press {Make the invitation}, and send them the link if it was not emailed.'),
+                __('Press {Make the invitation}, then {Open WhatsApp} to send them the message with the link.'),
                 __('When they open the link and choose a password, they are custodian at once.'),
             ], 'note' => __('A custodian looks after the head you choose and everyone who descends from them. You can add more houses later.')],
             'task' => ['title' => __('Change the task of someone who has an account'), 'page' => 'admin.access', 'steps' => [
@@ -104,6 +104,11 @@ class HowTo
                 __('Choose their new task at {Task}. It is saved at once.'),
                 __('For a custodian, also choose the head of the house and press {Add this house}.'),
             ], 'note' => __('A new administrator first needs an account as a member. Then choose {Administrator}. Give this task to few people, because they can change everything and download the whole record.')],
+            'join' => ['title' => __('Join an account to a name'), 'page' => 'admin.access', 'steps' => [
+                __('Open {Access and custodians} and find the account under {People with an account}. It can be your own.'),
+                __('Press {Join to a name}. If the name is wrong, press {Change the name}.'),
+                __('Look for the person, choose the right one and press {Join to this name}.'),
+            ], 'note' => __('The account then shows how its owner is related to everyone, and their page in the record belongs to them.')],
             'switch-off' => ['title' => __('Switch off someone\'s access'), 'page' => 'admin.access', 'steps' => [
                 __('Find them under {People with an account} and press {Switch off their access}.'),
                 __('They can no longer read the record. Their name stays in it, and you can switch their access on again.'),
@@ -145,6 +150,11 @@ class HowTo
                 __('Choose for each detail who may see it. Until you choose, only you see it.'),
                 __('Press {Save}.'),
             ]],
+            'picture' => ['title' => __('Add your picture'), 'page' => 'me', 'steps' => [
+                __('Open {My page}. Under {My picture}, press {Choose a photo}.'),
+                __('Drag the picture until your face is in the middle. You can make it larger or smaller.'),
+                __('Choose who may see it, and press {Save my picture}.'),
+            ], 'note' => __('Visitors without an account never see it. You can change or remove it at any time.')],
             'suggest' => ['title' => __('Correct a mistake in the record'), 'page' => 'people', 'steps' => [
                 __('Open the page of the person and press {Suggest a correction}.'),
                 __('Choose what should change, and write how you know it.'),

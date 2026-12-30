@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Support\Kinship;
+use App\Support\Pictures;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -38,6 +39,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'password' => 'hashed',
             'role' => Role::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (User $user) => Pictures::erase($user->profile?->picture));
     }
 
     /** The one record in the family tree that this login belongs to, once a custodian confirms it. */

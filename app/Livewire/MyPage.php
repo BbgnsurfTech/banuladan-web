@@ -8,13 +8,25 @@ use App\Models\ChangeRequest;
 use App\Models\Person;
 use App\Models\Profile;
 use App\Models\User;
+use App\Support\Pictures;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use RuntimeException;
 
 /** What a member tells about themselves, and who may see it. */
 class MyPage extends Component
 {
+    use WithFileUploads;
+
+    /** The browser sends a small square that the member cut out of their photo. */
+    public $picture = null;
+
+    /** Empty until the member has chosen who sees their picture. */
+    public string $picture_for = '';
+
     public array $profile = [];
 
     public array $visible = [];
@@ -30,6 +42,7 @@ class MyPage extends Component
             $this->profile[$part] = $part === 'birth_date' ? $profile->birth_date?->format('Y-m-d') : $profile->$part;
             $this->visible[$part] = $profile->audience($part)->value;
         }
+        $this->picture_for = $profile->picture ? $profile->audience('picture')->value : '';
         $this->hidden = (bool) auth()->user()->person?->name_hidden;
     }
 
@@ -47,12 +60,48 @@ class MyPage extends Component
 
         Profile::updateOrCreate(['user_id' => auth()->id()], [
             ...collect(Profile::PARTS)->mapWithKeys(fn ($part) => [$part => ($data['profile'][$part] ?? null) ?: null]),
-            'audiences' => collect($data['visible'])->only(Profile::PARTS)->all(),
+            'audiences' => [...auth()->user()->profile?->audiences ?? [], ...collect($data['visible'])->only(Profile::PARTS)->all()],
         ]);
         if ($person = auth()->user()->person) {
             $person->update(['name_hidden' => $this->hidden]);
         }
         session()->now('status', __('Saved.'));
+    }
+
+    /** Saves a new picture, or only who sees the one that is there. */
+    public function savePicture(): void
+    {
+        $user = auth()->user();
+        $this->validate([
+            'picture' => [Rule::requiredIf(! $user->profile?->picture), 'nullable', 'image', 'mimes:jpg,png,webp', 'max:4096', 'dimensions:max_width=4096,max_height=4096'],
+            'picture_for' => ['required', Rule::enum(Audience::class)],
+        ], [
+            'picture_for.required' => __('Choose who may see your picture.'),
+            ...array_fill_keys(['picture.required', 'picture.image', 'picture.mimes', 'picture.max', 'picture.dimensions'], __('This picture could not be used. Try another one.')),
+        ]);
+        // Who sees it comes first, so a new picture is never shown to more people than the member chose.
+        Profile::updateOrCreate(['user_id' => $user->id], ['audiences' => [...$user->profile?->audiences ?? [], 'picture' => $this->picture_for]]);
+
+        if ($this->picture) {
+            try {
+                Pictures::keep($user->refresh(), $this->picture);
+            } catch (RuntimeException $e) {
+                report($e);
+                throw ValidationException::withMessages(['picture' => __('This picture could not be used. Try another one.')]);
+            }
+            $this->picture->delete();
+            $this->reset('picture');
+        }
+        $user->refresh();
+        session()->now('status', __('Your picture is saved.'));
+    }
+
+    public function removePicture(): void
+    {
+        Pictures::remove(auth()->user());
+        $this->reset('picture', 'picture_for');
+        auth()->user()->refresh();
+        session()->now('status', __('Your picture is removed.'));
     }
 
     /** Removes the login and everything the member told about themselves. The name stays in the family record. */
@@ -79,6 +128,7 @@ class MyPage extends Component
     {
         return view('livewire.my-page', [
             'person' => auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null,
+            'face' => auth()->user()->profile?->picture ? route('picture', auth()->user()->profile->picture) : null,
             'suggestions' => ChangeRequest::where('user_id', auth()->id())->with('person')->latest('id')->limit(20)->get(),
         ])->title(__('My page'));
     }

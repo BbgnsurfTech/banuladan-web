@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Anthropic\Client;
+use App\Enums\LivingStatus;
 use App\Enums\Role;
 use App\Livewire\AcceptInvitation;
 use App\Livewire\Admin\Access;
@@ -15,10 +16,12 @@ use App\Livewire\Admin\Notifications;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
 use App\Livewire\Join;
+use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use App\Support\Backup;
+use App\Support\Pictures;
 use App\Support\Settings;
 use App\Support\Swap;
 use App\Support\Updates;
@@ -124,6 +127,11 @@ class AdminTest extends TestCase
         $page = Livewire::test(Access::class)->set('guest', $this->child->id)->set('house', $this->head->id)->set('email', 'bala@example.com')->call('invite')->assertHasNoErrors();
         $link = $page->get('link');
         $page->assertSee($link)->assertSee('Musa');
+        foreach (['en', 'ha', 'ha-Arab'] as $language) {
+            $this->assertStringContainsString($link, $page->get('messages')[$language]);
+        }
+        $this->assertStringContainsString('Hello Bala,', $page->get('messages')['en']);
+        $this->assertStringContainsString('the house of Musa', $page->get('messages')['en']);
         Notification::assertSentOnDemand(FamilyMail::class);
 
         auth()->logout();
@@ -196,6 +204,44 @@ class AdminTest extends TestCase
         $this->assertSame('{"a":1}', File::get($this->folder.'/app/private/front-page.json'));
         $this->assertNotNull(collect(Backup::all())->firstWhere('why', 'restore'), 'What was there is copied first.');
         $this->assertGuest();
+    }
+
+    public function test_pictures_are_in_the_backup(): void
+    {
+        Pictures::keep($this->admin, UploadedFile::fake()->image('me.jpg', 300, 300));
+        $file = Pictures::path($this->admin->profile()->value('picture'));
+        $name = Backup::make('manual');
+        File::delete($file);
+        Backup::restore(Backup::path($name));
+
+        $this->assertFileExists($file);
+    }
+
+    public function test_an_administrator_joins_an_account_to_a_name(): void
+    {
+        $this->get('/me')->assertSee(route('admin.access', ['join' => $this->admin->id]));
+        $page = Livewire::withQueryParams(['join' => $this->admin->id])->test(Access::class)->assertSet('joining', $this->admin->id);
+        $page->call('joinName')->assertHasErrors('name');
+        $page->set('name', $this->head->id)->call('joinName')->assertHasNoErrors()->assertSet('joining', null);
+        $this->assertSame($this->head->id, $this->admin->refresh()->person_id);
+
+        $other = $this->user(Role::Member);
+        $page->call('startJoining', $other->id)->set('name', $this->head->id)->call('joinName')->assertHasErrors('name');
+        $this->child->update(['living_status' => LivingStatus::Late]);
+        $page->set('name', $this->child->id)->call('joinName')->assertHasErrors('name');
+        $this->child->update(['living_status' => LivingStatus::Unknown]);
+        Invitation::issue($this->child, $this->admin, null);
+        $page->call('joinName')->assertHasNoErrors();
+        $this->assertSame($this->child->id, $other->refresh()->person_id);
+        $this->assertSame(0, Invitation::count());
+
+        $page->call('removeName', $other->id);
+        $this->assertNull($other->refresh()->person_id);
+
+        $waiting = $this->user(Role::Member);
+        $waiting->forceFill(['approved_at' => null])->save();
+        $page->call('startJoining', $waiting->id)->set('name', $this->child->id)->call('joinName')->assertNotFound();
+        $this->assertNull($waiting->refresh()->person_id);
     }
 
     public function test_a_damaged_backup_changes_nothing(): void

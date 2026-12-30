@@ -7,12 +7,7 @@
     <section class="panel mt-8">
         <h2>{{ __('Invite a custodian or a member') }}</h2>
         <p class="mt-1 text-soft">{{ __('Choose someone in the record. They get a link that opens their account, and their task starts at once.') }}</p>
-        @if ($link)
-            <div class="note mt-4" role="status">
-                <p>{{ $emailed ? __('The invitation was emailed. You can also copy the link into a message:') : __('Copy this link into a message to them. It works once, for 14 days, and is not shown again:') }}</p>
-                <p class="mt-2 font-semibold break-all select-all" dir="ltr">{{ $link }}</p>
-            </div>
-        @endif
+        @if ($link) <x-invitation class="mt-4" :$messages :$emailed /> @endif
         <form wire:submit="invite" class="mt-5 grid items-start gap-5 md:grid-cols-2">
             <div>
                 <livewire:person-picker wire:model.live="guest" :label="__('Who do you invite?')" key="guest" />
@@ -61,7 +56,9 @@
                         <div class="min-w-0">
                         <p class="text-lg font-semibold"><bdi>{{ $user->name }}</bdi> @if ($self) ({{ __('You') }}) @endif</p>
                         <p class="break-all text-soft"><bdi>{{ $user->email }}</bdi></p>
-                        @if ($user->person) <p><a class="link" href="{{ route('people.show', $user->person) }}">{{ $user->person->displayName() }}</a></p> @endif
+                        @if ($user->person) <p><a class="link" href="{{ route('people.show', $user->person) }}">{{ $user->person->displayName() }}</a></p>
+                        @else <p class="text-soft">{{ __('Not joined to a name in the record') }}</p> @endif
+                        @if ($user->isMember() && $joining !== $user->id) <p><button class="link min-h-11 cursor-pointer" wire:click="startJoining({{ $user->id }})">{{ $user->person ? __('Change the name') : __('Join to a name') }}</button></p> @endif
                         </div>
                     </div>
                     @unless ($self)
@@ -73,6 +70,17 @@
                         </div>
                     @endunless
                 </div>
+                @if ($joining === $user->id && $user->isMember())
+                    <form wire:submit="joinName" class="mt-4 max-w-md space-y-3 border-t border-line pt-4" wire:key="join-{{ $user->id }}">
+                        <livewire:person-picker wire:model="name" :label="__('Who is this in the family record?')" :key="'name-'.$user->id" />
+                        @error('name') <p class="error" role="alert">{{ $message }}</p> @enderror
+                        <div class="flex flex-wrap items-center gap-4">
+                            <button class="button">{{ __('Join to this name') }}</button>
+                            <button type="button" class="link min-h-11 cursor-pointer" wire:click="startJoining(null)">{{ __('Cancel') }}</button>
+                            @if ($user->person) <button type="button" class="link min-h-11 cursor-pointer" wire:click="removeName({{ $user->id }})" wire:confirm="{{ __('Take this name off the account?') }}">{{ __('Take the name off') }}</button> @endif
+                        </div>
+                    </form>
+                @endif
                 @if ($user->role === App\Enums\Role::Custodian)
                     <div class="mt-4 border-t border-line pt-4">
                         <p class="font-semibold">{{ __('Looks after the house of') }}</p>
