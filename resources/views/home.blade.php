@@ -1,23 +1,106 @@
+@php($family = ['family' => config('family.name')])
+@php($light = 'inline-flex min-h-11 items-center rounded-lg border-2 border-white px-5 py-2 font-semibold hover:bg-white/10')
 <x-page>
-    <section class="bg-teal text-white">
-        <div class="mx-auto flex max-w-6xl flex-col-reverse gap-8 px-4 py-10 md:flex-row md:items-center md:justify-between md:py-20">
-            <div>
-                <h1 class="max-w-2xl sm:text-5xl">{{ __('The private home of the :family family', ['family' => config('family.name')]) }}</h1>
-                <p class="mt-5 max-w-xl text-lg">{{ __('Find your name, see your parents, brothers, sisters and children, and help keep the record right for those who come after us.') }}</p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    @auth
-                        <a href="{{ route('tree') }}" class="button">{{ __('Open the family tree') }}</a>
-                    @else
-                        <a href="{{ route('login') }}" class="button">{{ __('Sign in') }}</a>
-                        <a href="{{ route('join') }}" class="inline-flex min-h-11 items-center rounded-lg border border-white px-5 py-2 font-semibold hover:bg-white/10">{{ __('Ask to join') }}</a>
-                    @endauth
+    <section class="hero">
+        <div class="mx-auto max-w-6xl px-4 pt-10 md:pt-16">
+            <div class="flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 class="display max-w-2xl text-4xl sm:text-5xl lg:text-6xl">{{ $front->text('title') ?? ($branches->count() > 1 ? __('One family, :count branches', ['count' => $branches->count()]) : __('The home of the :family family', $family)) }}</h1>
+                    <p class="mt-5 max-w-xl text-lg">{{ $front->text('intro') ?? __('Find your name, see how you are related to everyone else, and help keep the record right for those who come after us.') }}</p>
+                    <div class="mt-7 flex flex-wrap gap-3">
+                        @if ($member)
+                            <a href="{{ route('tree') }}" class="button">{{ __('Open the family tree') }}</a>
+                            <a href="{{ route('people') }}" class="{{ $light }}">{{ __('Find a name') }}</a>
+                            <a href="{{ route('related') }}" class="{{ $light }}">{{ __('Compare two relatives') }}</a>
+                        @elseif (auth()->check())
+                            <a href="{{ route('waiting') }}" class="button">{{ __('See your request') }}</a>
+                        @else
+                            <a href="{{ route('join') }}" class="button">{{ __('Ask to join') }}</a>
+                            <a href="{{ route('login') }}" class="{{ $light }}">{{ __('Sign in') }}</a>
+                        @endif
+                    </div>
                 </div>
+                <img src="{{ asset('brand/logo.webp') }}" alt="{{ __('Logo of the :family family', $family) }}" width="800" height="800" class="size-36 shrink-0 md:size-64 lg:size-76">
             </div>
-            <img src="{{ asset('brand/logo.webp') }}" alt="{{ __('Logo of the :family family', ['family' => config('family.name')]) }}" width="800" height="800" class="size-40 shrink-0 md:size-72 lg:size-88">
         </div>
+        @if ($branches->isNotEmpty())
+            <div class="wall mx-auto mt-8 max-w-6xl md:px-4">
+                @foreach ($branches as $branch)
+                    @if ($member)
+                        <a href="{{ route('tree', ['show' => $branch->record_no]) }}" class="tower"><i></i><span>{{ $branch->displayName() }}</span></a>
+                    @else
+                        <div class="tower"><i></i><span>{{ $front->names($branch) ? $branch->displayName() : '' }}</span></div>
+                    @endif
+                @endforeach
+            </div>
+        @endif
     </section>
-    <section class="mx-auto max-w-6xl px-4 py-10">
-        <h2>{{ __('Members only') }}</h2>
-        <p class="mt-2 max-w-xl">{{ __("Relatives' names can only be seen after signing in.") }}</p>
+    <svg class="relief" aria-hidden="true"><defs><pattern id="relief" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M3 43L23 8 43 43M13 43l10-17 10 17" fill="none" stroke="#fff" stroke-width="3"/></pattern></defs><rect width="100%" height="46" fill="url(#relief)"/></svg>
+    @if ($branches->isNotEmpty())
+        <div class="bg-brick pb-4 text-[#2a1207]"><p class="mx-auto max-w-6xl px-4">
+            {{ $front->text('caption') ?? __('Each tower is one branch of the family.') }}
+            {{ $member ? __('Choose one to open that branch.') : __('Members can open each one after signing in.') }}
+        </p></div>
+    @endif
+
+    <div class="mx-auto max-w-6xl space-y-14 px-4 py-12 md:py-16">
+        @if ($story = $front->story())
+            <section>
+                <h2 class="display">{{ $front->text('story_title') ?? __('The story of the family') }}</h2>
+                @if ($intro = $front->text('story_intro')) <p class="mt-3 max-w-2xl">{{ $intro }}</p> @endif
+                <ol class="steps">
+                    @foreach ($story as $step) <li><h3>{{ $step['title'] }}</h3>{{ $step['text'] }}</li> @endforeach
+                </ol>
+            </section>
+        @endif
+
+        @if ($member && $branches->isNotEmpty())
+            @php($branches->load('children'))
+            <section>
+                <h2 class="display">{{ __('Choose your family') }}</h2>
+                <p class="mt-3 max-w-2xl">{{ $front->text('choose_intro') ?? __('Start from one of the branches, then pick the house you come from.') }}</p>
+                <div class="mt-5 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($branches as $branch)
+                        @if ($branch->children_count)
+                            <details name="branch" class="rounded-lg border border-line">
+                                <summary class="min-h-11 cursor-pointer px-4 py-2.5 font-semibold">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('children recorded: :count', ['count' => $branch->children_count]) }}</span></summary>
+                                <div class="flex flex-wrap gap-2 px-4 pb-4">
+                                    @foreach ($branch->children as $house)
+                                        <a href="{{ route('tree', ['show' => $house->record_no]) }}" class="inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-1.5 hover:bg-tint">{{ $house->displayName() }}</a>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @else
+                            <a href="{{ route('people.show', $branch) }}" class="block min-h-11 rounded-lg border border-line px-4 py-2.5 font-semibold hover:bg-tint">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('no children recorded yet') }}</span></a>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <div class="grid gap-10 md:grid-cols-2">
+            @if ($names)
+                <section>
+                    <p class="display text-5xl sm:text-6xl">{{ number_format($names) }}</p>
+                    <p class="mt-3 max-w-xl">{{ $front->text('count_note') ?? __('names recorded so far. Some houses have sent fuller lists than others, and every house can add to its own.') }}</p>
+                </section>
+            @endif
+            <section>
+                <h2 class="display">{{ __('What visitors see') }}</h2>
+                <p class="mt-3 max-w-xl">{{ __('This page, and how to join. Names and details of living relatives stay inside, for confirmed members only.') }}</p>
+            </section>
+        </div>
+    </div>
+
+    <section class="bg-teal text-white">
+        <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+            <h2 class="display">{{ __('How a relative joins') }}</h2>
+            <ol class="steps">
+                <li><h3>{{ __('Say who you are') }}</h3>{{ __('Open the invitation a relative sent you, or ask to join with the names of your parents.') }}</li>
+                <li><h3>{{ __('Confirm your email') }}</h3>{{ __('Press the button in the message we send you.') }}</li>
+                <li><h3>{{ __('Be recognised') }}</h3>{{ __('A custodian of the family confirms that it is really you.') }}</li>
+                <li><h3>{{ __('Choose what shows') }}</h3>{{ __('Decide who sees your phone number, dates and other details.') }}</li>
+            </ol>
+        </div>
     </section>
 </x-page>

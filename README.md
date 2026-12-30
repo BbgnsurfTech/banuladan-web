@@ -30,6 +30,7 @@ Open http://localhost:8000 and sign in with `admin@example.com` and the password
 | `php artisan family:import file.csv --check` | Checks a family list and writes nothing |
 | `php artisan family:import file.csv` | Adds people who are not recorded yet, and lists those who differ |
 | `php artisan family:import file.csv --update` | Also changes people already recorded. Old values stay in the history |
+| `php artisan family:front-page file.json` | Loads the family's own words for the front page |
 | `php artisan family:import-spellings file.csv --checked` | Loads Ajami spellings (`word`, `ajami`) that a reader has checked |
 | `php artisan family:user` | Creates a login that is let in at once, for the first administrator. Everyone else asks to join on the site |
 | `php artisan test` | Runs the tests |
@@ -39,6 +40,19 @@ To load the real list later, run `php artisan migrate:fresh` first so the invent
 ### Columns of a family list
 
 Only `record_id` and `name` are required. The others are `sex` (m, f or empty), `parent_id`, `other_parent_id`, `linked_spouse_ids`, `confirmed_spouse_ids`, `marked_late` (yes), `unnamed_children_count`, `as_written`, `other_spelling`, `husband_as_written`, `children_as_written`, `possible_duplicate_of` and `source`. Several ids in one cell are separated by spaces. If anything in the file is wrong, nothing is imported.
+
+The front page shows one tower for each child of the founder, worked out from the record. Visitors see no names on the towers unless the family chooses otherwise. The family's own title and story go in a JSON file, which stays out of the code. Every text has `en`, and may have `ha` and `ha-Arab`:
+
+```json
+{
+    "founder": 1,
+    "show_branch_names": false,
+    "title": {"en": "One family, three branches"},
+    "story": [{"title": {"en": "The first house"}, "text": {"en": "How it began."}}]
+}
+```
+
+`founder` is a `record_id`. The other texts are `intro`, `caption`, `story_title`, `story_intro`, `choose_intro` and `count_note`. All of it is optional. A branch whose head is recorded as living never shows a name to visitors.
 
 ## How the record works
 

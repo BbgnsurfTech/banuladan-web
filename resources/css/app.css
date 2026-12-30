@@ -20,6 +20,8 @@
     --color-deep: light-dark(#084f4f, #073939);
     --color-link: light-dark(#0a6766, #8fd6cf);
     --color-clay: light-dark(#d98a5f, #e09a72);
+    --color-brick: light-dark(#d98a5f, #b96c45);
+    --color-brick-dark: light-dark(#b9683f, #8d4a2a);
     --color-hot: #c4204b;
     --color-alert: light-dark(#b01c43, #ff9db3);
     --color-line: light-dark(#bfd3d1, #2b4f4d);
@@ -48,6 +50,23 @@
     .error { @apply mt-1 text-alert; }
     .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }
     .link { @apply text-link underline underline-offset-4; }
+    /* The front page: one clay tower for each branch, like the pinnacles of a Hausa house. All are the same height. */
+    .display { @apply font-display font-bold; }
+    h2.display { @apply text-2xl sm:text-4xl; }
+    :is(.display):lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; }
+    :is(.display):lang(ha-Arab) { font-family: 'Alkalami', 'Harmattan', sans-serif; font-weight: 400; }
+    .hero { background: linear-gradient(var(--color-teal), light-dark(#1d8a83, #0f6462)); @apply text-white; }
+    .wall { @apply flex items-end; height: clamp(19rem, 34vw, 26rem); }
+    .tower { @apply flex h-full flex-1 flex-col items-center justify-end; min-width: 0; }
+    .tower i { width: 78%; flex: 1; background: linear-gradient(90deg, var(--color-brick) 62%, var(--color-brick-dark) 62%); clip-path: polygon(50% 0, 72% 14px, 86% 100%, 14% 100%, 28% 14px); }
+    .tower span { @apply flex w-full flex-none items-center font-semibold leading-tight whitespace-nowrap; height: 11.5rem; padding: .9rem 0; background: var(--color-brick); border-top: 6px solid var(--color-brick-dark); writing-mode: vertical-rl; direction: ltr; color: #2a1207; font-size: clamp(.8rem, 1.25vw, 1rem); }
+    .tower:lang(ha-Arab) span { font-size: clamp(.8rem, 1.6vw, 1.3rem); line-height: 1; }
+    a.tower:hover span, a.tower:focus-visible span { background: #fff; }
+    .relief { @apply block w-full; height: 46px; background: var(--color-brick); }
+    .steps { @apply mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4; }
+    .steps li { border-top: 4px solid var(--color-clay); @apply pt-3; }
+    .steps h3 { @apply mb-1 text-lg font-semibold; }
+
     .latin { direction: ltr; unicode-bidi: isolate; font-family: 'Noto Sans', sans-serif; @apply block text-sm text-soft; }
     [dir='rtl'] .latin { text-align: right; }
 }

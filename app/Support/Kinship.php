@@ -107,6 +107,19 @@ class Kinship
         return $best ?? array_key_first($this->sex);
     }
 
+    /** The first forefather with more than one child, where the family divides into branches. */
+    public function founder(): ?int
+    {
+        $id = $this->root();
+        $seen = [];
+        while ($id && count($this->children[$id] ?? []) === 1 && ! isset($seen[$id])) {
+            $seen[$id] = true;
+            $id = $this->children[$id][0];
+        }
+
+        return isset($this->children[$id]) ? $id : null;
+    }
+
     /** One line from the person up to the root or the top, oldest first. */
     public function line(int $id, ?int $root = null): array
     {

@@ -12,10 +12,16 @@ use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
 use App\Livewire\SuggestChange;
 use App\Livewire\Waiting;
+use App\Models\Person;
+use App\Support\FrontPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', function () {
+    $front = FrontPage::load();
+
+    return view('home', ['front' => $front, 'branches' => $front->branches(), 'names' => Person::count(), 'member' => (bool) auth()->user()?->isMember()]);
+})->name('home');
 
 // The deployment asks which version is answering. It is the name of the release folder.
 Route::get('/up/version', fn () => response(basename(base_path()))->header('Content-Type', 'text/plain')->header('Cache-Control', 'no-store'));
