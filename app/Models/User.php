@@ -126,6 +126,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return app(Kinship::class)->house($this->custodianOf()->pluck('head_person_id')->all());
     }
 
+    /** How many requests this person finds on the page Requests: everyone who asks to join, and the corrections they decide. */
+    public function requestsWaiting(): int
+    {
+        if (! $this->decides()) {
+            return 0;
+        }
+        // Working out a house reads the whole tree, so that only happens when there is something to decide.
+        $corrections = ChangeRequest::whereIn('status', ['waiting', 'elder'])->exists() ? ChangeRequest::toDecide($this)->count() : 0;
+
+        return Claim::where('status', 'waiting')->count() + $corrections;
+    }
+
     public function caresFor(Person $person): bool
     {
         return $this->overseesAll() || ($this->decides() && in_array($person->id, $this->house(), true));

@@ -133,6 +133,12 @@ class AccountTest extends TestCase
 
         $claim = Claim::first();
         $this->actingAs($custodian);
+        $this->get('/people')->assertSee('waiting: 1 }', false);
+        $this->assertSame(0, $user->requestsWaiting());
+        // Corrections count only for the houses someone looks after.
+        $change = ChangeRequest::create(['person_id' => $this->grandchild->id, 'user_id' => $custodian->id, 'kind' => 'note', 'details' => [], 'note' => 'x']);
+        $this->assertSame([2, 1], [$custodian->requestsWaiting(), $stranger->requestsWaiting()]);
+        $change->delete();
         $page = Livewire::test(Requests::class)->assertSee('Kande Bala')->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
         $page->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertSee('not confirmed yet');
         $this->assertFalse($user->fresh()->isMember());
@@ -143,7 +149,7 @@ class AccountTest extends TestCase
         $this->actingAs($stranger);
         Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
         $this->actingAs($custodian);
-        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors();
+        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors()->assertDispatched('requests-counted', count: 0);
         $this->assertSame($this->grandchild->id, $user->fresh()->person_id);
         $this->actingAs($user->fresh())->get('/people')->assertOk()->assertSee('Musa');
     }

@@ -14,20 +14,22 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
-    <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false }" @keydown.escape="menu = false">
+    @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
+    <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false">
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-display text-xl font-bold min-[24rem]:gap-2.5 min-[24rem]:text-2xl whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
             <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
                 <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{ __('Menu') }}
+                @if (auth()->user()?->decides()) <x-count :count="$waiting" /> @endif
             </button>
             <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0" :class="menu && 'max-nav:flex!'">
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
-                    @php($here = 'flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
+                    @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
                         @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?')] + (config('family.market') ? ['market' => __('Market')] : []) + ['me' => __('My page')]
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
                         @foreach ($pages as $page => $text)
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif</a>
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif @if ($page === 'requests')<x-count :count="$waiting" class="ms-2 nav:absolute nav:-end-1.5 nav:-top-1 nav:ms-0" />@endif</a>
                         @endforeach
                     @endif
                     @guest

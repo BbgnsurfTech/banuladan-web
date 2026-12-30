@@ -130,6 +130,7 @@ class Access extends Component
         }
         if ($user->waits()) {
             Claim::admit($user->claim->id, $person, auth()->user(), 'name');
+            $this->dispatch('requests-counted', count: auth()->user()->requestsWaiting());
             Invitation::where('person_id', $person->id)->delete();
             $this->startJoining(null);
             $this->done = __(':name can come in now.', ['name' => $user->name]);

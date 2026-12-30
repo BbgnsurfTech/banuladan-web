@@ -105,6 +105,8 @@ class Requests extends Component
 
     public function render()
     {
+        $this->dispatch('requests-counted', count: auth()->user()->requestsWaiting());
+
         return view('livewire.requests', [
             'claims' => Claim::where('status', 'waiting')->with('user')->oldest('id')->get(),
             'changes' => ChangeRequest::toDecide(auth()->user())->with('person.parents', 'user')->oldest('id')->get(),
