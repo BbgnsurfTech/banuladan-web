@@ -11,6 +11,8 @@
 @source '../**/*.blade.php';
 
 @theme {
+    --breakpoint-nav: 76rem;
+    --container-page: 77.5rem;
     --font-sans: 'Noto Sans', sans-serif;
     --font-display: 'Reem Kufi', 'Noto Sans', sans-serif;
     --color-page: light-dark(#fff, #0a2423);
@@ -30,7 +32,8 @@
 }
 
 @layer base {
-    :root { color-scheme: light dark; }
+    [x-cloak] { display: none; }
+    :root { color-scheme: light dark; scroll-padding-top: 5rem; }
     body { @apply bg-page text-ink font-sans leading-relaxed; }
     h1, h2 { @apply font-display font-bold leading-tight text-balance; word-spacing: .12em; }
     h1 { @apply text-4xl sm:text-5xl; }
@@ -48,11 +51,34 @@
 @layer components {
     .button { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-hot px-5 py-2 font-semibold text-white hover:brightness-110 cursor-pointer; }
     .button-plain { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-soft px-5 py-2 font-semibold text-link hover:bg-tint; }
-    .card { @apply rounded-lg border border-line p-4 sm:p-5; }
+    .button-light { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-white px-5 py-2 font-semibold text-white hover:bg-white/10; }
+    .facts { @apply grid gap-y-3; }
+    .facts dt { @apply text-sm text-soft; }
+    .facts dd { @apply -mt-3 wrap-anywhere; }
+    .card { @apply rounded-xl border-[1.5px] border-line bg-page p-5 sm:p-6; }
+    .panel { @apply rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page p-5 sm:p-7; }
     .note { @apply rounded-lg bg-tint p-4; }
     .error { @apply mt-1 text-alert; }
     .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }
     .link { @apply text-link underline underline-offset-4; }
+    /* The tree: a column for each generation, with lines drawn by resources/js/app.js. */
+    .tree { @apply overflow-auto border-y border-line; max-height: max(28rem, calc(100vh - 13rem)); }
+    .tree-columns { @apply relative grid items-start gap-x-11 pb-6; grid-template-columns: repeat(var(--columns), minmax(13.5rem, 1fr)); --edge: max(1rem, calc((100vw - 75.5rem) / 2)); min-width: calc(var(--columns) * 16.25rem + 2 * var(--edge)); padding-inline: var(--edge); }
+    .tree-columns > svg { @apply pointer-events-none absolute inset-0 size-full; }
+    .tree-columns h2 { @apply sticky top-0 z-1 bg-page py-3 text-base; }
+    .node { @apply relative mb-1.5 flex items-stretch rounded-lg border-[1.5px] border-line bg-page; }
+    .node > :first-child { @apply rounded-s-md hover:bg-tint; }
+    .node .count { @apply flex w-11 flex-none items-center justify-center rounded-e-md border-s border-line font-semibold hover:bg-tint; }
+    .node small { @apply text-sm text-soft; }
+    .node.open { @apply border-teal bg-teal text-white; }
+    .node.open > * { @apply hover:bg-deep; }
+    .node.open :is(small, .latin) { color: #d5ecea; }
+    .node.marked { @apply border-hot; box-shadow: 0 0 0 1.5px var(--color-hot); }
+
+    /* A round mark with the first letters of a name. */
+    .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full bg-brick font-display font-bold text-[#2a1207]; }
+    .face.big { @apply size-20 text-3xl sm:size-24 sm:text-4xl; }
+
     /* Two lines of descent under the ancestor they share. */
     .answer { @apply font-display text-3xl leading-tight font-bold text-balance sm:text-5xl; word-spacing: .12em; }
     .answer:lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; @apply sm:text-4xl; }

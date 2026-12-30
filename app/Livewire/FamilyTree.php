@@ -2,67 +2,128 @@
 
 namespace App\Livewire;
 
+use App\Enums\LivingStatus;
 use App\Models\Person;
 use App\Support\Kinship;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** The tree as an outline that opens one name at a time. It starts from the whole family, never from one house. */
+/**
+ * The tree, one generation to a column on a wide screen and one under the other on a phone.
+ * It starts from the founder of the whole family, never from one house.
+ */
 class FamilyTree extends Component
 {
     /** The record number to open the tree at, for example from a person's page. */
     #[Url]
     public ?int $show = null;
 
-    /** @var int[] ids of the names whose children are showing */
-    public array $open = [];
+    /** @var int[] ids of the open names, from the first generation down. Each is a child of the one before. */
+    public array $path = [];
 
     public ?int $marked = null;
+
+    /** The name chosen in the search box. */
+    public ?int $find = null;
 
     public function mount(): void
     {
         $person = $this->show ? Person::where('record_no', $this->show)->first() : null;
-        $person ? $this->reveal($person->id) : $this->open = array_filter([app(Kinship::class)->root()]);
+        $person ? $this->reveal($person->id) : $this->path = array_filter([$this->start()]);
     }
 
+    /** Opens a name, or closes it with everything below it. */
     public function toggle(int $id): void
     {
-        $this->open = in_array($id, $this->open, true) ? array_values(array_diff($this->open, [$id])) : [...$this->open, $id];
+        $at = array_search($id, $this->path, true);
+        if ($at !== false) {
+            $this->path = $at ? array_slice($this->path, 0, $at) : [$id];
+
+            return;
+        }
+
+        foreach ($this->path as $level => $open) {
+            if (Person::find($open)?->children()->whereKey($id)->exists()) {
+                $this->path = [...array_slice($this->path, 0, $level + 1), $id];
+
+                return;
+            }
+        }
+    }
+
+    public function updatedFind(?int $id): void
+    {
+        if ($id && Person::visibleTo(auth()->user())->whereKey($id)->exists()) {
+            $this->reveal($id);
+        }
+        $this->find = null;
     }
 
     public function showMe(): void
     {
         if ($id = auth()->user()->person_id) {
             $this->reveal($id);
-            $this->js("document.querySelector('[data-marked]')?.scrollIntoView({block: 'center'})");
         }
+    }
+
+    private function start(): ?int
+    {
+        $kinship = app(Kinship::class);
+
+        return $kinship->founder() ?? $kinship->root();
     }
 
     private function reveal(int $id): void
     {
         $kinship = app(Kinship::class);
+        $line = $kinship->line($id, $kinship->root());
+        // Someone who married in, or whose parents are not recorded, has a line that starts elsewhere.
+        $at = array_search($this->start(), $line, true);
         $this->marked = $id;
-        $this->open = $kinship->line($id, $kinship->root());
+        $this->path = $at ? array_slice($line, $at) : $line;
+        $this->dispatch('tree-shown');
     }
 
     public function render()
     {
-        $root = app(Kinship::class)->root();
-        // Someone who married in, or whose parents are not recorded, has a line that starts elsewhere.
-        $top = $this->marked && $this->open && ! in_array($root, $this->open, true) ? $this->open[0] : $root;
+        $people = Person::whereIn('id', $this->path)
+            ->with(['parents', 'children' => fn ($q) => $q->withCount('children')])->withCount('children')->get()->keyBy('id');
+        $path = array_values(array_filter($this->path, fn ($id) => isset($people[$id])));
+        $top = $people[$path[0] ?? 0] ?? null;
+        $me = auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null;
 
         return view('livewire.family-tree', [
-            'top' => $top ? Person::withCount('children')->find($top) : null,
-            'children' => $this->children(),
+            'top' => $top,
+            'me' => $me,
+            'open' => $path,
+            'children' => $people->map(fn (Person $person) => $person->children),
+            'columns' => $top ? $this->columns($top, $path, $people) : [],
         ])->title(__('Family tree'));
     }
 
-    /** @return Collection<int, Collection<int, Person>> the children of every open name, in as few questions to the database as possible */
-    private function children(): Collection
+    /** @return array<int, array{title: string, people: Collection<int, Person>, after: ?Person}> */
+    private function columns(Person $top, array $path, Collection $people): array
     {
-        return Person::whereIn('id', $this->open)
-            ->with(['children' => fn ($q) => $q->withCount('children')])->get()
-            ->mapWithKeys(fn (Person $person) => [$person->id => $person->children]);
+        $founder = $top->id === $this->start();
+        $titles = [$founder ? __('The founder') : __('The start of this line'), __('Children'), __('Grandchildren'), __('Great-grandchildren')];
+        $columns = [['title' => $titles[0], 'people' => collect([$top]), 'after' => null]];
+
+        foreach ($path as $level => $id) {
+            if ($people[$id]->children->isEmpty() && $level > 1) {
+                break;
+            }
+            $columns[] = ['title' => $titles[$level + 1] ?? __(':count generations down', ['count' => $level + 1]), 'people' => $people[$id]->children, 'after' => $people[$id]];
+        }
+        while (count($columns) < 3) {
+            $columns[] = ['title' => $titles[count($columns)], 'people' => collect(), 'after' => null];
+        }
+
+        return $columns;
+    }
+
+    public static function late(Person $person): ?string
+    {
+        return $person->living_status === LivingStatus::Late && ! $person->concealed() ? __($person->sex === 'f' ? 'Late, female' : 'Late') : null;
     }
 }

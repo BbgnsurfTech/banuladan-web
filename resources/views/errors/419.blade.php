@@ -1,0 +1,1 @@
+<x-error-page title="This page was open for too long" hausa="An daɗe da buɗe wannan shafi" text="Go back, load the page again and send it once more." hausa-text="Ku koma baya, ku sake buɗe shafin, sannan ku sake aikawa." />

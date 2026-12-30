@@ -1,6 +1,6 @@
 @php($names = fn ($link) => collect($link['shared'])->map(fn ($id) => $people[$id]->displayName())->join(', ', ' '.__('and').' '))
 @php($steps = fn ($count) => $count === 1 ? __('1 step') : __(':count steps', ['count' => $count]))
-<div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
+<div class="mx-auto max-w-page px-4 py-10 md:py-14">
     <h1>{{ __('How are we related?') }}</h1>
     <div class="mt-6 grid max-w-4xl gap-4 sm:grid-cols-2">
         <livewire:person-picker wire:model.live="first" :label="__('First person')" key="first" />

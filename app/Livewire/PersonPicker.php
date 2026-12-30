@@ -35,7 +35,7 @@ class PersonPicker extends Component
         return view('livewire.person-picker', [
             'chosen' => $this->value ? Person::with('parents')->find($this->value) : null,
             'total' => $searching ? $found->count() : 0,
-            'people' => $searching ? $found->orderBy('position')->limit(8)->get() : collect(),
+            'people' => $searching ? $found->orderBy('name')->orderBy('record_no')->limit(8)->get() : collect(),
         ]);
     }
 }

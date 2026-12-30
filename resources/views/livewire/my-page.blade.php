@@ -2,19 +2,32 @@
     'phone' => [__('Phone'), 'tel'], 'email' => [__('Email that relatives can use'), 'email'], 'town' => [__('Town'), 'text'],
     'address' => [__('Address'), 'text'], 'birth_date' => [__('Date of birth'), 'date'],
 ])
-<div class="mx-auto max-w-3xl px-4 py-10">
-    <h1>{{ __('My page') }}</h1>
-    @if ($person)
-        <div class="mt-4 max-w-md"><x-person-link :person="$person" /></div>
-        <p class="mt-3 flex flex-wrap gap-3">
-            <a class="button-plain" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show where I am') }}</a>
-            <a class="button-plain" href="{{ route('people.suggest', $person) }}">{{ __('Correct my record') }}</a>
-        </p>
-    @else
-        <p class="note mt-4">{{ __('Your account is not joined to a name in the record.') }}</p>
-    @endif
-
-    <form wire:submit="save" class="mt-10 space-y-5">
+<div>
+<section class="hero">
+    <div class="mx-auto max-w-page px-4 py-8 md:py-12">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <x-face :name="$person?->displayName() ?? auth()->user()->name" big />
+            <div>
+                <p>{{ __('My page') }}</p>
+                <h1>{{ $person?->displayName() ?? auth()->user()->name }}</h1>
+                @if ($latin = $person?->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
+                @if ($person) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div>
+                @else <p class="mt-1 text-lg">{{ __('Your account is not joined to a name in the record.') }}</p> @endif
+            </div>
+        </div>
+        @if ($person)
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show where I am') }}</a>
+                <a class="button-light" href="{{ route('people.show', $person) }}">{{ __('See my page as others do') }}</a>
+                <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ __('Correct my record') }}</a>
+            </div>
+        @endif
+    </div>
+</section>
+<x-relief />
+<div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+<div class="space-y-8">
+    <form wire:submit="save" class="panel space-y-5">
         <h2>{{ __('About me') }}</h2>
         <p class="text-soft">{{ __('All of this is optional. Only you see it until you choose someone else.') }} {{ __('Close family means parents, grandparents, children, grandchildren, brothers and sisters, husband or wife, aunts and uncles, nieces and nephews, and first cousins.') }}</p>
         @foreach ($parts as $part => [$label, $type])
@@ -37,11 +50,11 @@
     </form>
 
     @if ($suggestions->isNotEmpty())
-        <section class="mt-12">
+        <section class="card">
             <h2>{{ __('Corrections I suggested') }}</h2>
             <ul class="mt-3 space-y-3">
                 @foreach ($suggestions as $change)
-                    <li class="card" wire:key="{{ $change->id }}">
+                    <li class="rounded-lg bg-tint p-4" wire:key="{{ $change->id }}">
                         <a class="link" href="{{ route('people.show', $change->person) }}">{{ $change->person->displayName() }}</a>
                         <p>{{ $change->summary() }}</p>
                         <p class="text-soft">{{ ['approved' => __('Approved'), 'refused' => __('Not changed'), 'elder' => __('With an elder')][$change->status] ?? __('Waiting') }}@if ($change->answer): <bdi>{{ $change->answer }}</bdi>@endif</p>
@@ -51,7 +64,9 @@
         </section>
     @endif
 
-    <section class="mt-12">
+</div>
+<div class="space-y-6">
+    <section class="card">
         <h2>{{ __('Change my password') }}</h2>
         @if (session('status') === 'password-updated') <p class="note mt-3" role="status">{{ __('Your password was changed.') }}</p> @endif
         @if ($errors->updatePassword->any()) <p class="error" role="alert">{{ $errors->updatePassword->first() }}</p> @endif
@@ -64,7 +79,7 @@
         </form>
     </section>
 
-    <section class="mt-12">
+    <section class="card">
         <h2>{{ __('Delete my account') }}</h2>
         <p class="mt-2">{{ __('This removes your login and everything you wrote about yourself. It cannot be undone. Your name stays in the family record unless a custodian hides it.') }}</p>
         <form wire:submit="deleteAccount" class="mt-4 max-w-md space-y-4">
@@ -72,4 +87,6 @@
             <button class="button-plain text-alert">{{ __('Delete my account') }}</button>
         </form>
     </section>
+</div>
+</div>
 </div>

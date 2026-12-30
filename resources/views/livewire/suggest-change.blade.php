@@ -3,21 +3,21 @@
     'child' => __('A child is missing'), 'parent' => __('A parent is missing'), 'spouse' => __('A husband or wife is missing'), 'unlink' => __('A link is wrong'), 'other' => __('Something else'),
 ])
 @php($adds = in_array($kind, ['child', 'parent', 'spouse'], true))
-<div class="mx-auto max-w-xl px-4 py-10">
+<div class="mx-auto max-w-2xl px-4 py-10 md:py-14">
     <p><a class="link" href="{{ route('people.show', $person) }}">{{ __('Back to :name', ['name' => $person->displayName()]) }}</a></p>
     <h1 class="mt-4">{{ __('Suggest a correction') }}</h1>
     <p class="mt-3">{{ __('A custodian of this house reads it first. Nothing changes until they agree.') }}</p>
     @if ($sent) <p class="note mt-4" role="status">{{ __('Thank you. Your suggestion was sent. You can follow it on your page.') }}</p> @endif
-    <form wire:submit="send" class="mt-6 space-y-5">
+    <form wire:submit="send" class="panel mt-6 space-y-5">
         <div>
-            <label for="kind" class="mb-1 block">{{ __('What should change?') }}</label>
+            <label for="kind" class="mb-1 block font-semibold">{{ __('What should change?') }}</label>
             <select id="kind" class="field" wire:model.live="kind">
                 @foreach ($kinds as $value => $text) <option value="{{ $value }}">{{ $text }}</option> @endforeach
             </select>
         </div>
         @if ($kind === 'parent')
             <div>
-                <label for="role" class="mb-1 block">{{ __('Which parent?') }}</label>
+                <label for="role" class="mb-1 block font-semibold">{{ __('Which parent?') }}</label>
                 <select id="role" class="field" wire:model="role"><option value="mother">{{ __('Mother') }}</option><option value="father">{{ __('Father') }}</option></select>
             </div>
         @endif
@@ -29,14 +29,14 @@
         @endif
         @if ($kind === 'sex' || (in_array($kind, ['child', 'spouse'], true) && ! $other))
             <div>
-                <label for="sex" class="mb-1 block">{{ __('Male or female') }}</label>
+                <label for="sex" class="mb-1 block font-semibold">{{ __('Male or female') }}</label>
                 <select id="sex" class="field" wire:model="sex"><option value="">{{ __('Not known') }}</option><option value="m">{{ __('Male') }}</option><option value="f">{{ __('Female') }}</option></select>
                 @error('sex') <p class="error">{{ $message }}</p> @enderror
             </div>
         @endif
         @if ($kind === 'unlink')
             <div>
-                <label for="wrong" class="mb-1 block">{{ __('Who is linked wrongly?') }}</label>
+                <label for="wrong" class="mb-1 block font-semibold">{{ __('Who is linked wrongly?') }}</label>
                 <select id="wrong" class="field" wire:model="wrong">
                     <option value="">{{ __('Choose a name') }}</option>
                     @foreach ($relatives as $relative) <option value="{{ $relative->id }}">{{ $relative->displayName() }}</option> @endforeach

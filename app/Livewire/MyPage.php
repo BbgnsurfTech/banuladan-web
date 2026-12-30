@@ -78,7 +78,7 @@ class MyPage extends Component
     public function render()
     {
         return view('livewire.my-page', [
-            'person' => auth()->user()->person_id ? Person::with('parents')->find(auth()->user()->person_id) : null,
+            'person' => auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null,
             'suggestions' => ChangeRequest::where('user_id', auth()->id())->with('person')->latest('id')->limit(20)->get(),
         ])->title(__('My page'));
     }

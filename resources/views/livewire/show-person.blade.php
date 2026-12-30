@@ -1,43 +1,46 @@
 @php($quotes = $person->citations->whereNotNull('quote'))
-<div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-    <p><a class="link" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
-    <h1 class="mt-4">{{ $person->displayName() }}</h1>
-    @if ($latin = $person->latinName()) <span class="latin">{{ $latin }}</span> @endif
-    @if ($relation) <p class="note mt-4 text-lg font-semibold">{{ __('Your :relative', ['relative' => $relation]) }}</p> @endif
-    @if ($concealed) <p class="mt-3 text-soft">{{ __('This person asked for their name to be hidden.') }}</p> @endif
-    @if ($person->living_status === App\Enums\LivingStatus::Late)
-        <p class="mt-1 text-soft">{{ __($person->sex === 'f' ? 'Late, female' : 'Late') }}</p>
-    @endif
-
-    <p class="mt-4 flex flex-wrap gap-3">
-        <a class="button-plain" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show in the tree') }}</a>
-        <a class="button-plain" href="{{ route('related', ['second' => $person->id]) }}">{{ __('How are we related?') }}</a>
-        @unless ($concealed) <a class="button-plain" href="{{ route('people.suggest', $person) }}">{{ __('Suggest a correction') }}</a> @endunless
-    </p>
-
-    @if ($details)
-        <dl class="card mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-[14rem_1fr]">
-            @foreach ($details as $part => $value)
-                <dt class="text-soft">{{ ['phone' => __('Phone'), 'email' => __('Email'), 'town' => __('Town'), 'address' => __('Address'), 'birth_date' => __('Date of birth'), 'about' => __('About me')][$part] }}</dt>
-                <dd class="whitespace-pre-line"><bdi>{{ $value }}</bdi></dd>
-            @endforeach
-        </dl>
-    @endif
-
+<div>
+<section class="hero">
+    <div class="mx-auto max-w-page px-4 py-8 md:py-12">
+        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
+        <div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
+            <x-face :name="$person->displayName()" big />
+            <div>
+                <h1>{{ $person->displayName() }}</h1>
+                @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
+                @unless ($concealed) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div> @endunless
+                @if ($concealed) <p class="mt-1 text-lg">{{ __('This person asked for their name to be hidden.') }}</p> @endif
+                <p class="mt-3 flex flex-wrap gap-2 empty:hidden">
+                    @if ($relation) <span class="rounded-full bg-brick px-4 py-1 font-semibold text-[#2a1207]">{{ __('Your :relative', ['relative' => $relation]) }}</span> @endif
+                    @if (auth()->user()->person_id === $person->id) <span class="rounded-full bg-brick px-4 py-1 font-semibold text-[#2a1207]">{{ __('You') }}</span> @endif
+                    @if ($late = App\Livewire\FamilyTree::late($person)) <span class="rounded-full border border-white px-4 py-1">{{ $late }}</span> @endif
+                </p>
+            </div>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show in the tree') }}</a>
+            <a class="button-light" href="{{ route('related', ['second' => $person->id]) }}">{{ __('How are we related?') }}</a>
+            @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ __('Suggest a correction') }}</a> @endunless
+        </div>
+    </div>
+</section>
+<x-relief />
+<div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+<div>
     @if ($twin = $person->possibleDuplicateOf)
-        <p class="mt-4 rounded-lg bg-tint p-4"><a class="link" href="{{ route('people.show', $twin) }}">{{ __('May be the same person as :name', ['name' => $twin->displayName()]) }}</a></p>
+        <p class="note mb-8"><a class="link" href="{{ route('people.show', $twin) }}">{{ __('May be the same person as :name', ['name' => $twin->displayName()]) }}</a></p>
     @endif
 
-    <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-8 sm:grid-cols-2">
         @foreach ($person->parents as $parent)
             <section>
-                <h2 class="mb-2">{{ __(['father' => 'Father', 'mother' => 'Mother'][$parent->pivot->role] ?? 'Parent') }}</h2>
+                <h2 class="mb-3">{{ __(['father' => 'Father', 'mother' => 'Mother'][$parent->pivot->role] ?? 'Parent') }}</h2>
                 <x-person-link :person="$parent" />
             </section>
         @endforeach
         @if ($spouses->isNotEmpty())
             <section>
-                <h2 class="mb-2">{{ __('Married to') }}</h2>
+                <h2 class="mb-3">{{ __('Married to') }}</h2>
                 <div class="space-y-3">@foreach ($spouses as $spouse) <x-person-link :person="$spouse" /> @endforeach</div>
             </section>
         @endif
@@ -45,12 +48,26 @@
 
     @if ($person->children->isNotEmpty())
         <section class="mt-10">
-            <h2 class="mb-2">{{ __('Children') }} ({{ $person->children->count() }})</h2>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach ($person->children as $child) <x-person-link :person="$child" /> @endforeach</div>
+            <h2 class="mb-3">{{ __('Children') }} ({{ $person->children->count() }})</h2>
+            <div class="grid gap-3 sm:grid-cols-2">@foreach ($person->children as $child) <x-person-link :person="$child" /> @endforeach</div>
         </section>
     @endif
 
-    <dl class="mt-10 grid gap-x-6 gap-y-2 border-t border-line pt-6 sm:grid-cols-[14rem_1fr]">
+    @if ($person->parents->isEmpty() && $person->children->isEmpty() && $spouses->isEmpty())
+        <p class="note">{{ __('No parents, children or marriage are recorded yet.') }}</p>
+    @endif
+</div>
+<div class="space-y-6">
+    @if ($details)
+        <dl class="panel facts">
+            @foreach ($details as $part => $value)
+                <dt class="text-soft">{{ ['phone' => __('Phone'), 'email' => __('Email'), 'town' => __('Town'), 'address' => __('Address'), 'birth_date' => __('Date of birth'), 'about' => __('About me')][$part] }}</dt>
+                <dd class="whitespace-pre-line"><bdi>{{ $value }}</bdi></dd>
+            @endforeach
+        </dl>
+    @endif
+
+    <dl class="card facts">
         <dt class="text-soft">{{ __('Record number') }}</dt><dd>{{ $person->record_no }}</dd>
         @if ($person->unnamed_children_count)
             <dt class="text-soft">{{ __('Children counted, names not given') }}</dt><dd>{{ $person->unnamed_children_count }}</dd>
@@ -67,7 +84,7 @@
     </dl>
 
     @if ($cares)
-        <section class="mt-10 border-t border-line pt-6">
+        <section class="card">
             <h2>{{ __('For custodians') }}</h2>
             @if ($link)
                 <div class="note mt-4 space-y-2" role="status">
@@ -76,7 +93,7 @@
                     <p>{{ __('It works once, for 14 days, and is not shown again.') }}</p>
                 </div>
             @elseif ($canInvite)
-                <form wire:submit="invite" class="mt-4 max-w-md space-y-4">
+                <form wire:submit="invite" class="mt-4 space-y-4">
                     <x-input name="email" type="email" :label="__('Their email, if you have it')" wire:model="email" autocomplete="off" />
                     <button class="button">{{ __('Make an invitation') }}</button>
                 </form>
@@ -86,4 +103,6 @@
             <p class="mt-4"><button class="button-plain" wire:click="setHidden({{ $person->name_hidden ? 'false' : 'true' }})">{{ $person->name_hidden ? __('Show this name to members again') : __('Hide this name from members') }}</button></p>
         </section>
     @endif
+</div>
+</div>
 </div>

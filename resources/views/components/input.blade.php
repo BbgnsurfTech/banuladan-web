@@ -1,6 +1,6 @@
-@props(['name', 'label', 'type' => 'text', 'value' => ''])
-<div>
-    <label for="{{ $name }}" class="mb-1 block">{{ $label }}</label>
+@props(['name', 'label', 'type' => 'text', 'value' => '', 'narrow' => false])
+<div @class(['sm:col-span-1!' => $narrow])>
+    <label for="{{ $name }}" class="mb-1 block font-semibold">{{ $label }}</label>
     <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $value }}"
         @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror {{ $attributes->merge(['dir' => 'ltr'])->class('field') }}>
     @error($name)

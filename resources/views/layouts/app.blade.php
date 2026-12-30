@@ -14,40 +14,48 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
-    <header class="bg-deep text-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2">
-            <a href="{{ route('home') }}" class="-order-2 flex items-center gap-3 font-display text-2xl font-bold" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="52" height="52" class="size-13">{{ config('family.name') }}</a>
-            <div @class(['ms-auto flex gap-1', 'md:ms-0' => ! auth()->check()]) role="group" aria-label="{{ __('Language') }}">
-                @foreach ($locales as $code => $locale)
-                    <form method="post" action="{{ route('language', $code) }}">
-                        @csrf
-                        <button lang="{{ $code }}" dir="{{ $locale['dir'] }}" aria-pressed="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
-                            @class(['min-h-11 cursor-pointer rounded-lg px-2.5', 'text-base' => $code !== 'ha-Arab', 'text-xl' => $code === 'ha-Arab', 'bg-[#d98a5f] font-semibold text-[#2a1207]' => app()->getLocale() === $code])>{{ $locale['label'] }}</button>
-                    </form>
-                @endforeach
-            </div>
-            <nav @class(['flex flex-1 basis-full flex-wrap items-center gap-x-1 -mx-3', 'md:mx-0 md:-order-1 md:ms-auto md:basis-auto md:flex-none' => ! auth()->check()]) aria-label="{{ __('Pages') }}">
-                @php($here = 'flex min-h-11 items-center rounded-lg px-3 hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-[#084f4f]')
-                @if (auth()->user()?->isMember())
-                    @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
-                        + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['access' => __('Who does what')] : []))
-                    @foreach ($pages as $page => $text)
-                        <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+    <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false }" @keydown.escape="menu = false">
+        <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 font-display text-2xl font-bold whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
+            <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
+                <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{ __('Menu') }}
+            </button>
+            <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0" :class="menu && 'max-nav:flex!'">
+                <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
+                    @php($here = 'flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-2.5')
+                    @if (auth()->user()?->isMember())
+                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
+                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['access' => __('Who does what')] : []))
+                        @foreach ($pages as $page => $text)
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+                        @endforeach
+                    @endif
+                    @guest
+                        @foreach (['login' => __('Sign in'), 'join' => __('Ask to join')] as $page => $text)
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+                        @endforeach
+                    @endguest
+                    @auth
+                        <form method="post" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="{{ $here }} w-full cursor-pointer">{{ __('Sign out') }}</button>
+                        </form>
+                    @endauth
+                </nav>
+                <div class="flex gap-0.5 border-t border-white/25 pt-2 nav:ms-2 nav:border-0 nav:pt-0" role="group" aria-label="{{ __('Language') }}">
+                    @foreach ($locales as $code => $locale)
+                        <form method="post" action="{{ route('language', $code) }}">
+                            @csrf
+                            <button lang="{{ $code }}" dir="{{ $locale['dir'] }}" aria-pressed="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
+                                @class(['min-h-11 cursor-pointer rounded-lg px-2.5', 'text-base' => $code !== 'ha-Arab', 'text-xl leading-none' => $code === 'ha-Arab', 'bg-[#d98a5f] font-semibold text-[#2a1207]' => app()->getLocale() === $code])>{{ $locale['label'] }}</button>
+                        </form>
                     @endforeach
-                @endif
-                @auth
-                    <form method="post" action="{{ route('logout') }}" class="ms-auto">
-                        @csrf
-                        <button class="min-h-11 cursor-pointer rounded-lg px-3 hover:bg-white/10">{{ __('Sign out') }}</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="{{ $here }}">{{ __('Sign in') }}</a>
-                    <a href="{{ route('join') }}" class="{{ $here }}">{{ __('Ask to join') }}</a>
-                @endauth
-            </nav>
+                </div>
+            </div>
         </div>
     </header>
-    <main id="page" class="flex-1">{{ $slot }}</main>
+    <main id="page" class="flex flex-1 flex-col *:w-full">{{ $slot }}</main>
+    <footer class="bg-deep text-white"><p class="mx-auto max-w-page px-4 py-6 text-sm">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p></footer>
     @livewireScripts
 </body>
 </html>

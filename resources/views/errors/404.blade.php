@@ -1,0 +1,1 @@
+<x-error-page title="We could not find this page" hausa="Ba mu sami wannan shafi ba" text="The address may be wrong, or the page was removed." hausa-text="Watakila adireshin ba daidai ba ne, ko an cire shafin." />

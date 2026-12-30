@@ -1,0 +1,1 @@
+<x-error-page title="Something went wrong" hausa="An sami matsala" text="It is not your fault. Please try again in a few minutes." hausa-text="Ba laifinku ba ne. Ku sake gwadawa bayan 'yan mintuna." />

@@ -54,7 +54,7 @@ class ShowPerson extends Component
 
     public function render(Kinship $kinship)
     {
-        $this->person->load('parents', 'children', 'names', 'citations.source', 'possibleDuplicateOf', 'user.profile.user');
+        $this->person->load('parents.parents', 'children', 'names', 'citations.source', 'possibleDuplicateOf', 'user.profile.user');
         $viewer = auth()->user();
         $concealed = $this->person->concealed();
         $other = $viewer->person_id && $viewer->person_id !== $this->person->id;

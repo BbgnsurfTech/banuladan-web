@@ -2,7 +2,7 @@
 @php($light = 'inline-flex min-h-11 items-center rounded-lg border-2 border-white px-5 py-2 font-semibold hover:bg-white/10')
 <x-page>
     <section class="hero">
-        <div class="mx-auto max-w-6xl px-4 pt-10 md:pt-16">
+        <div class="mx-auto max-w-page px-4 pt-10 md:pt-16">
             <div class="flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
                 <div>
                     <h1 class="display max-w-2xl text-4xl sm:text-5xl lg:text-6xl">{{ $front->text('title') ?? ($branches->count() > 1 ? __('One family, :count branches', ['count' => $branches->count()]) : __('The home of the :family family', $family)) }}</h1>
@@ -24,7 +24,7 @@
             </div>
         </div>
         @if ($branches->isNotEmpty())
-            <div class="wall mx-auto mt-8 max-w-6xl md:px-4">
+            <div class="wall mx-auto mt-8 max-w-page md:px-4">
                 @foreach ($branches as $branch)
                     @if ($member)
                         <a href="{{ route('tree', ['show' => $branch->record_no]) }}" class="tower"><i></i><span>{{ $branch->displayName() }}</span></a>
@@ -35,15 +35,15 @@
             </div>
         @endif
     </section>
-    <svg class="relief" aria-hidden="true"><defs><pattern id="relief" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M3 43L23 8 43 43M13 43l10-17 10 17" fill="none" stroke="#fff" stroke-width="3"/></pattern></defs><rect width="100%" height="46" fill="url(#relief)"/></svg>
+    <x-relief />
     @if ($branches->isNotEmpty())
-        <div class="bg-brick pb-4 text-[#2a1207]"><p class="mx-auto max-w-6xl px-4">
+        <div class="bg-brick pb-4 text-[#2a1207]"><p class="mx-auto max-w-page px-4">
             {{ $front->text('caption') ?? __('Each tower is one branch of the family.') }}
             {{ $member ? __('Choose one to open that branch.') : __('Members can open each one after signing in.') }}
         </p></div>
     @endif
 
-    <div class="mx-auto max-w-6xl space-y-14 px-4 py-12 md:py-16">
+    <div class="mx-auto max-w-page space-y-14 px-4 py-12 md:py-16">
         @if ($story = $front->story())
             <section>
                 <h2 class="display">{{ $front->text('story_title') ?? __('The story of the family') }}</h2>
@@ -93,7 +93,7 @@
     </div>
 
     <section class="bg-teal text-white">
-        <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+        <div class="mx-auto max-w-page px-4 py-12 md:py-16">
             <h2 class="display">{{ __('How a relative joins') }}</h2>
             <ol class="steps">
                 <li><h3>{{ __('Say who you are') }}</h3>{{ __('Open the invitation a relative sent you, or ask to join with the names of your parents.') }}</li>

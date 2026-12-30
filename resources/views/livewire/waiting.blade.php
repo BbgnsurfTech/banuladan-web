@@ -1,7 +1,7 @@
-<div class="mx-auto max-w-md px-4 py-12">
+@php($title = ['refused' => __('We could not confirm you yet'), 'waiting' => __('Waiting for a custodian')][$claim?->status] ?? __('Your access is switched off'))
+<div class="flex flex-1 flex-col"><x-gate :$title>
     @if ($claim?->status === 'refused')
-        <h1>{{ __('We could not confirm you yet') }}</h1>
-        <p class="note mt-4"><bdi>{{ $claim->answer }}</bdi></p>
+        <p class="note"><bdi>{{ $claim->answer }}</bdi></p>
         <form wire:submit="again" class="mt-6 space-y-5">
             <x-input name="full_name" :label="__('Your full name')" wire:model="full_name" dir="auto" required />
             <x-input name="parents" :label="__('Your father\'s and mother\'s names')" wire:model="parents" dir="auto" required />
@@ -10,11 +10,9 @@
             <button class="button">{{ __('Send again') }}</button>
         </form>
     @elseif ($claim?->status === 'waiting')
-        <h1>{{ __('Waiting for a custodian') }}</h1>
-        <p class="mt-4">{{ __('Thank you. A custodian will look for you in the record. We will email you when they have decided.') }}</p>
+        <p class="text-lg">{{ __('Thank you. A custodian will look for you in the record. We will email you when they have decided.') }}</p>
     @else
-        <h1>{{ __('Your access is switched off') }}</h1>
-        <p class="mt-4">{{ __('Please ask an administrator of the family.') }}</p>
+        <p class="text-lg">{{ __('Please ask an administrator of the family.') }}</p>
     @endif
     @if ($claim && ! auth()->user()->hasVerifiedEmail())
         <div class="note mt-6 space-y-3">
@@ -24,4 +22,4 @@
             @error('email') <p class="error">{{ $message }}</p> @enderror
         </div>
     @endif
-</div>
+</x-gate></div>

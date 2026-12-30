@@ -75,11 +75,13 @@ class Person extends Model
             ->orderBy('position')->get();
     }
 
-    /** Every word must start a word in one of the person's names. */
+    /** The first word must start one of the person's names. Later words may also start a name of a parent, to tell namesakes apart. */
     public function scopeSearch(Builder $query, string $text): void
     {
-        foreach (array_filter(explode(' ', Text::fold($text))) as $word) {
-            $query->where('search_text', 'like', '% '.addcslashes($word, '%_\\').'%');
+        foreach (array_values(array_filter(explode(' ', Text::fold($text)))) as $i => $word) {
+            $like = '% '.addcslashes($word, '%_\\').'%';
+            $query->where(fn (Builder $q) => $q->where('people.search_text', 'like', $like)
+                ->when($i, fn (Builder $q) => $q->orWhereHas('parents', fn (Builder $p) => $p->where('name_hidden', false)->where('search_text', 'like', $like))));
         }
     }
 

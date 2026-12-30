@@ -1,0 +1,1 @@
+<x-error-page title="This page is not open to you" hausa="Ba a buɗe muku wannan shafi ba" text="Ask an administrator of the family if you think it should be." hausa-text="Ku tambayi mai gudanarwa na iyali idan kuna ganin ya kamata a buɗe." />

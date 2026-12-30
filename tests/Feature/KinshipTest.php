@@ -107,9 +107,18 @@ class KinshipTest extends TestCase
         Livewire::test(FamilyTree::class)->assertSee('Musa')->assertSee('Hauwa')->assertDontSee('Asabe')
             ->call('toggle', $this->p['Hauwa']->id)->assertSee('Asabe')
             ->call('toggle', $this->p['Hauwa']->id)->assertDontSee('Asabe')
-            ->call('showMe')->assertSee('Garba')->assertDontSee('Asabe');
+            ->call('showMe')->assertSee('Garba')->assertDontSee('Asabe')->assertSet('marked', $this->p['Garba']->id)
+            ->assertSee('The founder')->assertSee('Grandchildren')
+            ->set('find', $this->p['Asabe']->id)->assertSee('Asabe')->assertSet('marked', $this->p['Asabe']->id)->assertSet('find', null)
+            // A name that is not next to an open one is ignored.
+            ->call('toggle', $this->p['Musa']->id)->call('toggle', $this->p['Yusha']->id)->assertDontSee('Yusha');
         // Rabo married in, so the tree opens at his own line.
         Livewire::withQueryParams(['show' => $this->p['Rabo']->record_no])->test(FamilyTree::class)->assertSee('Rabo')->assertDontSee('Musa');
+
+        // A hidden name can't be opened by guessing its number.
+        $this->p['Asabe']->forceFill(['name_hidden' => true])->save();
+        Livewire::test(FamilyTree::class)->set('find', $this->p['Asabe']->id)->assertNotSet('marked', $this->p['Asabe']->id);
+        $this->p['Asabe']->forceFill(['name_hidden' => false])->save();
 
         Livewire::test(Related::class)->assertSet('first', $this->p['Garba']->id)
             ->set('second', $this->p['Delu']->id)->assertSee("Delu is Garba's second cousin")
