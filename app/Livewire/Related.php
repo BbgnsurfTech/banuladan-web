@@ -28,6 +28,9 @@ class Related extends Component
         $links = $ready ? $kinship->links($first->id, $second->id) : [];
         $ids = collect($links)->flatMap(fn ($link) => [...$link['shared'], ...$link['first'], ...$link['second']])->unique();
 
+        $people = Person::with('parents')->findMany($ids)->keyBy('id');
+        $founder = $ids->isNotEmpty() && ($id = $kinship->founder()) ? Person::find($id) : null;
+
         return view('livewire.related', [
             'one' => $first,
             'two' => $second,
@@ -35,7 +38,22 @@ class Related extends Component
             'term' => $ready ? $kinship->term($first->id, $second->id) : null,
             'links' => $links,
             'terms' => array_map(fn ($link) => $kinship->linkTerm($link, $second->id), $links),
-            'people' => Person::findMany($ids)->keyBy('id'),
+            'people' => $people,
+            'places' => $founder ? $people->map(fn (Person $person) => $this->place($kinship, $person, $founder)) : collect(),
         ])->title(__('How are we related?'));
+    }
+
+    /** Where someone stands under the founder, for example "Grandson of the founder". Null for those outside that line. */
+    private function place(Kinship $kinship, Person $person, Person $founder): ?string
+    {
+        $link = $kinship->links($founder->id, $person->id)[0] ?? null;
+
+        if (! $link || $link['up'] || ! $link['down'] || $person->concealed()) {
+            return null;
+        }
+
+        return app()->getLocale() === 'en'
+            ? ucfirst($kinship->linkTerm($link, $person->id)).' of '.$founder->displayName()
+            : __('Generation :count below :name', ['count' => $link['down'], 'name' => $founder->displayName()]);
     }
 }

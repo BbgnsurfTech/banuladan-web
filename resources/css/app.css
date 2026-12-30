@@ -22,6 +22,7 @@
     --color-clay: light-dark(#d98a5f, #e09a72);
     --color-brick: light-dark(#d98a5f, #b96c45);
     --color-brick-dark: light-dark(#b9683f, #8d4a2a);
+    --color-frame: light-dark(#0a6766, #3f8c88);
     --color-hot: #c4204b;
     --color-alert: light-dark(#b01c43, #ff9db3);
     --color-line: light-dark(#bfd3d1, #2b4f4d);
@@ -31,8 +32,10 @@
 @layer base {
     :root { color-scheme: light dark; }
     body { @apply bg-page text-ink font-sans leading-relaxed; }
-    h1 { @apply font-semibold leading-tight text-3xl sm:text-4xl text-balance; }
-    h2 { @apply font-semibold text-xl; }
+    h1, h2 { @apply font-display font-bold leading-tight text-balance; word-spacing: .12em; }
+    h1 { @apply text-4xl sm:text-5xl; }
+    h2 { @apply text-2xl; }
+    :is(h1, h2):lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; }
     :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; }
 
     /* Ajami: right to left, in Nigerian Arabic-script typefaces that carry every Hausa letter. */
@@ -50,6 +53,22 @@
     .error { @apply mt-1 text-alert; }
     .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }
     .link { @apply text-link underline underline-offset-4; }
+    /* Two lines of descent under the ancestor they share. */
+    .answer { @apply font-display text-3xl leading-tight font-bold text-balance sm:text-5xl; word-spacing: .12em; }
+    .answer:lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; @apply sm:text-4xl; }
+    .answer:lang(ha-Arab) { font-family: 'Harmattan', sans-serif; line-height: 1.5; }
+    .descent { @apply mx-auto grid max-w-4xl grid-cols-2 gap-x-3 sm:gap-x-6; }
+    .descent .top { @apply col-span-2 mx-auto flex w-full justify-center gap-3 sm:w-2/3; }
+    .descent .top > * { @apply flex-1; }
+    .descent:has(.alone) .top { @apply w-full max-w-md; }
+    .descent ol > li::before { content: ''; @apply mx-auto block h-6 w-0.5; background: var(--color-frame); }
+    .descent .alone { @apply col-span-2 mx-auto w-full max-w-md; }
+    .kin { @apply block rounded-lg border-2 bg-page px-2 py-2.5 text-center hover:bg-tint sm:px-4; border-color: var(--color-frame); overflow-wrap: anywhere; }
+    .kin b { @apply font-semibold; }
+    .kin small { @apply block text-sm leading-snug text-soft; }
+    .kin.end { @apply bg-teal text-white hover:bg-deep; }
+    .kin.end :is(small, .latin) { color: #d5ecea; }
+
     /* The front page: one clay tower for each branch, like the pinnacles of a Hausa house. All are the same height. */
     .display { @apply font-display font-bold; }
     h2.display { @apply text-2xl sm:text-4xl; }
@@ -69,4 +88,5 @@
 
     .latin { direction: ltr; unicode-bidi: isolate; font-family: 'Noto Sans', sans-serif; @apply block text-sm text-soft; }
     [dir='rtl'] .latin { text-align: right; }
+    .kin .latin, [dir='rtl'] .kin .latin { text-align: center; }
 }

@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-6xl px-4 py-10">
+<div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
     <h1>{{ __('Family record') }}</h1>
     <div class="mt-6 max-w-md">
         <label for="search" class="mb-1 block">{{ __('Search by name') }}</label>

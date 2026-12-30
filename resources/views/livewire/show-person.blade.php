@@ -1,9 +1,9 @@
 @php($quotes = $person->citations->whereNotNull('quote'))
-<div class="mx-auto max-w-4xl px-4 py-10">
+<div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
     <p><a class="link" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
     <h1 class="mt-4">{{ $person->displayName() }}</h1>
     @if ($latin = $person->latinName()) <span class="latin">{{ $latin }}</span> @endif
-    @if ($relation) <p class="note mt-3">{{ __('Your :relative', ['relative' => $relation]) }}</p> @endif
+    @if ($relation) <p class="note mt-4 text-lg font-semibold">{{ __('Your :relative', ['relative' => $relation]) }}</p> @endif
     @if ($concealed) <p class="mt-3 text-soft">{{ __('This person asked for their name to be hidden.') }}</p> @endif
     @if ($person->living_status === App\Enums\LivingStatus::Late)
         <p class="mt-1 text-soft">{{ __($person->sex === 'f' ? 'Late, female' : 'Late') }}</p>
@@ -28,7 +28,7 @@
         <p class="mt-4 rounded-lg bg-tint p-4"><a class="link" href="{{ route('people.show', $twin) }}">{{ __('May be the same person as :name', ['name' => $twin->displayName()]) }}</a></p>
     @endif
 
-    <div class="mt-8 grid gap-8 sm:grid-cols-2">
+    <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($person->parents as $parent)
             <section>
                 <h2 class="mb-2">{{ __(['father' => 'Father', 'mother' => 'Mother'][$parent->pivot->role] ?? 'Parent') }}</h2>
@@ -44,9 +44,9 @@
     </div>
 
     @if ($person->children->isNotEmpty())
-        <section class="mt-8">
+        <section class="mt-10">
             <h2 class="mb-2">{{ __('Children') }} ({{ $person->children->count() }})</h2>
-            <div class="grid gap-3 sm:grid-cols-2">@foreach ($person->children as $child) <x-person-link :person="$child" /> @endforeach</div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach ($person->children as $child) <x-person-link :person="$child" /> @endforeach</div>
         </section>
     @endif
 

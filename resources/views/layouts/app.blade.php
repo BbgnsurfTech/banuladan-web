@@ -26,8 +26,8 @@
                     </form>
                 @endforeach
             </div>
-            <nav @class(['flex w-full flex-wrap items-center gap-x-5', 'md:-order-1 md:ms-auto md:w-auto' => ! auth()->check()]) aria-label="{{ __('Pages') }}">
-                @php($here = 'flex min-h-11 items-center underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline')
+            <nav @class(['flex flex-1 basis-full flex-wrap items-center gap-x-1 -mx-3', 'md:mx-0 md:-order-1 md:ms-auto md:basis-auto md:flex-none' => ! auth()->check()]) aria-label="{{ __('Pages') }}">
+                @php($here = 'flex min-h-11 items-center rounded-lg px-3 hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-[#084f4f]')
                 @if (auth()->user()?->isMember())
                     @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
                         + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['access' => __('Who does what')] : []))
@@ -38,7 +38,7 @@
                 @auth
                     <form method="post" action="{{ route('logout') }}" class="ms-auto">
                         @csrf
-                        <button class="min-h-11 cursor-pointer underline-offset-4 hover:underline">{{ __('Sign out') }}</button>
+                        <button class="min-h-11 cursor-pointer rounded-lg px-3 hover:bg-white/10">{{ __('Sign out') }}</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="{{ $here }}">{{ __('Sign in') }}</a>

@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-4xl px-4 py-10">
+<div class="mx-auto max-w-5xl px-4 py-10 md:py-14">
     <h1>{{ __('Family tree') }}</h1>
     <p class="mt-3 max-w-xl">{{ __('Press a name to see the children. Press the arrow beside it to open that person\'s page.') }}</p>
     @if (auth()->user()->person_id)
