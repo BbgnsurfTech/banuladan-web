@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -86,6 +87,17 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isMember(): bool
     {
         return $this->approved_at !== null;
+    }
+
+    /** Asked to join, and nobody has decided yet. Needs the claim to be loaded. */
+    public function waits(): bool
+    {
+        return ! $this->isMember() && $this->claim?->status === 'waiting';
+    }
+
+    public function scopeWaiting(Builder $query): void
+    {
+        $query->whereNull('approved_at')->whereHas('claim', fn (Builder $claim) => $claim->where('status', 'waiting'));
     }
 
     public function overseesAll(): bool

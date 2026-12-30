@@ -5,9 +5,7 @@ namespace App\Livewire;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
-use App\Models\User;
 use App\Notifications\FamilyMail;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
@@ -37,26 +35,7 @@ class Requests extends Component
             throw ValidationException::withMessages([$field => __('Another custodian looks after this house. They or an elder can confirm it.')]);
         }
 
-        $user = DB::transaction(function () use ($id, $person, $field) {
-            $claim = Claim::where('status', 'waiting')->lockForUpdate()->findOrFail($id);
-            if (User::where('person_id', $person->id)->exists()) {
-                throw ValidationException::withMessages([$field => __('This person already has an account.')]);
-            }
-            if (! $claim->user->hasVerifiedEmail()) {
-                throw ValidationException::withMessages([$field => __('Their email address is not confirmed yet.')]);
-            }
-            $claim->update(['status' => 'approved', 'decided_by_id' => auth()->id()]);
-            $claim->user->forceFill(['person_id' => $person->id, 'approved_at' => now()])->save();
-
-            return $claim->user;
-        });
-
-        FamilyMail::deliver($user, fn () => [
-            'subject' => __('You can come in'),
-            'lines' => [__('A custodian confirmed who you are. You can now see the family record.')],
-            'button' => __('Open the family record'),
-            'url' => route('people'),
-        ]);
+        Claim::admit($id, $person, auth()->user(), $field);
     }
 
     public function refuse(int $id): void

@@ -116,6 +116,11 @@ class HowTo
                 __('Choose their new task at {Task}. It is saved at once.'),
                 __('For a custodian, also choose the head of the house and press {Add this house}.'),
             ], 'note' => __('A new administrator first needs an account as a member. Then choose {Administrator}. Give this task to few people, because they can change everything and download the whole record.')],
+            'accounts' => ['title' => __('Look after many accounts at once'), 'page' => 'admin.access', 'steps' => [
+                __('Open {Access and custodians}. Under {People with an account}, press {Table}. Press the top of a column to sort it.'),
+                __('At {Show}, choose for example {Waiting to be let in}, or {With access, no name in the record}.'),
+                __('Change the task, the name in the record, the houses or the access in the row itself. Page numbers are below the list.'),
+            ], 'note' => __('For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.')],
             'join' => ['title' => __('Join an account to a name'), 'page' => 'admin.access', 'steps' => [
                 __('Open {Access and custodians} and find the account under {People with an account}. It can be your own.'),
                 __('Press {Join to a name}. If the name is wrong, press {Change the name}.'),

@@ -16,6 +16,7 @@ use App\Livewire\Admin\Notifications;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
 use App\Livewire\Join;
+use App\Models\Claim;
 use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
@@ -243,6 +244,38 @@ class AdminTest extends TestCase
         $waiting->forceFill(['approved_at' => null])->save();
         $page->call('startJoining', $waiting->id)->set('name', $this->child->id)->call('joinName')->assertNotFound();
         $this->assertNull($waiting->refresh()->person_id);
+    }
+
+    public function test_accounts_are_filtered_sorted_and_edited_in_a_table(): void
+    {
+        foreach (range(1, 24) as $i) {
+            User::factory()->create(['name' => sprintf('Example %02d', $i), 'email' => "example$i@example.com"])->forceFill(['approved_at' => now()])->save();
+        }
+        $asks = User::factory()->unverified()->create(['name' => 'Zz Asks', 'email' => 'asks@example.com']);
+        $asks->forceFill(['approved_at' => null])->save();
+        $claim = Claim::create(['user_id' => $asks->id, 'full_name' => 'Asks Bala', 'parents' => 'Bala and Kande']);
+        $page = Livewire::test(Access::class)->assertSee('Example 01')->assertDontSee('Zz Asks')->assertSee('Waiting to be let in: 1');
+        $page->call('gotoPage', 2)->assertSee('Zz Asks')->set('look', 'table')->assertSeeHtml('<table')->assertSee('Open their request');
+        $page->set('many', 10)->assertSee('Example 01')->assertDontSee('Example 20');
+        $page->call('sortBy', 'name')->assertSee('Zz Asks')->call('sortBy', 'password')->assertOk();
+        $page->set('duty', 'admin')->assertDontSee('Example 01')->assertSee($this->admin->email)->set('duty', '');
+
+        // Someone who asks to join comes in with a name, and only with a confirmed address.
+        $page->call('setAccess', $asks->id, true)->assertStatus(422);
+        $page = Livewire::test(Access::class)->set('look', 'table')->call('showWaiting')->assertSee('Zz Asks')->assertDontSee('Example 01');
+        $page->call('startJoining', $asks->id)->assertSee('Bala and Kande')->set('name', $this->child->id)->call('joinName')->assertHasErrors('name');
+        $asks->markEmailAsVerified();
+        $page->call('joinName')->assertHasNoErrors()->assertSee('can come in now')->assertSee('No account fits this');
+        $this->assertTrue($asks->refresh()->isMember());
+        $this->assertSame($this->child->id, $asks->person_id);
+        $this->assertSame('approved', $claim->refresh()->status);
+
+        $page->set('show', 'nameless')->assertSee('Example 01')->assertDontSee('Zz Asks')->set('show', '')->set('search', 'asks@');
+        $page->call('edit', $asks->id, 'name')->set('called', ' ')->call('rename')->assertHasErrors('called')->set('called', 'Asks')->call('rename')->assertHasNoErrors();
+        $this->assertSame('Asks', $asks->refresh()->name);
+        $page->call('setRole', $asks->id, 'custodian')->assertSee('No house yet')->call('edit', $asks->id, 'houses')->set('head.'.$asks->id, $this->head->id)->call('addHouse', $asks->id)->assertDontSee('No house yet');
+        $page->call('setAccess', $asks->id, false)->set('search', '')->set('show', 'off')->assertSee('asks@example.com');
+        $this->assertSame('table', Livewire::test(Access::class)->get('look'));
     }
 
     public function test_a_damaged_backup_changes_nothing(): void

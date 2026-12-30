@@ -7,7 +7,7 @@
         @if ($claims->isEmpty()) <p class="note mt-3 max-w-xl">{{ __('No one is waiting.') }}</p> @endif
         <ul class="mt-4 space-y-5">
             @foreach ($claims as $claim)
-                <li class="panel grid gap-x-10 gap-y-5 lg:grid-cols-2" wire:key="claim-{{ $claim->id }}">
+                <li id="claim-{{ $claim->id }}" class="panel grid gap-x-10 gap-y-5 target:border-hot lg:grid-cols-2" wire:key="claim-{{ $claim->id }}">
                     <div>
                     <h3 class="flex items-center gap-3 text-xl font-semibold"><x-face :name="$claim->full_name" /> <bdi>{{ $claim->full_name }}</bdi></h3>
                     <dl class="facts mt-4">
