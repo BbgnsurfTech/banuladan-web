@@ -61,6 +61,10 @@ Only `record_id` and `name` are required. The others are `sex` (m, f or empty), 
 
 English, Hausa (`ha`) and Ajami (`ha-Arab`, right to left). Texts are in `lang/ha.json`, `lang/ha-Arab.json` and the folders beside them. A test fails when a text on a page has no translation. The Hausa and Ajami still need checking by a family speaker.
 
+## Logo
+
+The family's logo is in `public/brand` and `public/favicon.ico`. Another family replaces those files, keeping their names and sizes.
+
 ## Database
 
 SQLite is enough on your own computer. The live site uses MariaDB, and GitHub runs the tests on both.

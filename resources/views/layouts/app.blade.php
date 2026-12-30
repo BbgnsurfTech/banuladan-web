@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ isset($title) ? $title.' | ' : '' }}{{ config('family.name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="{{ asset('brand/icon.png') }}" type="image/png" sizes="64x64">
+    <link rel="apple-touch-icon" href="{{ asset('brand/touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -13,7 +16,7 @@
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
     <header class="bg-deep text-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2">
-            <a href="{{ route('home') }}" class="font-display text-2xl font-bold" lang="en" dir="ltr">{{ config('family.name') }}</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-3 font-display text-2xl font-bold" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="52" height="52" class="size-13">{{ config('family.name') }}</a>
             <div class="ms-auto flex gap-1" role="group" aria-label="{{ __('Language') }}">
                 @foreach ($locales as $code => $locale)
                     <form method="post" action="{{ route('language', $code) }}">
