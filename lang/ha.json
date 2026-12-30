@@ -641,5 +641,9 @@
     "Open the email from the site and choose a new password. Look in the spam folder too.": "Buɗe imel daga shafin ka zaɓi sabuwar kalmar sirri. Duba cikin spam ma.",
     "In the pictures, a red frame shows what to press or fill in, with the number of the step. The names in them are invented.": "A cikin hotunan, jan layi yana nuna inda za ku danna ko ku cika, tare da lambar mataki. Sunayen da ke ciki ba na gaske ba ne.",
     "All topics": "Duk batutuwa",
-    "Picture for step :number. It opens larger.": "Hoton mataki na :number. Yana buɗewa da girma."
+    "Picture for step :number. It opens larger.": "Hoton mataki na :number. Yana buɗewa da girma.",
+    "Hello :name,": "Sannu :name,",
+    "Hello,": "Sannu,",
+    "If the button does not work, copy this link into your browser:": "Idan maɓallin bai yi aiki ba, kwafi wannan hanya zuwa burauzarka:",
+    "This email comes from the website of the :family family.": "Wannan imel ya fito ne daga shafin iyalin :family."
 }

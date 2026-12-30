@@ -38,13 +38,13 @@ class AppServiceProvider extends ServiceProvider
         URL::forceHttps(app()->isProduction());
         // Livewire checks these again on every action, not only when the page opens.
         Livewire::addPersistentMiddleware([MembersOnly::class, AdminsOnly::class]);
-        ResetPassword::toMailUsing(fn ($user, string $token) => FamilyMail::message([
+        ResetPassword::toMailUsing(fn ($user, string $token) => FamilyMail::message($user, [
             'subject' => __('Choose a new password'),
             'lines' => [__('Use this button to choose a new password. It works for one hour. If you did not ask for it, do nothing.')],
             'button' => __('Choose a new password'),
             'url' => route('password.reset', ['token' => $token, 'email' => $user->email]),
         ]));
-        VerifyEmail::toMailUsing(fn ($user, string $url) => FamilyMail::message([
+        VerifyEmail::toMailUsing(fn ($user, string $url) => FamilyMail::message($user, [
             'subject' => __('Confirm your email address'),
             'lines' => [__('Press the button so that we know this address is yours.')],
             'button' => __('Confirm my email'),

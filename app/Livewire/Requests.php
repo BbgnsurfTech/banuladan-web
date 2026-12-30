@@ -67,7 +67,8 @@ class Requests extends Component
 
         FamilyMail::deliver($claim->user, fn () => [
             'subject' => __('We could not confirm you yet'),
-            'lines' => [__('A custodian could not confirm who you are yet. They wrote:'), $answer],
+            'lines' => [__('A custodian could not confirm who you are yet. They wrote:')],
+            'quote' => $answer,
             'button' => __('Open the page'),
             'url' => route('waiting'),
         ]);
@@ -115,7 +116,8 @@ class Requests extends Component
         if (config('family.notify.decision') && $change->user && ! $change->user->is(auth()->user())) {
             FamilyMail::deliver($change->user, fn () => [
                 'subject' => $answer ? __('About your correction') : __('Your correction is in the record'),
-                'lines' => $answer ? [__('A custodian did not change the record. They wrote:'), $answer] : [__('Thank you. A custodian approved the correction you suggested.')],
+                'lines' => $answer ? [__('A custodian did not change the record. They wrote:')] : [__('Thank you. A custodian approved the correction you suggested.')],
+                'quote' => $answer ?: null,
                 'button' => __('My page'),
                 'url' => route('me'),
             ]);

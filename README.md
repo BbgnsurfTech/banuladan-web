@@ -79,7 +79,7 @@ English, Hausa (`ha`) and Ajami (`ha-Arab`, right to left). Texts are in `lang/h
 
 ## Logo
 
-The family's logo is in `public/brand` and `public/favicon.ico`. Another family replaces those files, keeping their names and sizes.
+The family's logo is in `public/brand` and `public/favicon.ico`. Another family replaces those files, keeping their names and sizes. `logo-mail.png` is the one in emails.
 
 ## Database
 

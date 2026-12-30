@@ -27,6 +27,7 @@ use App\Notifications\FamilyMail;
 use App\Support\HowTo;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -354,7 +355,23 @@ class AccountTest extends TestCase
             $this->assertStringContainsString('https://', str_replace('http://', 'https://', $html));
         }
         $this->assertStringContainsString(__('Your invitation'), $html);
+        $this->assertStringContainsString(e($user->name), $html);
+        $this->assertStringContainsString('src="data:image/png', $html);
         $this->assertStringNotContainsString('Your invitation', $html);
+    }
+
+    public function test_an_email_carries_the_logo_and_the_words_of_the_custodian(): void
+    {
+        $user = User::factory()->create(['name' => 'Example <b>name']);
+        (new ChannelManager(app()))->sendNow($user, new FamilyMail(fn () => ['subject' => 'About you', 'lines' => ['They wrote:'], 'quote' => 'Call <i>me', 'button' => 'Open', 'url' => 'https://example.test/?a=1&b=2']));
+        $email = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+
+        $this->assertStringContainsString('Call &lt;i&gt;me', $email->getHtmlBody());
+        $this->assertStringContainsString('Example &lt;b&gt;name', $email->getHtmlBody());
+        $this->assertStringContainsString('cid:', $email->getHtmlBody());
+        $this->assertStringContainsString("Call <i>me\n", $email->getTextBody());
+        $this->assertStringContainsString('https://example.test/?a=1&b=2', $email->getTextBody());
+        $this->assertCount(1, $email->getAttachments());
     }
 
     public function test_the_first_administrator_is_made_from_the_command_line(): void

@@ -85,6 +85,8 @@ class Email extends Component
             Notification::sendNow(auth()->user(), new FamilyMail(fn () => [
                 'subject' => __('The email of the site works'),
                 'lines' => [__('This is a test that you asked for on the administration pages.')],
+                'button' => __('Administration'),
+                'url' => route('admin.overview'),
             ]));
             $this->done = __('A test was sent to :email. Look in the spam folder too.', ['email' => auth()->user()->email]);
         } catch (Throwable $e) {
