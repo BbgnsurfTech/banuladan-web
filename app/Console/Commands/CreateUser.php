@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -34,7 +35,7 @@ class CreateUser extends Command
             return self::FAILURE;
         }
 
-        $user = new User($data);
+        $user = new User(Arr::except($data, 'role'));
         $user->role = Role::from($data['role']);
         $user->forceFill(['approved_at' => now(), 'email_verified_at' => now()])->save();
         $this->info("{$user->name} can now sign in.");

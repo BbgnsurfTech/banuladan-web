@@ -330,4 +330,16 @@ class AccountTest extends TestCase
         $this->assertStringContainsString(__('Your invitation'), $html);
         $this->assertStringNotContainsString('Your invitation', $html);
     }
+
+    public function test_the_first_administrator_is_made_from_the_command_line(): void
+    {
+        $this->artisan('family:user')
+            ->expectsQuestion('Name', 'Example')->expectsQuestion('Email', 'First@Example.com')
+            ->expectsQuestion('Role', 'admin')->expectsQuestion('Password', 'a-long-password')
+            ->assertSuccessful();
+
+        $user = User::where('email', 'first@example.com')->sole();
+        $this->assertTrue($user->isAdmin());
+        $this->assertTrue($user->hasVerifiedEmail());
+    }
 }
