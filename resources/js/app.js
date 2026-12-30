@@ -52,4 +52,34 @@ document.addEventListener('alpine:init', () => {
             this.$root.scrollBy({ left: box.left + box.width / 2 - view.left - view.width / 2, top: box.top - view.top - view.height / 2, behavior: behavior ?? this.calm() });
         },
     }));
+
+    // The guide: marks the topic that is being read, and keeps it in sight in the menu.
+    window.Alpine.data('guide', () => ({
+        now: '',
+        title: '',
+        passed: false,
+        init() {
+            this.topics = [...this.$root.querySelectorAll('article[id]')];
+            this.$nextTick(() => (this.topics.some((topic) => topic.id === location.hash.slice(1)) ? this.go(location.hash.slice(1)) : this.read()));
+        },
+        // The last topics cannot reach the top of the screen, so a topic that was chosen stays marked until the reader moves on.
+        go(id) {
+            this.mark(this.topics.find((topic) => topic.id === id));
+            this.hold = Date.now() + 600;
+        },
+        read() {
+            this.passed = this.$refs.menu.getBoundingClientRect().bottom < 60;
+            if (Date.now() < this.hold) return;
+            const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+            const line = end ? innerHeight : Math.min(260, innerHeight * 0.4);
+            this.mark(this.topics.filter((topic) => topic.getBoundingClientRect().top <= line).pop() ?? this.topics[0]);
+        },
+        mark(topic) {
+            if (!topic || topic.id === this.now) return;
+            this.now = topic.id;
+            this.title = topic.dataset.title;
+            const menu = this.$refs.menu, link = menu.querySelector(`a[href="#${topic.id}"]`), view = menu.getBoundingClientRect(), box = link.getBoundingClientRect();
+            if (menu.scrollHeight > menu.clientHeight && (box.top < view.top + 40 || box.bottom > view.bottom - 40)) menu.scrollBy({ top: box.top + box.height / 2 - view.top - view.height / 2 });
+        },
+    }));
 });

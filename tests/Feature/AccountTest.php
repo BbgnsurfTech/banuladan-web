@@ -24,6 +24,7 @@ use App\Models\Person;
 use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\FamilyMail;
+use App\Support\HowTo;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -169,6 +170,23 @@ class AccountTest extends TestCase
         $this->assertFalse($member->fresh()->caresFor($this->grandchild));
         $this->actingAs($member->fresh())->get('/people')->assertRedirect('/waiting');
         $this->get('/waiting')->assertSee('switched off');
+    }
+
+    public function test_every_picture_of_the_guide_belongs_to_a_step_and_exists_in_each_language(): void
+    {
+        $steps = collect(HowTo::for($this->user(Role::Admin)))->flatMap(fn ($part) => $part['topics'])->map(fn ($topic) => count($topic['steps']));
+        $pictures = fn (string $locale) => array_map('basename', glob(public_path("guide/$locale/*.webp")));
+        $this->assertNotEmpty($pictures('en'));
+
+        foreach (array_keys(config('family.locales')) as $locale) {
+            $this->assertSame($pictures('en'), $pictures($locale));
+        }
+        foreach ($pictures('en') as $name) {
+            $this->assertMatchesRegularExpression('/^[a-z-]+-\d\.webp$/', $name);
+            $this->assertGreaterThanOrEqual((int) substr($name, -6, 1), $steps[substr($name, 0, -7)] ?? 0, $name);
+        }
+        $this->get('/how-to')->assertRedirect('/login');
+        $this->actingAs($this->user(Role::Custodian, null, $this->child))->get('/how-to')->assertSee('guide/en/invite-2.webp')->assertDontSee('guide/en/backup-1.webp');
     }
 
     public function test_the_guide_shows_each_person_the_steps_for_their_task(): void

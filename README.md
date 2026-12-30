@@ -122,7 +122,7 @@ Backups hold the names of living people. They stay in private storage, a downloa
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`
 
-The guide for members, custodians and administrators is the page **How to** (`/how-to`). Its text is in `app/Support/HowTo.php`. Change it when a page or button it describes changes.
+The guide for members, custodians and administrators is the page **How to** (`/how-to`). Its text is in `app/Support/HowTo.php`. Change it when a page or button it describes changes. Its pictures are in `public/guide`, one folder for each language, named after the topic and the step. After such a change run `npm run build` and `bash deploy/pictures/take.sh`, which takes them all again with the invented family in a temporary database (it needs Playwright with Chromium).
 
 ## Releases and the update page
 

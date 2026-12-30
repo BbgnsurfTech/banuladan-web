@@ -638,5 +638,8 @@
     "Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.": "Danna {Send the suggestion}. Mai kula zai fara karantawa. Za ka ga amsar a {My page}.",
     "When you forget your password": "Idan ka manta kalmar sirri",
     "Press {Forgot your password?} on the page where you sign in, and write your email.": "Danna {Forgot your password?} a shafin shiga, ka rubuta imel ɗinka.",
-    "Open the email from the site and choose a new password. Look in the spam folder too.": "Buɗe imel daga shafin ka zaɓi sabuwar kalmar sirri. Duba cikin spam ma."
+    "Open the email from the site and choose a new password. Look in the spam folder too.": "Buɗe imel daga shafin ka zaɓi sabuwar kalmar sirri. Duba cikin spam ma.",
+    "In the pictures, a red frame shows what to press or fill in, with the number of the step. The names in them are invented.": "A cikin hotunan, jan layi yana nuna inda za ku danna ko ku cika, tare da lambar mataki. Sunayen da ke ciki ba na gaske ba ne.",
+    "All topics": "Duk batutuwa",
+    "Picture for step :number. It opens larger.": "Hoton mataki na :number. Yana buɗewa da girma."
 }

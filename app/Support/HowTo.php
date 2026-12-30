@@ -27,6 +27,23 @@ class HowTo
         return new HtmlString(preg_replace_callback('/\{([^}]+)\}/', fn ($name) => '<strong>'.e(__(html_entity_decode($name[1], ENT_QUOTES))).'</strong>', e($text)));
     }
 
+    /**
+     * The picture under a step, if there is one, in the language of the reader. deploy/pictures/take.sh makes them. The folder must not be called how-to, because it would hide the page.
+     *
+     * @return array{url: string, width: int, height: int}|null
+     */
+    public static function picture(string $topic, int $step): ?array
+    {
+        foreach (array_unique([app()->getLocale(), 'en']) as $locale) {
+            $file = "guide/$locale/$topic-$step.webp";
+            if (is_file(public_path($file)) && $size = getimagesize(public_path($file))) {
+                return ['url' => asset($file).'?'.filemtime(public_path($file)), 'width' => intdiv($size[0], 2), 'height' => intdiv($size[1], 2)];
+            }
+        }
+
+        return null;
+    }
+
     private static function custodians(): array
     {
         return [

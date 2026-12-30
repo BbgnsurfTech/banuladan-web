@@ -1,0 +1,185 @@
+// Walks through the steps of the How to page and saves a picture for each, with a numbered frame around what to use.
+// A picture is named after the topic and the step below which it is shown: invite-2 belongs to step 2 of the topic "invite".
+const { chromium } = require('playwright');
+const [, , site, language, folder] = process.argv;
+
+(async () => {
+    const browser = await chromium.launch();
+    const open = async (email) => {
+        const context = await browser.newContext({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        page.on('pageerror', (e) => { throw e; });
+        await page.goto(site + '/login');
+        if (email) {
+            await page.fill('[name=email]', email);
+            await page.fill('[name=password]', 'password');
+            await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/login')), page.click('main button.button')]);
+        }
+        await page.click('header button[aria-controls=menu]');
+        await Promise.all([page.waitForEvent('load'), page.click(`header button[lang="${language}"]`)]);
+        return page;
+    };
+    const go = (page, path) => page.goto(site + path, { waitUntil: 'networkidle' });
+    const still = (page) => page.waitForTimeout(150).then(() => page.waitForLoadState('networkidle')).then(() => page.waitForTimeout(700));
+
+    // marks: [number, what to frame, ...]. also: what else has to be in the picture.
+    const shot = async (page, name, marks, also = []) => {
+        await still(page);
+        const box = async (what) => {
+            const locator = typeof what === 'string' ? page.locator(what) : what;
+            return locator.first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; });
+        };
+        const frames = [];
+        for (const [number, ...parts] of marks) {
+            const all = await Promise.all(parts.map(box));
+            const x = Math.min(...all.map((b) => b.x)), y = Math.min(...all.map((b) => b.y));
+            frames.push({ number, x, y, w: Math.max(...all.map((b) => b.x + b.w)) - x, h: Math.max(...all.map((b) => b.y + b.h)) - y });
+        }
+        const around = [...frames, ...(await Promise.all(also.map(box)))];
+        await page.evaluate(({ frames, site }) => {
+            document.activeElement?.blur();
+            const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while (words.nextNode()) words.currentNode.data = words.currentNode.data.replaceAll(site, 'https://example.com').replace(/^development$/, 'v2027.01.08.41');
+            const layer = document.body.appendChild(document.createElement('div'));
+            layer.id = 'marks';
+            for (const f of frames) {
+                const gap = 7, start = document.dir === 'rtl' ? Math.min(f.x + f.w + gap - 17, innerWidth - 36) : Math.max(f.x - gap - 17, 2);
+                layer.insertAdjacentHTML('beforeend', `<div style="position:absolute;z-index:98;pointer-events:none;left:${f.x - gap}px;top:${f.y - gap}px;width:${f.w + 2 * gap}px;height:${f.h + 2 * gap}px;border:4px solid #c4204b;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 9px #c4204b40"></div>
+                    <div dir="ltr" style="position:absolute;z-index:99;left:${start}px;top:${f.y - gap - 27}px;width:34px;height:34px;border-radius:50%;background:#0a6766;color:#fff;border:3px solid #fff;box-shadow:0 1px 5px #0006;font:700 17px/28px 'Noto Sans',sans-serif;text-align:center">${f.number}</div>`);
+            }
+        }, { frames, site });
+        const top = Math.max(0, Math.min(...around.map((b) => b.y)) - 46), bottom = Math.max(...around.map((b) => b.y + b.h)) + 28;
+        await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, clip: { x: 0, y: top, width: 480, height: bottom - top }, style: 'header, footer { visibility: hidden; } header { position: static !important; }' });
+        await page.evaluate(() => document.getElementById('marks').remove());
+    };
+    const find = async (page, field, name) => { await field.fill(name); await page.locator('main ul.absolute li button').first().waitFor(); };
+    const pick = async (page, field, name) => { await find(page, field, name); await page.locator('main ul.absolute li button').first().click(); await still(page); };
+    const picker = (inside) => inside.locator('input[type=search]');
+    const has = (page, selector, inner) => page.locator(selector).filter({ has: page.locator(inner) }).last();
+
+    const custodian = await open('murtala@example.com');
+    let page = custodian;
+    await go(page, '/people');
+    await page.fill('#search', "Ma'aruf Idris");
+    await shot(page, 'invite-1', [[1, 'label[for=search]', '#search', 'main li >> nth=0']], ['h1']);
+    await go(page, '/people/68');
+    await page.fill('#email', 'maaruf@example.com');
+    await shot(page, 'invite-2', [[2, 'form[wire\\:submit=invite]']], [has(page, 'section.card', 'form[wire\\:submit=invite]')]);
+    await shot(page, 'hide-1', [[1, 'button[wire\\:click^=setHidden]']], [has(page, 'section.card', 'button[wire\\:click^=setHidden]')]);
+    await page.click('form[wire\\:submit=invite] .button');
+    const link = page.locator('.note[role=status] p.break-all');
+    await link.waitFor();
+    const address = (await link.textContent()).trim();
+    await shot(page, 'invite-3', [[3, link]], ['.note[role=status]']);
+
+    const guest = await open();
+    await guest.goto(address, { waitUntil: 'networkidle' });
+    await guest.fill('#email', 'maaruf@example.com');
+    await guest.fill('#password', 'invented-password');
+    await guest.fill('#password_confirmation', 'invented-password');
+    await guest.check('main input[type=checkbox]');
+    await shot(guest, 'invite-4', [[4, 'form[wire\\:submit=accept]']], ['h1']);
+    await go(guest, '/login');
+    await shot(guest, 'password-1', [[1, 'main a[href$="/forgot-password"]']], ['h1']);
+    await go(guest, '/reset-password/example?email=maaruf@example.com');
+    await guest.fill('#password', 'invented-password');
+    await guest.fill('#password_confirmation', 'invented-password');
+    await shot(guest, 'password-2', [[2, has(guest, 'main div', '#password'), '#password_confirmation', 'main form .button']], ['h1']);
+
+    await go(page, '/requests');
+    const claim = page.locator('main li.panel').first(), change = page.locator('main li.panel').last();
+    await shot(page, 'let-in-1', [[1, claim.locator('dl')]], [claim.locator('h3')]);
+    await find(page, picker(claim), 'Khalifa Idris');
+    await shot(page, 'let-in-2', [[2, claim.locator('label').first(), claim.locator('ul.absolute')]]);
+    await claim.locator('ul.absolute button').first().click();
+    await shot(page, 'let-in-4', [[3, claim.locator('.button')], [4, claim.locator('form')]], [claim.locator('label').first()]);
+    await shot(page, 'missing-3', [[3, change.locator('.button').first()]], [change]);
+    await shot(page, 'correct-1', [[1, change.locator('> div').first()]], [change.locator('> div').first()]);
+    await shot(page, 'correct-4', [[2, change.locator('.button')], [3, change.locator('form')], [4, change.locator('button[wire\\:click^=passOn]')]]);
+
+    await go(page, '/people/7');
+    await shot(page, 'missing-1', [[1, 'main a[href$="/suggest"]']], ['main h1']);
+    await go(page, '/people/7/suggest');
+    await page.selectOption('#kind', 'child');
+    await page.locator('#sex').waitFor();
+    await page.fill('#name', 'Bashir');
+    await page.selectOption('#sex', 'm');
+    await shot(page, 'missing-2', [[2, 'main form label[for=kind]', '#kind', '#name', '#sex', 'main form > .button']], ['main form']);
+
+    page = await open('zainab@example.com');
+    await go(page, '/people');
+    await page.fill('#search', 'Hamza Amina');
+    await still(page);
+    await shot(page, 'find-1', [[1, 'label[for=search]', '#search', 'main li >> nth=0']], ['h1']);
+    await go(page, '/people/67');
+    await shot(page, 'find-3', [[2, 'main a.button[href*="/tree"]'], [3, 'main a[href*="/related"]']], ['main h1', 'main a[href$="/suggest"]']);
+    await shot(page, 'suggest-1', [[1, 'main a[href$="/suggest"]']], ['main h1']);
+    await go(page, '/people/67/suggest');
+    await page.fill('#name', 'Aliyu Haidar');
+    await shot(page, 'suggest-3', [[2, 'main label[for=kind]', '#kind', '#note'], [3, 'main form > .button']], ['main form']);
+    await go(page, '/me');
+    const phone = page.locator('main form > div').filter({ has: page.locator('[id="profile.phone"]') });
+    await page.fill('[id="profile.phone"]', '0800 000 0000');
+    await shot(page, 'profile-2', [[1, 'label[for="profile.phone"]', '[id="profile.phone"]'], [2, 'label[for=visible-phone]', '#visible-phone']], [phone]);
+    await shot(page, 'profile-3', [[3, 'main form .button']], ['label[for="profile.about"]']);
+
+    page = await open('admin@example.com');
+    await go(page, '/admin');
+    await shot(page, 'start-1', [[1, 'section.border-clay']], ['h1']);
+    await go(page, '/admin/access');
+    const invite = page.locator('form[wire\\:submit=invite]');
+    await find(page, picker(invite).first(), 'Kabir');
+    await shot(page, 'custodian-1', [[1, invite.locator('label').first(), invite.locator('ul.absolute')]]);
+    await invite.locator('ul.absolute button').first().click();
+    await still(page);
+    await pick(page, picker(invite), 'Ladi');
+    await shot(page, 'custodian-2', [[2, 'label[for=task]', '#task', invite.locator('[wire\\:key=house]')], [3, invite.locator('.button')]], [invite.locator('label').first()]);
+    await invite.locator('.button').click();
+    await page.locator('.note[role=status] p.break-all').waitFor();
+    await page.evaluate(() => document.activeElement?.blur());
+    await shot(page, 'custodian-3', [[3, '.note[role=status] p.break-all']], ['.note[role=status]']);
+    await page.fill('#search', 'hamza@example.com');
+    await still(page);
+    const card = page.locator('main li.card').first();
+    await shot(page, 'switch-off-1', [[1, card.locator('button[wire\\:click^=setAccess]')]], [card]);
+    await shot(page, 'task-2', [[1, 'label[for=search]', '#search'], [2, card.locator('label').first(), card.locator('select')]], [card]);
+    await card.locator('select').selectOption('custodian');
+    await picker(card).waitFor();
+    await pick(page, picker(card), 'Ladi');
+    await shot(page, 'task-3', [[3, card.locator('.max-w-md')]], [card.locator('.border-t')]);
+
+    await go(page, '/admin/backups');
+    await shot(page, 'backup-1', [[1, 'main .panel > .button']], ['main .panel > form']);
+    await page.click('main .panel > .button');
+    const copy = page.locator('main li.card[wire\\:key*=manual]');
+    await copy.waitFor();
+    await copy.locator('button[wire\\:click^=choose]').click();
+    await page.fill('#download-password', 'invented');
+    await shot(page, 'backup-2', [[2, 'main li.card form[method=post]']], [copy]);
+    await page.fill('#download-password', '');
+    await page.fill('#restore-password', 'invented');
+    await shot(page, 'backup-3', [[3, 'label[for=restore-password]', '#restore-password', 'main li.card form[wire\\:submit=restore] > button']], ['main li.card form[wire\\:submit=restore]']);
+
+    await go(page, '/admin/updates');
+    await shot(page, 'update-2', [[1, 'main .panel button[wire\\:click=check]'], [2, 'main .panel .button']], ['main .panel']);
+
+    await go(page, '/admin/list');
+    await page.setInputFiles('#file', { name: 'family.csv', mimeType: 'text/csv', buffer: Buffer.from('record_id,name,sex,parent_id\n901,Bashir,m,67\n902,Asma\'u,f,67\n') });
+    await shot(page, 'list-1', [[1, 'main form label[for=file]', '#file', 'main form .button']], ['main form .button']);
+    await page.click('main form .button');
+    await page.locator('main section[role=status]').waitFor();
+    await shot(page, 'list-3', [[2, 'main section[role=status] h2', 'main section[role=status] p'], [3, 'main section[role=status] .button']], ['main section[role=status]']);
+
+    await go(page, '/admin/email');
+    await page.fill('#address', 'family@example.com');
+    await page.fill('#host', 'mail.example.com');
+    await page.fill('#username', 'family@example.com');
+    await page.fill('#password', 'invented');
+    await shot(page, 'email-3', [[3, 'main form label', '#password', 'main form .button']], ['main form']);
+    await page.click('main form .button');
+    const test = page.locator('button[wire\\:click=test]');
+    await test.waitFor();
+    await shot(page, 'email-4', [[4, test]], ['label[for=password]', 'main form']);
+
+    await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
