@@ -42,7 +42,7 @@
                 <td class="md:pe-0!">
                     @if ($user->waits())
                         <span class="font-semibold">{{ __('Waiting to be let in') }}</span>
-                        <a class="link flex min-h-11 items-center text-sm" href="{{ route('requests') }}#claim-{{ $user->claim->id }}">{{ __('Open their request') }}</a>
+                        <a class="link flex min-h-11 items-center text-sm" href="{{ route('requests', ['all' => 1]) }}#claim-{{ $user->claim->id }}">{{ __('Open their request') }}</a>
                     @else
                         @if ($user->isMember()) <span class="md:hidden">{{ __('Access since') }}</span> <bdi>{{ $user->approved_at->locale('en')->timezone(config('family.timezone'))->format('j M Y') }}</bdi> @else <span class="text-soft">{{ __('No access') }}</span> @endif
                         @unless ($self) <button class="link block min-h-11 cursor-pointer text-start text-sm" wire:click="setAccess({{ $user->id }}, {{ $user->isMember() ? 'false' : 'true' }})">{{ $user->isMember() ? __('Switch off their access') : __('Switch on their access') }}</button> @endunless

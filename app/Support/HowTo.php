@@ -61,7 +61,7 @@ class HowTo
                 __('They open the link, write their email and choose a password. They are in at once.'),
             ], 'note' => __('A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.')],
             'let-in' => ['title' => __('Answer someone who asks to join'), 'page' => 'requests', 'steps' => [
-                __('Open {Requests} and read the names of their parents and grandparents. Call them if you are not sure.'),
+                __('Open {Requests}. Choose {Email confirmed} to see only those you can let in now. Read the names of their parents and grandparents, and call them if you are not sure.'),
                 __('Under {Who is this in the family record?}, look for them and choose the right person.'),
                 __('Press {Yes, let them in}.'),
                 __('If you cannot confirm who they are, press {Not this time} and write what you still need to know. They can answer and send it again.'),

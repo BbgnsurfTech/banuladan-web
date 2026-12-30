@@ -144,9 +144,15 @@ class AccountTest extends TestCase
         $page = Livewire::test(Requests::class)->assertSee('Kande Bala')->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
         $page->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertSee('not confirmed yet');
         $this->assertFalse($user->fresh()->isMember());
+        $page->set('email', 'confirmed')->assertDontSee('Kande Bala')->assertSee('No request fits this')->set('email', 'unconfirmed')->assertSee('Kande Bala');
 
         $verify = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
         $this->actingAs($user->fresh())->get($verify)->assertRedirect();
+
+        // The choice is remembered, but a link to one request shows it.
+        $this->actingAs($custodian)->get('/requests')->assertDontSee('Kande Bala');
+        $this->get('/requests?all=1')->assertSee('Kande Bala');
+        Livewire::test(Requests::class)->set('email', 'confirmed')->assertSee('Kande Bala')->set('email', '');
 
         $this->actingAs($stranger);
         Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);

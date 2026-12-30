@@ -3,8 +3,17 @@
     <p class="mt-2"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#let-in">{{ __('Read how to do this') }}</a></p>
 
     <section class="mt-8">
-        <h2>{{ __('People who ask to join') }} ({{ $claims->count() }})</h2>
-        @if ($claims->isEmpty()) <p class="note mt-3 max-w-xl">{{ __('No one is waiting.') }}</p> @endif
+        <h2>{{ __('People who ask to join') }} ({{ $waiting }})</h2>
+        @if (! $waiting) <p class="note mt-3 max-w-xl">{{ __('No one is waiting.') }}</p>
+        @else
+            <div class="mt-4 inline-flex max-w-full flex-wrap rounded-lg border border-soft p-0.5" role="group" aria-label="{{ __('Filter by email') }}">
+                @foreach ($emails as $value => [$text, $number])
+                    <button type="button" wire:click="$set('email', '{{ $value }}')" aria-pressed="{{ $email === $value ? 'true' : 'false' }}" class="min-h-10 cursor-pointer rounded-md px-4 font-semibold text-link hover:bg-tint aria-pressed:bg-teal aria-pressed:text-white">{{ $text }} ({{ $number }})</button>
+                @endforeach
+            </div>
+            <p class="mt-2 text-soft">{{ __('You can let someone in once they have confirmed their email.') }}</p>
+            @if ($claims->isEmpty()) <p class="note mt-4 max-w-xl" role="status">{{ __('No request fits this.') }}</p> @endif
+        @endif
         <ul class="mt-4 space-y-5">
             @foreach ($claims as $claim)
                 <li id="claim-{{ $claim->id }}" class="panel grid gap-x-10 gap-y-5 target:border-hot lg:grid-cols-2" wire:key="claim-{{ $claim->id }}">

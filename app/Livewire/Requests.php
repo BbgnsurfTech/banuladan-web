@@ -7,11 +7,16 @@ use App\Models\Claim;
 use App\Models\Person;
 use App\Notifications\FamilyMail;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 /** Where custodians, elders and administrators decide who joins and what changes. */
 class Requests extends Component
 {
+    /** Whose requests show: "confirmed" or "unconfirmed" email, or everyone. Kept until the person signs out. */
+    #[Session]
+    public string $email = '';
+
     /** @var array<int, ?int> the record chosen for each person who asks to join */
     public array $record = [];
 
@@ -21,6 +26,14 @@ class Requests extends Component
     public function boot(): void
     {
         abort_unless(auth()->user()?->decides(), 403);
+    }
+
+    /** A link to one request shows it whatever was chosen before. */
+    public function mount(): void
+    {
+        if (request()->boolean('all')) {
+            $this->email = '';
+        }
     }
 
     public function admit(int $id): void
@@ -107,8 +120,19 @@ class Requests extends Component
     {
         $this->dispatch('requests-counted', count: auth()->user()->requestsWaiting());
 
+        $claims = Claim::where('status', 'waiting')->with('user')->oldest('id')->get();
+        [$confirmed, $unconfirmed] = $claims->partition(fn (Claim $claim) => $claim->user->hasVerifiedEmail());
+
         return view('livewire.requests', [
-            'claims' => Claim::where('status', 'waiting')->with('user')->oldest('id')->get(),
+            'waiting' => $claims->count(),
+            'claims' => match ($this->email) {
+                'confirmed' => $confirmed, 'unconfirmed' => $unconfirmed, default => $claims
+            },
+            'emails' => [
+                '' => [__('All'), $claims->count()],
+                'confirmed' => [__('Email confirmed'), $confirmed->count()],
+                'unconfirmed' => [__('Not confirmed yet'), $unconfirmed->count()],
+            ],
             'changes' => ChangeRequest::toDecide(auth()->user())->with('person.parents', 'user')->oldest('id')->get(),
         ])->title(__('Requests'));
     }

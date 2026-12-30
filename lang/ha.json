@@ -553,7 +553,7 @@
     "They open the link, write their email and choose a password. They are in at once.": "Zai buɗe hanyar, ya rubuta imel ya zaɓi kalmar sirri. Zai shiga nan take.",
     "A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.": "Hanya tana aiki sau ɗaya, har kwana 14. Idan ta ɓace, yi sabuwa. Tsohuwar za ta daina aiki.",
     "Answer someone who asks to join": "Amsa wa mai neman shiga",
-    "Open {Requests} and read the names of their parents and grandparents. Call them if you are not sure.": "Buɗe {Requests} ka karanta sunayen iyayensa da kakanninsa. Kira shi idan ba ka da tabbas.",
+    "Open {Requests}. Choose {Email confirmed} to see only those you can let in now. Read the names of their parents and grandparents, and call them if you are not sure.": "Buɗe {Requests}. Zaɓi {Email confirmed} don ganin waɗanda za ka iya shigar da su yanzu kawai. Karanta sunayen iyayensu da kakanninsu, ka kira su idan ba ka tabbata ba.",
     "Under {Who is this in the family record?}, look for them and choose the right person.": "A ƙarƙashin {Who is this in the family record?}, neme shi ka zaɓi mutumin da ya dace.",
     "Press {Yes, let them in}.": "Danna {Yes, let them in}.",
     "If you cannot confirm who they are, press {Not this time} and write what you still need to know. They can answer and send it again.": "Idan ba ka iya tabbatar da ko wane ne ba, danna {Not this time} ka rubuta abin da kake son sani. Zai iya amsawa ya sake aikawa.",
@@ -865,5 +865,10 @@
     "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "Ga wanda ya nemi shiga, {Join to a name} yana nuna abin da ya rubuta, kuma yana shigar da shi idan ka tabbatar da sunan.",
     "Country of the number": "Ƙasar lambar",
     "No country has this code.": "Babu ƙasar da take da wannan lamba.",
-    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "Wannan ba lambar waya ta :country ba ce. Duba ƙasar da lambobin. Misali: :number"
+    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "Wannan ba lambar waya ta :country ba ce. Duba ƙasar da lambobin. Misali: :number",
+    "Email confirmed": "An tabbatar da imel",
+    "Not confirmed yet": "Ba a tabbatar ba tukuna",
+    "Filter by email": "Tace ta imel",
+    "You can let someone in once they have confirmed their email.": "Za ka iya shigar da mutum bayan ya tabbatar da imel ɗinsa.",
+    "No request fits this.": "Babu bukatar da ta dace da wannan."
 }

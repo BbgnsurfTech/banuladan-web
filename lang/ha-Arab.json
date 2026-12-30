@@ -553,7 +553,7 @@
     "They open the link, write their email and choose a password. They are in at once.": "زَیْ بُوطٜىٰ هَنْیَرْ، یَا رُبُتَا إِمٜىٰلْ یَا زَٻِی کَلْمَرْ سِرِّی. زَیْ شِغَ نَانْ تَکٜ.",
     "A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.": "هَنْیَا تَنَا أَیْکِی سَوْ طَیَا، هَرْ ݣَانَا 14. إِدَنْ تَا ٻَثٜىٰ، یِی سَابُوَا. ڟُوهُوَرْ زَا تَا دَیْنَ أَیْکِی.",
     "Answer someone who asks to join": "أَمْسَا وَ مَیْ نٜىٰمَنْ شِغَ",
-    "Open {Requests} and read the names of their parents and grandparents. Call them if you are not sure.": "بُوطٜىٰ {Requests} کَ کَرَنْتَا سُونَیٜنْ إِیَیٜنْسَ دَ کَکَنِّنْسَ. کِیرَا شِی إِدَنْ بَا کَ دَ تَبَّسْ.",
+    "Open {Requests}. Choose {Email confirmed} to see only those you can let in now. Read the names of their parents and grandparents, and call them if you are not sure.": "بُوطٜىٰ {Requests}. زَٻِی {Email confirmed} دُنْ غَنِنْ وَطَنْدَ زَا کَ إِیَا شِغَرْ دَ سُو یَنْزُو کَوَیْ. کَرَنْتَا سُونَیٜنْ إِیَیٜنْسُ دَ کَکَنِّنْسُ، کَ کِیرَا سُو إِدَنْ بَا کَ تَبَّتَا بَا.",
     "Under {Who is this in the family record?}, look for them and choose the right person.": "أَ قَرْقَشِنْ {Who is this in the family record?}، نٜىٰمٜ شِی کَ زَٻِی مُتُمِنْ دَ یَا دَثٜىٰ.",
     "Press {Yes, let them in}.": "دَنَّ {Yes, let them in}.",
     "If you cannot confirm who they are, press {Not this time} and write what you still need to know. They can answer and send it again.": "إِدَنْ بَا کَ إِیَا تَبَّتَرْ دَ کُواْ وَنٜىٰ نٜىٰ بَا، دَنَّ {Not this time} کَ رُبُتَا أَبِنْ دَ کَکٜ سُنْ ثاني. زَیْ إِیَا أَمْسَوَ یَا سَاکٜىٰ أَیْکَوَا.",
@@ -865,5 +865,10 @@
     "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "غَا وَنْدَ یَا نٜىٰمِی شِغَ، {Join to a name} یَنَا نُونَا أَبِنْ دَ یَا رُبُتَا، کُمَا یَنَا شِغَرْ دَ شِی إِدَنْ کَ تَبَّتَرْ دَ سُونَنْ.",
     "Country of the number": "قَسَرْ لَمْبَرْ",
     "No country has this code.": "بَابُ قَسَرْ دَ تَکٜ دَ وَنَّنْ لَمْبَ.",
-    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "وَنَّنْ بَا لَمْبَرْ وَایَ تَا :country بَا ثٜىٰ. دُوبَا قَسَرْ دَ لَمْبُوبِنْ. مِسَالِی: :number"
+    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "وَنَّنْ بَا لَمْبَرْ وَایَ تَا :country بَا ثٜىٰ. دُوبَا قَسَرْ دَ لَمْبُوبِنْ. مِسَالِی: :number",
+    "Email confirmed": "أَنْ تَبَّتَرْ دَ إِمٜىٰلْ",
+    "Not confirmed yet": "بَا أَ تَبَّتَرْ بَا تُکُنَ",
+    "Filter by email": "تَثٜ تَا إِمٜىٰلْ",
+    "You can let someone in once they have confirmed their email.": "زَا کَ إِیَا شِغَرْ دَ مُتُمْ بَایَنْ یَا تَبَّتَرْ دَ إِمٜىٰلْ طِنْسَ.",
+    "No request fits this.": "بَابُ بُکَتَرْ دَ تَا دَثٜىٰ دَ وَنَّنْ."
 }
