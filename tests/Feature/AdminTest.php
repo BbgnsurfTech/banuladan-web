@@ -1,0 +1,354 @@
+<?php
+
+namespace Tests\Feature;
+
+use Anthropic\Client;
+use App\Enums\Role;
+use App\Livewire\AcceptInvitation;
+use App\Livewire\Admin\Access;
+use App\Livewire\Admin\Ai;
+use App\Livewire\Admin\Backups;
+use App\Livewire\Admin\Email;
+use App\Livewire\Admin\FamilyList;
+use App\Livewire\Admin\FrontPageEditor;
+use App\Livewire\Admin\Notifications;
+use App\Livewire\Admin\Site;
+use App\Livewire\Admin\UpdateSite;
+use App\Livewire\Join;
+use App\Models\Person;
+use App\Models\User;
+use App\Notifications\FamilyMail;
+use App\Support\Backup;
+use App\Support\Settings;
+use App\Support\Swap;
+use App\Support\Updates;
+use GuzzleHttp\Client as Guzzle;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use RuntimeException;
+use Tests\TestCase;
+use ZipArchive;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PAGES = ['', '/access', '/site', '/front-page', '/list', '/email', '/notifications', '/ai', '/backups', '/updates'];
+
+    private User $admin;
+
+    private Person $head;
+
+    private Person $child;
+
+    private string $folder;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        Notification::fake();
+        Http::preventStrayRequests();
+        // Backups and updates of the tests stay out of the real storage folder.
+        $this->folder = sys_get_temp_dir().'/family-test-'.bin2hex(random_bytes(6));
+        File::makeDirectory($this->folder.'/app/private', 0755, true);
+        File::makeDirectory($this->folder.'/framework/views', 0755, true);
+        $this->app->useStoragePath($this->folder);
+        config(['filesystems.disks.local.root' => $this->folder.'/app/private']);
+        Storage::forgetDisk('local');
+        $this->head = Person::create(['record_no' => 1, 'name' => 'Musa', 'sex' => 'm', 'position' => 1]);
+        $this->child = Person::create(['record_no' => 2, 'name' => 'Bala', 'sex' => 'm', 'position' => 2]);
+        $this->admin = $this->user(Role::Admin);
+        $this->actingAs($this->admin);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->folder);
+        parent::tearDown();
+    }
+
+    private function user(Role $role): User
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => $role])->save();
+
+        return $user->fresh();
+    }
+
+    public function test_only_administrators_open_the_administration(): void
+    {
+        foreach (self::PAGES as $page) {
+            $this->get('/admin'.$page)->assertOk()->assertSee('Administration');
+        }
+        $this->get('/access')->assertRedirect('/admin/access');
+
+        foreach ([Role::Member, Role::Custodian, Role::Elder] as $role) {
+            $this->actingAs($this->user($role));
+            foreach (self::PAGES as $page) {
+                $this->get('/admin'.$page)->assertForbidden();
+            }
+            $this->get('/people')->assertDontSee('/admin');
+            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, Notifications::class, Site::class, UpdateSite::class] as $part) {
+                Livewire::test($part)->assertForbidden();
+            }
+            $this->post('/admin/updates')->assertForbidden();
+            $this->post('/admin/backups/'.Backup::make('manual'), ['password' => 'password'])->assertForbidden();
+        }
+        auth()->logout();
+        $this->get('/admin')->assertRedirect('/login');
+    }
+
+    public function test_someone_loses_the_pages_at_once_when_they_are_no_longer_administrator(): void
+    {
+        $page = Livewire::test(Site::class);
+        $this->admin->forceFill(['role' => Role::Member])->save();
+        $this->actingAs($this->admin->fresh());
+        $page->set('name', 'Other')->assertForbidden();
+    }
+
+    public function test_a_custodian_is_invited_and_starts_with_their_house(): void
+    {
+        Livewire::test(Access::class)->set('guest', $this->child->id)->call('invite')->assertHasErrors('house');
+        $page = Livewire::test(Access::class)->set('guest', $this->child->id)->set('house', $this->head->id)->set('email', 'bala@example.com')->call('invite')->assertHasNoErrors();
+        $link = $page->get('link');
+        $page->assertSee($link)->assertSee('Musa');
+        Notification::assertSentOnDemand(FamilyMail::class);
+
+        auth()->logout();
+        Livewire::test(AcceptInvitation::class, ['token' => basename($link)])
+            ->set('email', 'bala@example.com')->set('password', 'a long password 77')->set('password_confirmation', 'a long password 77')->set('adult', true)
+            ->call('accept')->assertHasNoErrors();
+        $user = User::where('person_id', $this->child->id)->firstOrFail();
+        $this->assertSame(Role::Custodian, $user->role);
+        $this->assertTrue($user->caresFor($this->head));
+
+        $this->actingAs($this->admin);
+        Livewire::test(Access::class)->set('guest', $this->child->id)->set('task', 'member')->call('invite')->assertHasErrors('guest');
+        Livewire::test(Access::class)->set('guest', $this->head->id)->set('task', 'admin')->call('invite')->assertHasErrors('task');
+    }
+
+    public function test_settings_are_used_at_once_and_passwords_are_stored_encrypted(): void
+    {
+        Livewire::test(Site::class)->set('name', 'Another family')->set('locale', 'ha')->set('joining', false)->call('save')->assertHasNoErrors();
+        $this->assertSame('Another family', config('family.name'));
+
+        Livewire::test(Email::class)->set('host', 'mail.example.com')->set('username', 'site@example.com')->set('password', 'very-secret-1')
+            ->set('address', 'site@example.com')->set('sender', 'The family')->call('save')->assertHasNoErrors()->assertDontSee('very-secret-1')->assertSet('password', '');
+        $this->assertStringNotContainsString('very-secret-1', DB::table('settings')->pluck('value')->implode(' '));
+
+        // As the next visit would see it.
+        config(['family.name' => 'x', 'mail.default' => 'log', 'mail.mailers.smtp.password' => null]);
+        (new Settings)->apply();
+        $this->assertSame(['Another family', 'smtp', 'very-secret-1', 'smtps'], [config('family.name'), config('mail.default'), config('mail.mailers.smtp.password'), config('mail.mailers.smtp.scheme')]);
+
+        // An administrator who reads in English does not change the language of the site by saving another setting.
+        config(['family.locale' => 'ha']);
+        app()->setLocale('en');
+        Livewire::test(Site::class)->assertSet('locale', 'ha');
+
+        // The saved password is never sent to another server.
+        Livewire::test(Email::class)->set('sender', 'Family')->call('save')->assertHasNoErrors()->set('host', 'mail.other.example')->call('save')->assertHasErrors('password');
+
+        auth()->logout();
+        $this->get('/')->assertDontSee(route('join'));
+        Livewire::test(Join::class)->assertSee('closed for now');
+    }
+
+    public function test_notifications_can_be_switched_off(): void
+    {
+        Livewire::test(Notifications::class)->set('roles', [])->call('save')->assertHasErrors('roles')
+            ->set('events.join', false)->set('events.update', false)->call('save')->assertHasNoErrors();
+        $this->assertFalse(config('family.notify.join'));
+        $this->assertTrue(config('family.notify.suggestion'));
+    }
+
+    public function test_a_backup_is_made_downloaded_and_put_back(): void
+    {
+        File::put($this->folder.'/app/private/front-page.json', '{"a":1}');
+        Livewire::test(Backups::class)->call('make')->assertSet('problem', '')->assertSee('Made by hand');
+        $name = Backup::all()[0]['name'];
+
+        $this->post("/admin/backups/$name", ['password' => 'wrong'])->assertSessionHasErrors('password');
+        $this->post("/admin/backups/$name", ['password' => 'password'])->assertOk()->assertDownload($name);
+        $this->get("/storage/backups/$name")->assertNotFound();
+        $this->post('/admin/backups/..%2Fsecret.zip', ['password' => 'password'])->assertNotFound();
+
+        $this->child->update(['name' => 'Changed']);
+        Person::create(['record_no' => 3, 'name' => 'Later', 'sex' => 'f', 'position' => 3]);
+        File::put($this->folder.'/app/private/front-page.json', '{"a":2}');
+        Livewire::test(Backups::class)->call('choose', $name)->set('password', 'wrong')->call('restore')->assertHasErrors('password');
+        $this->assertSame(3, Person::count());
+        Livewire::test(Backups::class)->call('choose', $name)->set('password', 'password')->call('restore')->assertRedirect('/login');
+
+        $this->assertSame(['Musa', 'Bala'], Person::orderBy('record_no')->pluck('name')->all());
+        $this->assertSame('{"a":1}', File::get($this->folder.'/app/private/front-page.json'));
+        $this->assertNotNull(collect(Backup::all())->firstWhere('why', 'restore'), 'What was there is copied first.');
+        $this->assertGuest();
+    }
+
+    public function test_a_damaged_backup_changes_nothing(): void
+    {
+        $path = Backup::path(Backup::make('manual'));
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $lines = explode("\n", $zip->getFromName('tables/people.jsonl'));
+        $zip->addFromString('tables/people.jsonl', $lines[0]."\n");
+        $zip->close();
+        try {
+            Backup::restore($path);
+            $this->fail('It was accepted.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('Nothing was changed', $e->getMessage());
+        }
+        $this->assertSame(2, Person::count());
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_automatic_backups_come_when_due_and_old_ones_go(): void
+    {
+        app(Settings::class)->put(['family.backups.every' => 'day', 'family.backups.keep' => 2]);
+        Backup::make('manual');
+        foreach ([1, 2, 3, 4] as $day) {
+            $this->travel(1)->days();
+            $this->assertTrue(Backup::whenDue());
+            $this->assertFalse(Backup::whenDue());
+        }
+        $this->assertSame(['auto' => 2, 'manual' => 1], collect(Backup::all())->countBy('why')->all());
+        app(Settings::class)->put(['family.backups.every' => 'never']);
+        $this->travel(9)->days();
+        $this->assertFalse(Backup::whenDue());
+    }
+
+    public function test_a_list_is_checked_copied_and_imported(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('list.csv', File::get(database_path('demo/family.csv')));
+        Person::query()->delete();
+        Livewire::test(FamilyList::class)->set('file', $file)->call('check')->assertSee('The file is right')->call('import')->assertSee('Done');
+        $this->assertGreaterThan(50, Person::count());
+        $this->assertCount(1, Backup::all());
+        Livewire::test(FamilyList::class)->set('file', UploadedFile::fake()->createWithContent('list.csv', "a,b\n1,2\n"))->call('check')->assertDontSee('The file is right');
+    }
+
+    public function test_the_front_page_is_edited_and_translated(): void
+    {
+        $sent = [];
+        $answer = ['id' => 'msg_1', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-6', 'content' => [['type' => 'text', 'text' => '{"t0":"Barka"}']],
+            'stop_reason' => 'end_turn', 'stop_sequence' => null, 'usage' => ['input_tokens' => 1, 'output_tokens' => 1]];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, ['Content-Type' => 'application/json'], json_encode($answer))]));
+        $stack->push(function ($next) use (&$sent) {
+            return function ($request, $options) use ($next, &$sent) {
+                $sent[] = (string) $request->getBody();
+
+                return $next($request, $options);
+            };
+        });
+        $this->app->instance('assistant.client', new Client(apiKey: 'k', requestOptions: ['transporter' => new Guzzle(['handler' => $stack]), 'maxRetries' => 0]));
+        config(['family.ai.key' => 'k']);
+
+        Livewire::test(FrontPageEditor::class)->set('texts.title.en', 'Welcome')->set('lang', 'ha')->call('translate')
+            ->assertSet('problem', '')->assertSet('texts.title.ha', 'Barka')
+            ->call('addStep')->call('save')->assertSee('at least an English version')
+            ->set('story.0.title.en', 'Start')->set('story.0.text.en', 'Long ago')->call('save')->assertSee('Saved.');
+        $this->assertStringContainsString('Welcome', $sent[0]);
+        $this->assertStringNotContainsString('Musa', $sent[0]);
+        $this->get('/')->assertSee('Welcome')->assertSee('Long ago');
+        $this->withCookie('locale', 'ha')->actingAs($this->admin->forceFill(['locale' => 'ha']))->get('/')->assertSee('Barka');
+    }
+
+    public function test_a_key_is_only_kept_when_it_works(): void
+    {
+        $mock = new MockHandler([
+            new Response(401, ['Content-Type' => 'application/json'], '{"type":"error","error":{"type":"authentication_error","message":"no"}}'),
+            new Response(200, ['Content-Type' => 'application/json'], '{"type":"model","id":"claude-opus-5-6","display_name":"Claude Opus 5.6","created_at":"2026-01-01T00:00:00Z"}'),
+        ]);
+        $this->app->instance('assistant.client', new Client(apiKey: 'k', requestOptions: ['transporter' => new Guzzle(['handler' => HandlerStack::create($mock)]), 'maxRetries' => 0]));
+        Livewire::test(Ai::class)->set('key', 'sk-ant-wrong')->call('save')->assertSee('did not accept');
+        $this->assertDatabaseCount('settings', 0);
+        Livewire::test(Ai::class)->set('key', 'sk-ant-example-wxyz')->call('save')->assertSee('wxyz')->assertDontSee('sk-ant-example');
+        $this->assertStringNotContainsString('sk-ant', DB::table('settings')->pluck('value')->implode(' '));
+    }
+
+    /** A release as GitHub publishes it, very small. */
+    private function release(string $version = 'v2099.1.1.900', ?string $sum = null, array $extra = []): void
+    {
+        $zip = new ZipArchive;
+        $zip->open($this->folder.'/release.zip', ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        foreach ($extra + ['app/a.php' => 'new', 'bootstrap/app.php' => 'new', 'config/a.php' => 'new', 'database/migrations/a.php' => 'new', 'lang/a' => 'new', 'public/build/manifest.json' => 'new',
+            'public/build/new.css' => 'new', 'public/index.php' => 'new', 'resources/a' => 'new', 'routes/a' => 'new', 'vendor/autoload.php' => 'new', 'artisan' => 'new', 'version.json' => json_encode(['version' => $version])] as $name => $text) {
+            $zip->addFromString($name, $text);
+        }
+        $zip->close();
+        $about = ['version' => 'v2099.1.1.900', 'build' => 900, 'date' => '2099-01-01', 'php' => '8.3.0', 'changes' => ['Something new'], 'sha256' => $sum ?? hash_file('sha256', $this->folder.'/release.zip')];
+        Http::swap(new Factory);
+        Http::fake([
+            '*/releases/latest/download/version.json' => Http::response($about),
+            '*/releases/download/v2099.1.1.900/site.zip' => Http::response(File::get($this->folder.'/release.zip')),
+        ]);
+    }
+
+    public function test_a_new_version_is_found_fetched_and_checked(): void
+    {
+        $this->release();
+        Livewire::test(UpdateSite::class)->call('check')->assertSee('v2099.1.1.900')->assertSee('Something new');
+        $this->assertSame('v2099.1.1.900', Updates::fetch());
+        $this->assertFileExists(Updates::folder().'/ready/app/a.php');
+
+        foreach ([fn () => $this->release(sum: str_repeat('a', 64)), fn () => $this->release('v1.0'), fn () => $this->release(extra: ['../outside.php' => 'x'])] as $bad) {
+            $bad();
+            Livewire::test(UpdateSite::class)->call('fetch')->assertReturned(false)->assertSee('Nothing was changed');
+            $this->assertDirectoryDoesNotExist(Updates::folder().'/ready');
+        }
+        $this->assertFileDoesNotExist(Updates::folder().'/outside.php');
+
+        Http::swap(new Factory);
+        Http::fake(['*' => Http::response('', 404)]);
+        Cache::forget('updates.latest');
+        Livewire::test(UpdateSite::class)->call('check')->assertSee('no finished version');
+    }
+
+    public function test_the_new_version_only_finishes_with_the_token_of_this_update(): void
+    {
+        File::put(Updates::folder().'/state.json', json_encode(['result' => 'started', 'version' => 'v1', 'token' => hash('sha256', 'right')]));
+        auth()->logout();
+        $this->post('/up/update')->assertForbidden();
+        $this->post('/up/update', [], ['X-Update-Token' => 'wrong'])->assertForbidden();
+        $this->assertSame('development', $this->post('/up/update', [], ['X-Update-Token' => 'right'])->assertOk()->getContent());
+        File::put(Updates::folder().'/state.json', json_encode(['result' => 'done', 'token' => null]));
+        $this->post('/up/update', [], ['X-Update-Token' => 'right'])->assertForbidden();
+        $this->post('/up/update', [], ['X-Update-Token' => ''])->assertForbidden();
+    }
+
+    public function test_a_version_that_does_not_start_is_undone(): void
+    {
+        $this->release();
+        Updates::fetch();
+        $site = $this->folder.'/site';
+        foreach (['app/a.php', 'app/old.php', 'bootstrap/app.php', 'config/a.php', 'database/migrations/a.php', 'public/build/manifest.json', 'public/build/old.css', 'public/index.php', 'vendor/autoload.php', '.env'] as $file) {
+            File::ensureDirectoryExists(dirname("$site/$file"));
+            File::put("$site/$file", 'old');
+        }
+        File::put(Updates::folder().'/state.json', '{"version":"v2099.1.1.900","result":"started"}');
+
+        // Nothing answers on this address.
+        $swap = new Swap($site, "$site/public", Updates::folder().'/ready', Updates::folder().'/previous', $this->folder, Updates::folder().'/state.json');
+        $this->assertFalse($swap->run('http://127.0.0.1:9/up/update', 'token', 'v2099.1.1.900'));
+        foreach (['app/a.php', 'app/old.php', 'bootstrap/app.php', 'public/build/manifest.json', 'public/build/old.css', 'public/index.php', 'vendor/autoload.php', '.env'] as $file) {
+            $this->assertSame('old', File::get("$site/$file"), $file);
+        }
+        $this->assertFileDoesNotExist("$site/artisan");
+        $this->assertSame('undone', Updates::last()['result']);
+        $this->get('/admin/updates')->assertSee('could not be installed');
+    }
+}

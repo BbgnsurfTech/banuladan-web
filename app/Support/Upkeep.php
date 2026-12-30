@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\Role;
+use App\Models\User;
+use App\Notifications\FamilyMail;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
+
+/** What the site does by itself: the automatic backup, and one look a day for a new version. */
+class Upkeep
+{
+    public static function run(): void
+    {
+        if (! Cache::add('upkeep', true, 900)) {
+            return;
+        }
+
+        try {
+            Backup::whenDue();
+        } catch (Throwable $e) {
+            report($e);
+            if (config('family.notify.backup_failed') && Cache::add('upkeep.told.backup', true, 86400 * 3)) {
+                self::tell(fn () => ['subject' => __('The automatic backup failed'), 'lines' => [__('The family record could not be copied. Please open the backup page and try by hand.')], 'button' => __('Open the backups'), 'url' => route('admin.backups')]);
+            }
+        }
+
+        if (Updates::installed()['build'] && Updates::checkedLongAgo() && Cache::add('upkeep.asked', true, 21600)) {
+            rescue(fn () => Updates::check(), report: false);
+            $new = Updates::available();
+            if ($new && config('family.notify.update') && Cache::add('upkeep.told.'.$new['version'], true, 86400 * 60)) {
+                self::tell(fn () => ['subject' => __('A new version of the site is ready'), 'lines' => [__('You can install it with one button. A backup is made first.')], 'button' => __('Open the updates'), 'url' => route('admin.updates')]);
+            }
+        }
+    }
+
+    private static function tell(callable $text): void
+    {
+        FamilyMail::deliver(User::whereNotNull('approved_at')->where('role', Role::Admin)->get(), $text(...));
+    }
+}

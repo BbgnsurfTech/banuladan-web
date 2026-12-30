@@ -6,9 +6,7 @@ use App\Enums\LivingStatus;
 use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
-use App\Notifications\FamilyMail;
 use App\Support\Kinship;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -30,14 +28,7 @@ class ShowPerson extends Component
         $this->email = mb_strtolower(trim($this->email));
         $this->validate(['email' => 'nullable|email|max:255|unique:users,email']);
         $this->link = Invitation::issue($this->person, auth()->user(), $this->email ?: null);
-        $link = $this->link;
-
-        $this->emailed = $this->email !== '' && FamilyMail::deliver(Notification::route('mail', $this->email), fn () => [
-            'subject' => __('You are invited to join :family', ['family' => config('family.name')]),
-            'lines' => [__('A custodian of the :family family invites you to open your account.', ['family' => config('family.name')]), __('The link works once, for 14 days. Please do not share it.')],
-            'button' => __('Open my account'),
-            'url' => $link,
-        ]);
+        $this->emailed = $this->email !== '' && Invitation::send($this->email, $this->link);
     }
 
     public function setHidden(bool $hidden): void

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
-use App\Livewire\Access;
+use App\Livewire\Admin;
 use App\Livewire\FamilyTree;
 use App\Livewire\Join;
 use App\Livewire\MyPage;
@@ -25,6 +27,9 @@ Route::get('/', function () {
 
 // The deployment asks which version is answering. It is the name of the release folder.
 Route::get('/up/version', fn () => response(basename(base_path()))->header('Content-Type', 'text/plain')->header('Cache-Control', 'no-store'));
+
+// Asked by the updater, from the site itself, once the new files are in place. The token works for one update.
+Route::post('/up/update', [AdminController::class, 'finish'])->withoutMiddleware('web');
 
 Route::post('/language/{locale}', function (Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('family.locales')), 404);
@@ -49,5 +54,22 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/related', Related::class)->name('related');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
-    Route::livewire('/access', Access::class)->name('access');
+
+    Route::middleware(AdminsOnly::class)->group(function () {
+        Route::redirect('/access', '/admin/access');
+        Route::prefix('/admin')->name('admin.')->group(function () {
+            Route::livewire('/', Admin\Overview::class)->name('overview');
+            Route::livewire('/access', Admin\Access::class)->name('access');
+            Route::livewire('/site', Admin\Site::class)->name('site');
+            Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
+            Route::livewire('/list', Admin\FamilyList::class)->name('list');
+            Route::livewire('/email', Admin\Email::class)->name('email');
+            Route::livewire('/notifications', Admin\Notifications::class)->name('notifications');
+            Route::livewire('/ai', Admin\Ai::class)->name('ai');
+            Route::livewire('/backups', Admin\Backups::class)->name('backups');
+            Route::post('/backups/{name}', [AdminController::class, 'download'])->name('backups.download')->middleware('throttle:10,1');
+            Route::livewire('/updates', Admin\UpdateSite::class)->name('updates');
+            Route::post('/updates', [AdminController::class, 'install'])->name('updates.install')->middleware('throttle:5,1');
+        });
+    });
 });

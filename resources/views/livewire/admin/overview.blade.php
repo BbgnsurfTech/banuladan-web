@@ -1,0 +1,46 @@
+<x-admin :title="__('Administration')" :intro="__('Everything here can be changed without touching the code.')">
+    @if ($todo)
+        <section class="mb-8 rounded-xl border-[1.5px] border-clay p-5">
+            <h2>{{ __('Needs your attention') }}</h2>
+            <ul class="mt-2">
+                @foreach ($todo as $page => $text) <li><a class="link flex min-h-11 items-center" href="{{ route($page) }}">{{ $text }}</a></li> @endforeach
+            </ul>
+        </section>
+    @endif
+    <ul class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        @foreach ($numbers as [$text, $count, $url])
+            <li><a href="{{ $url }}" class="card block h-full hover:border-frame hover:bg-tint"><span class="display block text-4xl">{{ number_format($count) }}</span>{{ $text }}</a></li>
+        @endforeach
+    </ul>
+    <h2 class="mt-12">{{ __('What you can do') }}</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+        @foreach ([
+            'admin.access' => [__('Access and custodians'), __('Invite custodians, choose their house, and switch access on or off.')],
+            'admin.site' => [__('Site settings'), __('The name of the site, its first language, and whether people may ask to join.')],
+            'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],
+            'admin.email' => [__('Email'), __('The mailbox that invitations and other emails are sent from.')],
+            'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],
+            'admin.ai' => [__('AI help'), __('Your own key for the AI service.')],
+            'admin.list' => [__('Import a family list'), __('Check a list and add the new names to the record.')],
+            'admin.backups' => [__('Backups'), __('Copy the whole record, download it, or put an older copy back.')],
+            'admin.updates' => [__('Updates'), __('Look for a new version and install it with one button.')],
+        ] as $page => [$name, $text])
+            <li><a href="{{ route($page) }}" class="card block h-full hover:border-frame hover:bg-tint">
+                <span class="block text-lg font-semibold">{{ $name }}</span><span class="block text-soft">{{ $text }}</span>
+                @isset($state[$page]) <span class="mt-2 block text-sm font-semibold text-teal"><bdi>{{ $state[$page] }}</bdi></span> @endisset
+            </a></li>
+        @endforeach
+    </ul>
+    @if ($changes->isNotEmpty())
+        <h2 class="mt-12">{{ __('Latest changes in the record') }}</h2>
+        <ul class="mt-3 divide-y divide-line">
+            @foreach ($changes as $change)
+                @php($name = $change->subject instanceof App\Models\Person ? $change->subject->displayName() : null)
+                <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+                    <span>{{ ['created' => __('Added'), 'updated' => __('Changed'), 'deleted' => __('Removed')][$change->action] ?? $change->action }}: @if ($name) <a class="link" href="{{ route('people.show', $change->subject) }}">{{ $name }}</a> @else {{ $change->subject instanceof App\Models\Marriage ? __('a marriage') : __('a link or detail') }} @endif</span>
+                    <span class="text-sm text-soft"><bdi>{{ $who[$change->user_id] ?? __('The system') }}</bdi>, <bdi>{{ $change->created_at->timezone(config('family.timezone'))->format('d/m/Y H:i') }}</bdi></span>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</x-admin>

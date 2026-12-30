@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Notifications\FamilyMail;
 use App\Support\Kinship;
+use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Kinship::class);
+        $this->app->singleton(Settings::class);
     }
 
     /**
@@ -28,10 +31,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        app(Settings::class)->apply();
+        // The language of a visitor replaces app.locale later on. This stays the language of the site.
+        config(['family.locale' => config('app.locale')]);
         Password::defaults(fn () => app()->isProduction() ? Password::min(10)->uncompromised() : Password::min(8));
         URL::forceHttps(app()->isProduction());
         // Livewire checks these again on every action, not only when the page opens.
-        Livewire::addPersistentMiddleware([MembersOnly::class]);
+        Livewire::addPersistentMiddleware([MembersOnly::class, AdminsOnly::class]);
         ResetPassword::toMailUsing(fn ($user, string $token) => FamilyMail::message([
             'subject' => __('Choose a new password'),
             'lines' => [__('Use this button to choose a new password. It works for one hour. If you did not ask for it, do nothing.')],

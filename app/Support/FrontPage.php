@@ -16,13 +16,18 @@ class FrontPage
 {
     public const FILE = 'front-page.json';
 
-    private const TEXTS = ['title', 'intro', 'caption', 'story_title', 'story_intro', 'choose_intro', 'count_note'];
+    public const TEXTS = ['title', 'intro', 'caption', 'story_title', 'story_intro', 'choose_intro', 'count_note'];
 
     private function __construct(private array $content) {}
 
     public static function load(): self
     {
         return new self(json_decode(Storage::disk('local')->get(self::FILE) ?? '', true) ?: []);
+    }
+
+    public function content(): array
+    {
+        return $this->content;
     }
 
     /** @throws InvalidArgumentException when the page could not show this */

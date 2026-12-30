@@ -78,6 +78,9 @@ class SuggestChange extends Component
     /** Goes to the custodians of this house. If nobody looks after it yet, to the administrators. */
     private function tellCustodians(): void
     {
+        if (! config('family.notify.suggestion')) {
+            return;
+        }
         $custodians = User::whereNotNull('approved_at')->where('role', Role::Custodian)->get()->filter(fn (User $user) => $user->caresFor($this->person));
         $to = $custodians->isNotEmpty() ? $custodians : User::whereNotNull('approved_at')->where('role', Role::Admin)->get();
 

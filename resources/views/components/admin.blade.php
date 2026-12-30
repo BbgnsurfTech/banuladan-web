@@ -1,0 +1,23 @@
+@props(['title', 'intro' => null, 'done' => '', 'problem' => ''])
+@php($pages = [
+    'admin.overview' => __('Overview'), 'admin.access' => __('Access and custodians'), 'admin.site' => __('Site settings'), 'admin.front-page' => __('Front page'),
+    'admin.email' => __('Email'), 'admin.notifications' => __('Notifications'), 'admin.ai' => __('AI help'), 'admin.list' => __('Import a family list'), 'admin.backups' => __('Backups'), 'admin.updates' => __('Updates'),
+])
+<div class="mx-auto grid max-w-page items-start gap-x-12 gap-y-8 px-4 py-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <nav aria-label="{{ __('Administration') }}" class="lg:sticky lg:top-24" x-data="{ all: false }">
+        <button type="button" class="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-[1.5px] border-line px-4 font-semibold lg:hidden" @click="all = ! all" :aria-expanded="all">{{ __('Administration pages') }}
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="mt-2 hidden rounded-xl border-t-[6px] border-clay bg-tint p-2 lg:mt-0 lg:block" :class="all && 'max-lg:block!'">
+            @foreach ($pages as $page => $text)
+                <li><a href="{{ route($page) }}" @if (request()->routeIs($page) || $title === $text) aria-current="page" @endif class="flex min-h-11 items-center rounded-lg px-3 hover:bg-page aria-[current=page]:bg-teal aria-[current=page]:font-semibold aria-[current=page]:text-white">{{ $text }}</a></li>
+            @endforeach
+        </ul>
+    </nav>
+    <div class="min-w-0">
+        <h1>{{ $title }}</h1>
+        @if ($intro) <p class="mt-3 max-w-2xl text-lg text-soft">{{ $intro }}</p> @endif
+        <div role="status">@if ($done) <p class="note mt-5 font-semibold">{{ $done }}</p> @endif</div>
+        <div role="alert">@if ($problem) <p class="mt-5 rounded-lg border-2 border-hot p-4 wrap-anywhere">{{ $problem }}</p> @endif</div>
+        <div class="mt-8">{{ $slot }}</div>
+    </div>
+</div>

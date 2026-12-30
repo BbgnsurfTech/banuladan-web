@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Enums\Role;
 use App\Livewire\Concerns\SlowsDown;
 use App\Models\Claim;
 use App\Models\User;
@@ -37,6 +36,7 @@ class Join extends Component
 
     public function send()
     {
+        abort_unless(config('family.joining'), 403);
         $this->email = mb_strtolower(trim($this->email));
         $data = $this->validate([
             'full_name' => 'required|string|max:255',
@@ -67,7 +67,10 @@ class Join extends Component
     /** The email says only that someone is waiting, because custodians read it outside the platform. */
     public static function tellDeciders(): void
     {
-        FamilyMail::deliver(User::whereNotNull('approved_at')->whereIn('role', [Role::Custodian, Role::Elder, Role::Admin])->get(), fn () => [
+        if (! config('family.notify.join')) {
+            return;
+        }
+        FamilyMail::deliver(User::whereNotNull('approved_at')->whereIn('role', config('family.notify.join_roles'))->get(), fn () => [
             'subject' => __('Someone asks to join'),
             'lines' => [__('A relative without an invitation asks to join. Please see if you know them.')],
             'button' => __('Open the requests'),

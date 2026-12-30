@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Enums\Role;
+use App\Models\Custodian;
 use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +49,11 @@ class AcceptInvitation extends Component
             $user = new User(['name' => $invitation->person->name, 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
             $user->person_id = $invitation->person_id;
             $user->approved_at = now();
+            $user->role = $invitation->role;
             $user->save();
+            if ($invitation->role === Role::Custodian && $invitation->head_person_id) {
+                Custodian::create(['user_id' => $user->id, 'head_person_id' => $invitation->head_person_id]);
+            }
 
             return $user;
         });

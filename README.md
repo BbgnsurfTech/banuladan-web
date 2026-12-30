@@ -33,6 +33,8 @@ Open http://localhost:8000 and sign in with `admin@example.com` and the password
 | `php artisan family:front-page file.json` | Loads the family's own words for the front page |
 | `php artisan family:import-spellings file.csv --checked` | Loads Ajami spellings (`word`, `ajami`) that a reader has checked |
 | `php artisan family:user` | Creates a login that is let in at once, for the first administrator. Everyone else asks to join on the site |
+| `php artisan family:backup` | Copies the whole record into `storage/app/private/backups` |
+| `php artisan family:restore file.zip` | Puts a backup back, after copying what is there now |
 | `php artisan test` | Runs the tests |
 
 To load the real list later, run `php artisan migrate:fresh` first so the invented family is gone. That empties the database. Keep the list outside this folder.
@@ -111,3 +113,17 @@ To make the first administrator, sign in with the `ssh` command that the script 
 4. Public website, then the skills directory.
 5. Family life: announcements, events, photos, messages.
 6. Flutter app.
+
+## Administration on the site
+
+An administrator finds everything under **Administration** (`/admin`): access and custodians, site settings, the front page, email, notifications, the AI key, importing a list, backups and updates. What is saved there takes the place of `.env` and the config files (`app/Support/Settings.php` lists the settings). The mail password and the AI key are stored encrypted with `APP_KEY`, so they have to be typed again on a server with another key.
+
+Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
+
+Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`
+
+## Releases and the update page
+
+When the tests of a push to `master` pass, GitHub packs the site (`deploy/pack.sh`), starts it once, and publishes it as a release with `site.zip` and `version.json`. The update page reads the newest release, makes a backup, checks the SHA-256 of the download, exchanges the code, runs the migrations in the new version, and goes back to the old code by itself if the new version does not answer. It leaves `.env`, `storage`, `public/index.php` and `public/.htaccess` alone. Changes to the database are not reversed, so a migration should always leave a database that the version before can still use.
+
+A site that is deployed over SSH by the workflow does not need the page. To install a release by hand, extract `site.zip` over the site folder and run `php artisan migrate --force` and `php artisan optimize:clear`.

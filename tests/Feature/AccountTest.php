@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Livewire\AcceptInvitation;
-use App\Livewire\Access;
+use App\Livewire\Admin\Access;
 use App\Livewire\Join;
 use App\Livewire\MyPage;
 use App\Livewire\People;
@@ -157,7 +157,7 @@ class AccountTest extends TestCase
     {
         $this->actingAs($this->user())->get('/requests')->assertForbidden();
         $this->actingAs($this->user(Role::Elder))->get('/requests')->assertOk();
-        $this->actingAs($this->user(Role::Elder))->get('/access')->assertForbidden();
+        $this->actingAs($this->user(Role::Elder))->get('/admin/access')->assertForbidden();
         $admin = $this->user(Role::Admin);
         $member = $this->user();
         $this->actingAs($admin);

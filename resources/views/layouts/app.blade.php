@@ -16,8 +16,8 @@
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
     <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false }" @keydown.escape="menu = false">
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 font-display text-2xl font-bold whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
-            <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-display text-xl font-bold min-[24rem]:gap-2.5 min-[24rem]:text-2xl whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
+            <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
                 <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{ __('Menu') }}
             </button>
             <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0" :class="menu && 'max-nav:flex!'">
@@ -25,13 +25,13 @@
                     @php($here = 'flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-2.5')
                     @if (auth()->user()?->isMember())
                         @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
-                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['access' => __('Who does what')] : []))
+                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []))
                         @foreach ($pages as $page => $text)
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page === 'admin.overview' ? 'admin.*' : $page)) aria-current="page" @endif>{{ $text }}</a>
                         @endforeach
                     @endif
                     @guest
-                        @foreach (['login' => __('Sign in'), 'join' => __('Ask to join')] as $page => $text)
+                        @foreach (['login' => __('Sign in')] + (config('family.joining') ? ['join' => __('Ask to join')] : []) as $page => $text)
                             <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
                         @endforeach
                     @endguest

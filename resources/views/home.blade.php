@@ -15,8 +15,8 @@
                         @elseif (auth()->check())
                             <a href="{{ route('waiting') }}" class="button">{{ __('See your request') }}</a>
                         @else
-                            <a href="{{ route('join') }}" class="button">{{ __('Ask to join') }}</a>
-                            <a href="{{ route('login') }}" class="{{ $light }}">{{ __('Sign in') }}</a>
+                            @if (config('family.joining')) <a href="{{ route('join') }}" class="button">{{ __('Ask to join') }}</a> @endif
+                            <a href="{{ route('login') }}" class="{{ config('family.joining') ? $light : 'button' }}">{{ __('Sign in') }}</a>
                         @endif
                     </div>
                 </div>

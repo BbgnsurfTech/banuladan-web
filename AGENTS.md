@@ -8,3 +8,6 @@
 - Use logical spacing classes (`ms-`, `me-`, `text-start`) so pages also work from right to left.
 - Change people, links and marriages through their models, so that the history is written.
 - Run `php artisan test` and `./vendor/bin/pint` before committing.
+- Anything an administrator may want to change belongs on a page under `/admin`, through `App\Support\Settings`, not only in a config file.
+- Migrations only add. The update page can go back to the version before, and that version must still work.
+- `App\Support\Swap` runs while the code on the disk changes, so it may use nothing but PHP's own functions.

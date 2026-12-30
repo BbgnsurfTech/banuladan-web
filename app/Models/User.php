@@ -100,6 +100,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function preferredLocale(): string
     {
-        return $this->locale ?? config('app.locale');
+        return $this->locale ?? config('family.locale');
     }
 }

@@ -1,15 +1,57 @@
-<div class="mx-auto max-w-page px-4 py-10 md:py-14">
-    <h1>{{ __('Who does what') }}</h1>
-    <ul class="steps lg:grid-cols-3!">
+<x-admin :title="__('Access and custodians')" :intro="__('Choose who may let relatives in, approve corrections and look after the site.')">
+    <ul class="steps mt-0! sm:grid-cols-3!">
         <li><h3>{{ __('Custodian') }}</h3>{{ __('Lets relatives of one house in and approves corrections for it.') }}</li>
         <li><h3>{{ __('Elder') }}</h3>{{ __('Decides for every house, and settles what custodians pass on.') }}</li>
         <li><h3>{{ __('Administrator') }}</h3>{{ __('Does all of that, and chooses who does what.') }}</li>
     </ul>
-    <div class="mt-10 max-w-xl">
+    <section class="panel mt-8">
+        <h2>{{ __('Invite a custodian or a member') }}</h2>
+        <p class="mt-1 text-soft">{{ __('Choose someone in the record. They get a link that opens their account, and their task starts at once.') }}</p>
+        @if ($link)
+            <div class="note mt-4" role="status">
+                <p>{{ $emailed ? __('The invitation was emailed. You can also copy the link into a message:') : __('Copy this link into a message to them. It works once, for 14 days, and is not shown again:') }}</p>
+                <p class="mt-2 font-semibold break-all select-all" dir="ltr">{{ $link }}</p>
+            </div>
+        @endif
+        <form wire:submit="invite" class="mt-5 grid items-start gap-5 md:grid-cols-2">
+            <div>
+                <livewire:person-picker wire:model.live="guest" :label="__('Who do you invite?')" key="guest" />
+                @error('guest') <p class="error" role="alert">{{ $message }}</p> @enderror
+            </div>
+            <x-input name="email" type="email" :label="__('Their email, if you have it')" wire:model="email" />
+            <div>
+                <label for="task" class="mb-1 block font-semibold">{{ __('Task') }}</label>
+                <select id="task" class="field" wire:model.live="task">
+                    <option value="custodian">{{ __('Custodian') }}</option><option value="elder">{{ __('Elder') }}</option><option value="member">{{ __('Member') }}</option>
+                </select>
+            </div>
+            @if ($task === 'custodian')
+                <div wire:key="house">
+                    <livewire:person-picker wire:model.live="house" :label="__('Head of the house they look after')" key="house-picker" />
+                    @error('house') <p class="error" role="alert">{{ $message }}</p> @enderror
+                </div>
+            @endif
+            <div class="md:col-span-2"><button class="button">{{ __('Make the invitation') }}</button></div>
+        </form>
+        @if ($invitations->isNotEmpty())
+            <h3 class="mt-8 font-semibold">{{ __('Invitations not used yet') }}</h3>
+            <ul class="mt-2 divide-y divide-line">
+                @foreach ($invitations as $invitation)
+                    <li class="flex flex-wrap items-center gap-x-4 py-2" wire:key="invitation-{{ $invitation->id }}">
+                        <span class="min-w-0 flex-1 wrap-anywhere"><span class="font-semibold">{{ $invitation->person->displayName() }}</span>
+                            <span class="block text-sm text-soft">{{ $roles[$invitation->role->value] }}@if ($invitation->head): {{ __('house of :name', ['name' => $invitation->head->displayName()]) }}@endif @if ($invitation->email)<bdi>({{ $invitation->email }})</bdi>@endif</span></span>
+                        <button class="link min-h-11 cursor-pointer" wire:click="cancelInvitation({{ $invitation->id }})">{{ __('Cancel') }}</button>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+    <h2 class="mt-12">{{ __('People with an account') }}</h2>
+    <div class="mt-4 max-w-xl">
         <label for="search" class="mb-1 block font-semibold">{{ __('Search by name or email') }}</label>
         <input id="search" type="search" class="field" dir="auto" autocomplete="off" wire:model.live.debounce.300ms="search">
     </div>
-    <ul class="mt-6 grid items-start gap-5 lg:grid-cols-2">
+    <ul class="mt-6 grid items-start gap-5">
         @foreach ($users as $user)
             @php($self = $user->is(auth()->user()))
             <li class="card" wire:key="{{ $user->id }}">
@@ -57,4 +99,4 @@
             @if ($users->hasMorePages()) <button class="button-plain" wire:click="nextPage">{{ __('Next') }}</button> @endif
         </div>
     @endif
-</div>
+</x-admin>

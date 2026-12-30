@@ -56,6 +56,57 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: test
 
+  # Packs the tested version for the update page of the site, and publishes it as a release.
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and pack
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --no-progress --classmap-authoritative
+          npm ci --ignore-scripts
+          npm run build
+          VERSION="v$(TZ=Africa/Lagos date +%Y.%m.%d).$GITHUB_RUN_NUMBER"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          bash deploy/pack.sh "$VERSION" "$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/out"
+      - name: Start the packed version once
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          APP_ENV: production
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ runner.temp }}/try.sqlite
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          unzip -q "$RUNNER_TEMP/out/site.zip"
+          mkdir -p bootstrap/cache storage/app/private storage/logs storage/framework/{cache/data,sessions,views}
+          cp "$GITHUB_WORKSPACE/public/index.php" public/
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          php artisan serve --port=8123 > /dev/null 2>&1 &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/login > /dev/null
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$VERSION" > /dev/null 2>&1; then echo "Already published."; exit 0; fi
+          sed 's/^/- /' "$RUNNER_TEMP/out/changes.txt" > notes.txt
+          gh release create "$VERSION" "$RUNNER_TEMP/out/site.zip" "$RUNNER_TEMP/out/version.json" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.txt
+
   live:
     needs: test
     if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}

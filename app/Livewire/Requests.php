@@ -112,7 +112,7 @@ class Requests extends Component
 
     private function tell(ChangeRequest $change, ?string $answer): void
     {
-        if ($change->user && ! $change->user->is(auth()->user())) {
+        if (config('family.notify.decision') && $change->user && ! $change->user->is(auth()->user())) {
             FamilyMail::deliver($change->user, fn () => [
                 'subject' => $answer ? __('About your correction') : __('Your correction is in the record'),
                 'lines' => $answer ? [__('A custodian did not change the record. They wrote:'), $answer] : [__('Thank you. A custodian approved the correction you suggested.')],
