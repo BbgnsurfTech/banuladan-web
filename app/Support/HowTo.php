@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Support\HtmlString;
+
+/**
+ * The guide on the site. Everyone reads the parts that fit their task.
+ * A name in {braces} is a button or page exactly as the site writes it, so the guide follows when that name or its translation changes.
+ */
+class HowTo
+{
+    /** @return array<string, array{title: string, topics: array<string, array{title: string, steps: string[], note?: string, page?: string}>}> */
+    public static function for(User $user): array
+    {
+        return array_filter([
+            'administrators' => $user->isAdmin() ? ['title' => __('For administrators'), 'topics' => self::administrators()] : null,
+            'custodians' => $user->decides() ? ['title' => __('For custodians and elders'), 'topics' => self::custodians()] : null,
+            'members' => ['title' => __('For every member'), 'topics' => self::members()],
+        ]);
+    }
+
+    /** Shows the names in braces in bold, in the language of the reader. */
+    public static function text(string $text): HtmlString
+    {
+        return new HtmlString(preg_replace_callback('/\{([^}]+)\}/', fn ($name) => '<strong>'.e(__(html_entity_decode($name[1], ENT_QUOTES))).'</strong>', e($text)));
+    }
+
+    private static function custodians(): array
+    {
+        return [
+            'invite' => ['title' => __('Bring a relative in with a link'), 'page' => 'people', 'steps' => [
+                __('Open {Names}, look for your relative and open their page. Write a parent\'s name too if many people have the same name.'),
+                __('Under {For custodians}, write their email if you have it, and press {Make an invitation}.'),
+                __('Copy the link and send it to that person only, for example on WhatsApp.'),
+                __('They open the link, write their email and choose a password. They are in at once.'),
+            ], 'note' => __('A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.')],
+            'let-in' => ['title' => __('Answer someone who asks to join'), 'page' => 'requests', 'steps' => [
+                __('Open {Requests} and read the names of their parents and grandparents. Call them if you are not sure.'),
+                __('Under {Who is this in the family record?}, look for them and choose the right person.'),
+                __('Press {Yes, let them in}.'),
+                __('If you cannot confirm who they are, press {Not this time} and write what you still need to know. They can answer and send it again.'),
+            ], 'note' => __('They must first press the link in the email that the site sent them. If that email does not come, send them an invitation link instead.')],
+            'missing' => ['title' => __('Add someone who is not in the record'), 'page' => 'people', 'steps' => [
+                __('Open the page of their father or mother and press {Suggest a correction}.'),
+                __('Choose {A child is missing}, write the name, choose male or female, and press {Send the suggestion}.'),
+                __('Open {Requests}. If you are sure, press {Change the record}.'),
+                __('Now you can open the page of the new person and invite them.'),
+            ], 'note' => __('For a husband or wife, choose {A husband or wife is missing} on the page of the person they married.')],
+            'correct' => ['title' => __('Decide on a correction'), 'page' => 'requests', 'steps' => [
+                __('Open {Requests} and read what should change, who says so and how they know.'),
+                __('Press {Change the record} if it is right.'),
+                __('Press {Do not change it} if it is wrong, and write a short reason.'),
+                __('If you are not sure, a custodian can press {Pass to an elder}.'),
+            ]],
+            'hide' => ['title' => __('Hide a name when a relative asks'), 'page' => 'people', 'steps' => [
+                __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
+                __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
+            ]],
+            'care' => ['title' => __('Keep the family safe'), 'steps' => [
+                __('Only let someone in when you know who they are. Everyone inside can read the names of the family.'),
+                __('Never share your password. Each person has their own account.'),
+                __('Do not send pictures of the pages to people outside the family.'),
+                __('Accounts are only for adults.'),
+            ]],
+        ];
+    }
+
+    private static function administrators(): array
+    {
+        return [
+            'start' => ['title' => __('Start here'), 'page' => 'admin.overview', 'steps' => [
+                __('Open {Administration}. {Needs your attention} shows what is still to be done.'),
+                __('Set up {Email} first, and send yourself a test.'),
+                __('Make a backup and keep it outside the site.'),
+                __('Invite a custodian for each house. They bring in the rest of their house.'),
+            ]],
+            'custodian' => ['title' => __('Invite a custodian'), 'page' => 'admin.access', 'steps' => [
+                __('Open {Access and custodians}. Under {Who do you invite?}, look for the person.'),
+                __('At {Task}, choose {Custodian}. Then choose the head of the house they look after.'),
+                __('Press {Make the invitation}, and send them the link if it was not emailed.'),
+                __('When they open the link and choose a password, they are custodian at once.'),
+            ], 'note' => __('A custodian looks after the head you choose and everyone who descends from them. You can add more houses later.')],
+            'task' => ['title' => __('Change the task of someone who has an account'), 'page' => 'admin.access', 'steps' => [
+                __('Open {Access and custodians} and find them under {People with an account}.'),
+                __('Choose their new task at {Task}. It is saved at once.'),
+                __('For a custodian, also choose the head of the house and press {Add this house}.'),
+            ], 'note' => __('A new administrator first needs an account as a member. Then choose {Administrator}. Give this task to few people, because they can change everything and download the whole record.')],
+            'switch-off' => ['title' => __('Switch off someone\'s access'), 'page' => 'admin.access', 'steps' => [
+                __('Find them under {People with an account} and press {Switch off their access}.'),
+                __('They can no longer read the record. Their name stays in it, and you can switch their access on again.'),
+            ]],
+            'email' => ['title' => __('Set up the email of the site'), 'page' => 'admin.email', 'steps' => [
+                __('In cPanel, open Email Accounts and create a mailbox for the site.'),
+                __('Press Connect Devices beside it, and copy the outgoing server, the port and the user name.'),
+                __('Write them on the page {Email} with the password of that mailbox, and press {Save}.'),
+                __('Press {Send me a test} and look in your mailbox.'),
+            ], 'note' => __('Without this, people who ask to join cannot confirm their email, and nobody can renew a lost password. Invitation links still work.')],
+            'backup' => ['title' => __('Make a backup or put one back'), 'page' => 'admin.backups', 'steps' => [
+                __('Open {Backups} and press {Make a backup now}.'),
+                __('Press {Open} beside it, write your password and press {Download}. Keep the file in a safe place outside the site.'),
+                __('To go back to an older copy, open it, write your password and press {Put it back}. Everyone then signs in again.'),
+            ]],
+            'update' => ['title' => __('Install a new version'), 'page' => 'admin.updates', 'steps' => [
+                __('Open {Updates} and press {Check for a new version}.'),
+                __('If there is one, press the install button and keep the page open until it says that the version is installed.'),
+                __('If something goes wrong, the site goes back to the old version by itself and tells you why.'),
+            ]],
+            'list' => ['title' => __('Add many names at once'), 'page' => 'admin.list', 'steps' => [
+                __('Open {Import a family list}, choose the CSV file and press {Check the file}.'),
+                __('Read what the site found. Correct the file if it asks you to.'),
+                __('Press {Import it}. A backup is made first.'),
+            ]],
+        ];
+    }
+
+    private static function members(): array
+    {
+        return [
+            'find' => ['title' => __('Find someone, and see how you are related'), 'page' => 'related', 'steps' => [
+                __('Open {Names} and write a name. Add a parent\'s name to find the right person.'),
+                __('Press {Show in the tree} on their page to see the family around them.'),
+                __('Press {How are we related?} to see the line between the two of you.'),
+            ]],
+            'profile' => ['title' => __('Fill in your own page'), 'page' => 'me', 'steps' => [
+                __('Open {My page} and write what you want to share.'),
+                __('Choose for each detail who may see it. Until you choose, only you see it.'),
+                __('Press {Save}.'),
+            ]],
+            'suggest' => ['title' => __('Correct a mistake in the record'), 'page' => 'people', 'steps' => [
+                __('Open the page of the person and press {Suggest a correction}.'),
+                __('Choose what should change, and write how you know it.'),
+                __('Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.'),
+            ]],
+            'password' => ['title' => __('When you forget your password'), 'steps' => [
+                __('Press {Forgot your password?} on the page where you sign in, and write your email.'),
+                __('Open the email from the site and choose a new password. Look in the spam folder too.'),
+            ]],
+        ];
+    }
+}

@@ -171,6 +171,14 @@ class AccountTest extends TestCase
         $this->get('/waiting')->assertSee('switched off');
     }
 
+    public function test_the_guide_shows_each_person_the_steps_for_their_task(): void
+    {
+        $this->get('/how-to')->assertRedirect('/login');
+        $this->actingAs($this->user())->get('/how-to')->assertOk()->assertSee('For every member')->assertDontSee('For custodians and elders')->assertDontSee('For administrators');
+        $this->actingAs($this->user(Role::Custodian, null, $this->child))->get('/how-to')->assertSee('For custodians and elders')->assertSee('<strong>Make an invitation</strong>', false)->assertDontSee('For administrators')->assertDontSee('{Requests}');
+        $this->actingAs($this->user(Role::Admin))->get('/how-to')->assertSee('For custodians and elders')->assertSee('For administrators')->assertSee('id="custodian"', false);
+    }
+
     public function test_a_member_decides_who_sees_each_detail(): void
     {
         $cousin = $this->person(5, 'Tanko', 'm', $this->person(6, 'Sani', 'm', $this->head));

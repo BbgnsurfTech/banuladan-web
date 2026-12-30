@@ -24,6 +24,7 @@
             'admin.list' => [__('Import a family list'), __('Check a list and add the new names to the record.')],
             'admin.backups' => [__('Backups'), __('Copy the whole record, download it, or put an older copy back.')],
             'admin.updates' => [__('Updates'), __('Look for a new version and install it with one button.')],
+            'how-to' => [__('How to'), __('Short steps for the work you do on this site.')],
         ] as $page => [$name, $text])
             <li><a href="{{ route($page) }}" class="card block h-full hover:border-frame hover:bg-tint">
                 <span class="block text-lg font-semibold">{{ $name }}</span><span class="block text-soft">{{ $text }}</span>

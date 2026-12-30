@@ -22,12 +22,12 @@
             </button>
             <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0" :class="menu && 'max-nav:flex!'">
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
-                    @php($here = 'flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-2.5')
+                    @php($here = 'flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-2')
                     @if (auth()->user()?->isMember())
                         @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?'), 'me' => __('My page')]
-                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []))
+                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
                         @foreach ($pages as $page => $text)
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page === 'admin.overview' ? 'admin.*' : $page)) aria-current="page" @endif>{{ $text }}</a>
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page === 'admin.overview' ? 'admin.*' : $page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif</a>
                         @endforeach
                     @endif
                     @guest

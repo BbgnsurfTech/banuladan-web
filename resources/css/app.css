@@ -11,7 +11,7 @@
 @source '../**/*.blade.php';
 
 @theme {
-    --breakpoint-nav: 76rem;
+    --breakpoint-nav: 78rem;
     --container-page: 77.5rem;
     --font-sans: 'Noto Sans', sans-serif;
     --font-display: 'Reem Kufi', 'Noto Sans', sans-serif;

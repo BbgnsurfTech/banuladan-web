@@ -122,6 +122,8 @@ Backups hold the names of living people. They stay in private storage, a downloa
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`
 
+The guide for members, custodians and administrators is the page **How to** (`/how-to`). Its text is in `app/Support/HowTo.php`. Change it when a page or button it describes changes.
+
 ## Releases and the update page
 
 When the tests of a push to `master` pass, GitHub packs the site (`deploy/pack.sh`), starts it once, and publishes it as a release with `site.zip` and `version.json`. The update page reads the newest release, makes a backup, checks the SHA-256 of the download, exchanges the code, runs the migrations in the new version, and goes back to the old code by itself if the new version does not answer. It leaves `.env`, `storage`, `public/index.php` and `public/.htaccess` alone. Changes to the database are not reversed, so a migration should always leave a database that the version before can still use.

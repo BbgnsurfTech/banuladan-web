@@ -16,6 +16,7 @@ use App\Livewire\SuggestChange;
 use App\Livewire\Waiting;
 use App\Models\Person;
 use App\Support\FrontPage;
+use App\Support\HowTo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +53,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/related', Related::class)->name('related');
+    Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
 

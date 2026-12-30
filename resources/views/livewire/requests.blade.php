@@ -1,5 +1,6 @@
 <div class="mx-auto max-w-page px-4 py-10 md:py-14">
     <h1>{{ __('Requests') }}</h1>
+    <p class="mt-2"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#let-in">{{ __('Read how to do this') }}</a></p>
 
     <section class="mt-8">
         <h2>{{ __('People who ask to join') }} ({{ $claims->count() }})</h2>
