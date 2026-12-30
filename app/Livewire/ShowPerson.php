@@ -69,6 +69,7 @@ class ShowPerson extends Component
             'relation' => $other ? $kinship->term($viewer->person_id, $this->person->id) : null,
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
             'picture' => app(Pictures::class)->of($this->person),
+            'shops' => config('family.market') && ! $concealed && $this->person->user ? $this->person->user->shops()->shown()->latest('id')->get() : collect(),
             'cares' => $viewer->caresFor($this->person),
             'canInvite' => $this->canInvite(),
         ])->title($this->person->displayName());

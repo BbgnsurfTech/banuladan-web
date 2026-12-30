@@ -11,6 +11,7 @@
         <x-tick :label="__('A member suggests a correction')" :help="__('Goes to the custodians of that house, or to the administrators when it has none.')" wire:model="events.suggestion" />
         <h2 class="mt-6">{{ __('To members') }}</h2>
         <x-tick :label="__('Their correction was decided')" wire:model="events.decision" />
+        <x-tick :label="__('Questions and answers in the family market')" wire:model="events.market" />
         <p class="text-soft">{{ __('Invitations, lost passwords and the answer to a request to join are always sent.') }}</p>
         <h2 class="mt-6">{{ __('To administrators') }}</h2>
         <x-tick :label="__('The automatic backup failed')" wire:model="events.backup_failed" />

@@ -118,6 +118,8 @@ To make the first administrator, sign in with the `ssh` command that the script 
 
 An administrator finds everything under **Administration** (`/admin`): access and custodians, site settings, the front page, email, notifications, the AI key, importing a list, backups and updates. What is saved there takes the place of `.env` and the config files (`app/Support/Settings.php` lists the settings). The mail password and the AI key are stored encrypted with `APP_KEY`, so they have to be typed again on a server with another key.
 
+Members can advertise what they sell or do in the family market (`/market`): `Shop`, `Ware` and `ShopQuestion`. Only members see it, nothing is ordered or paid there, and an administrator can switch it off under Site settings. Local phone numbers get the country code from the same page.
+
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`

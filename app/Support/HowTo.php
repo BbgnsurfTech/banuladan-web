@@ -14,11 +14,18 @@ class HowTo
     /** @return array<string, array{title: string, topics: array<string, array{title: string, steps: string[], note?: string, page?: string}>}> */
     public static function for(User $user): array
     {
-        return array_filter([
+        $parts = array_filter([
             'administrators' => $user->isAdmin() ? ['title' => __('For administrators'), 'topics' => self::administrators()] : null,
             'custodians' => $user->decides() ? ['title' => __('For custodians and elders'), 'topics' => self::custodians()] : null,
             'members' => ['title' => __('For every member'), 'topics' => self::members()],
         ]);
+        if (! config('family.market')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['take-down', 'buy', 'sell']));
+            }
+        }
+
+        return $parts;
     }
 
     /** Shows the names in braces in bold, in the language of the reader. */
@@ -74,6 +81,11 @@ class HowTo
             'hide' => ['title' => __('Hide a name when a relative asks'), 'page' => 'people', 'steps' => [
                 __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
                 __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
+            ]],
+            'take-down' => ['title' => __('Take an advert down'), 'page' => 'market', 'steps' => [
+                __('Open the advert in the {Market}. You can do this for sellers of the houses you look after.'),
+                __('Write a short reason under {For custodians}, and press {Take this advert down}. The seller gets your reason by email.'),
+                __('When the seller has put it right, open the advert again from the bottom of the {Market} and press {Put it back in the market}.'),
             ]],
             'care' => ['title' => __('Keep the family safe'), 'steps' => [
                 __('Only let someone in when you know who they are. Everyone inside can read the names of the family.'),
@@ -155,6 +167,16 @@ class HowTo
                 __('Drag the picture until your face is in the middle. You can make it larger or smaller.'),
                 __('Choose who may see it, and press {Save my picture}.'),
             ], 'note' => __('Visitors without an account never see it. You can change or remove it at any time.')],
+            'buy' => ['title' => __('Buy from a relative'), 'page' => 'market', 'steps' => [
+                __('Open {Market}. Write what you are looking for, or choose a kind of business.'),
+                __('Open an advert, and press {Write on WhatsApp} or call the seller. You can also ask a question that every member can read.'),
+            ], 'note' => __('Agree on the price and the delivery with the seller. Nothing is paid on this site.')],
+            'sell' => ['title' => __('Show what you sell or do'), 'page' => 'market.new', 'steps' => [
+                __('Open {Market} and press {Place an advert}. Write about your business and how relatives can reach you.'),
+                __('Press {Put it in the market}. Members see it at once.'),
+                __('Add each product or service with its price and a picture, and press {Add it}.'),
+                __('Answer the questions under your advert. To hide or delete it, press {Change my advert}.'),
+            ], 'note' => __('Only members see your advert, with the numbers you write in it.')],
             'suggest' => ['title' => __('Correct a mistake in the record'), 'page' => 'people', 'steps' => [
                 __('Open the page of the person and press {Suggest a correction}.'),
                 __('Choose what should change, and write how you know it.'),

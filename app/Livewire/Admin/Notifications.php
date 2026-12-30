@@ -14,7 +14,7 @@ class Notifications extends Component
     /** @var string[] */
     public array $roles = [];
 
-    private const EVENTS = ['join', 'suggestion', 'decision', 'backup_failed', 'update'];
+    private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'backup_failed', 'update'];
 
     public function mount(): void
     {

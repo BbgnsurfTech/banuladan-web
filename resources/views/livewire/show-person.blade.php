@@ -67,6 +67,15 @@
         </dl>
     @endif
 
+    @if ($shops->isNotEmpty())
+        <section class="panel">
+            <h2>{{ __('In the family market') }}</h2>
+            <ul class="mt-3 space-y-3">
+                @foreach ($shops as $shop) <li><a class="link font-semibold" href="{{ route('market.show', $shop) }}"><bdi>{{ $shop->name }}</bdi></a> <span class="block text-soft">{{ $shop->trade->label() }}</span></li> @endforeach
+            </ul>
+        </section>
+    @endif
+
     <dl class="card facts">
         <dt class="text-soft">{{ __('Record number') }}</dt><dd>{{ $person->record_no }}</dd>
         @if ($person->unnamed_children_count)

@@ -6,8 +6,11 @@ use App\Enums\Role;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
+use App\Models\Shop;
 use App\Models\User;
+use App\Support\Pictures;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 
 require __DIR__.'/../../vendor/autoload.php';
@@ -24,7 +27,29 @@ $account = function (string $name, ?int $record, Role $role) use ($person) {
 
 $account('Murtala', 9, Role::Custodian)->custodianOf()->create(['head_person_id' => $person(2)->id]);
 $member = $account('Zainab', 8, Role::Member);
-$account('Hamza', 58, Role::Member);
+$tailor = $account('Hamza', 58, Role::Member);
+
+// Folded cloth on a shelf, for the advert in the market.
+$cloth = function (array $colours): string {
+    $image = imagecreatetruecolor(800, 600);
+    imagefill($image, 0, 0, imagecolorallocate($image, 0xEF, 0xE3, 0xD0));
+    foreach ($colours as $at => [$r, $g, $b]) {
+        $top = 520 - 96 * $at;
+        imagefilledrectangle($image, 130 + 12 * ($at % 2), $top - 84, 670 - 12 * ($at % 2), $top, imagecolorallocate($image, $r, $g, $b));
+        foreach ([28, 56] as $fold) {
+            imagefilledrectangle($image, 130 + 12 * ($at % 2), $top - $fold, 670 - 12 * ($at % 2), $top - $fold + 3, imagecolorallocate($image, (int) ($r * .75), (int) ($g * .75), (int) ($b * .75)));
+        }
+    }
+    imagefilledrectangle($image, 0, 520, 800, 540, imagecolorallocate($image, 0x8A, 0x5A, 0x3C));
+    imagejpeg($image, $file = tempnam(sys_get_temp_dir(), 'cloth'), 90);
+    $name = Pictures::store(new UploadedFile($file, 'cloth.jpg', 'image/jpeg', null, true), 1200);
+    unlink($file);
+
+    return $name;
+};
+$shop = Shop::create(['user_id' => $tailor->id, 'name' => 'Example Tailoring', 'trade' => 'clothes', 'town' => 'Katsina', 'about' => 'Kaftans and babban riga, sewn to your measure.', 'whatsapp' => '0800 000 0000', 'phone' => '0800 000 0000',
+    'picture' => $cloth([[0x0A, 0x67, 0x66], [0xD9, 0x8A, 0x5F], [0xC4, 0x20, 0x4B], [0x3C, 0x4F, 0x76]])]);
+$shop->wares()->create(['kind' => 'product', 'name' => 'Kaftan', 'price' => '25,000', 'picture' => $cloth([[0x3C, 0x4F, 0x76], [0x0A, 0x67, 0x66], [0xE8, 0xC8, 0x6A]])]);
 $account('Asmau', null, Role::Member)->forceFill(['approved_at' => now()])->save();
 
 Claim::create(['user_id' => $account('Khalifa', null, Role::Member)->id, 'full_name' => 'Aliyu Khalifa', 'parents' => 'Idris, Talatu', 'grandparents' => 'Ishaq, Nasir']);

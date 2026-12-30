@@ -16,7 +16,7 @@
     <ul class="mt-4 grid gap-4 sm:grid-cols-2">
         @foreach ([
             'admin.access' => [__('Access and custodians'), __('Invite custodians, choose their house, and switch access on or off.')],
-            'admin.site' => [__('Site settings'), __('The name of the site, its first language, and whether people may ask to join.')],
+            'admin.site' => [__('Site settings'), __('The name of the site, its first language, who may join, and the family market.')],
             'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],
             'admin.email' => [__('Email'), __('The mailbox that invitations and other emails are sent from.')],
             'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],

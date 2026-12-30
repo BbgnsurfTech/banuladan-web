@@ -43,7 +43,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     protected static function booted(): void
     {
-        static::deleting(fn (User $user) => Pictures::erase($user->profile?->picture));
+        static::deleting(function (User $user) {
+            Pictures::erase($user->profile?->picture);
+            $user->shops()->get()->each->delete();
+        });
     }
 
     /** The one record in the family tree that this login belongs to, once a custodian confirms it. */
@@ -55,6 +58,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
+    }
+
+    /** Their adverts in the family market. */
+    public function shops(): HasMany
+    {
+        return $this->hasMany(Shop::class);
+    }
+
+    /** What other members read. Needs the person to be loaded. */
+    public function shownName(): string
+    {
+        return $this->person?->displayName() ?? $this->name;
     }
 
     public function claim(): HasOne

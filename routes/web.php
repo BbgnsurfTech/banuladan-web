@@ -6,13 +6,16 @@ use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
 use App\Livewire\Admin;
+use App\Livewire\EditShop;
 use App\Livewire\FamilyTree;
 use App\Livewire\Join;
+use App\Livewire\Market;
 use App\Livewire\MyPage;
 use App\Livewire\People;
 use App\Livewire\Related;
 use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
+use App\Livewire\ShowShop;
 use App\Livewire\SuggestChange;
 use App\Livewire\Waiting;
 use App\Models\Person;
@@ -56,6 +59,10 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/related', Related::class)->name('related');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
     Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
+    Route::livewire('/market', Market::class)->name('market');
+    Route::livewire('/market/new', EditShop::class)->name('market.new');
+    Route::livewire('/market/{shop}', ShowShop::class)->whereNumber('shop')->name('market.show');
+    Route::livewire('/market/{shop}/edit', EditShop::class)->whereNumber('shop')->name('market.edit');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
 

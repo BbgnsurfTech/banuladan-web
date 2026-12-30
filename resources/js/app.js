@@ -83,6 +83,38 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // A photo in a form. It is made smaller here and sent at once, and the form keeps it when it is saved.
+    window.Alpine.data('photo', (name) => ({
+        preview: null,
+        busy: false,
+        wrong: false,
+        async open(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file || this.busy) return;
+            this.busy = true;
+            this.wrong = false;
+            this.$dispatch('photo-start');
+            try {
+                const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                const part = Math.min(1, 1200 / Math.max(image.width, image.height));
+                const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(image.width * part)), height: Math.max(1, Math.round(image.height * part)) });
+                const pen = canvas.getContext('2d');
+                pen.fillStyle = '#fff';
+                pen.fillRect(0, 0, canvas.width, canvas.height);
+                pen.imageSmoothingQuality = 'high';
+                pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+                await new Promise((done, fail) => this.$wire.upload(name, new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                this.preview = canvas.toDataURL('image/jpeg', 0.8);
+            } catch {
+                this.wrong = true;
+            }
+            this.busy = false;
+            this.$dispatch('photo-end');
+        },
+    }));
+
     // The invitation as a message that can be changed, copied or taken to WhatsApp.
     window.Alpine.data('invitation', (messages, language) => ({
         language,
