@@ -87,7 +87,7 @@ class MyPage extends Component
                 Pictures::keep($user->refresh(), $this->picture);
             } catch (RuntimeException $e) {
                 report($e);
-                throw ValidationException::withMessages(['picture' => __('This picture could not be used. Try another one.')]);
+                throw ValidationException::withMessages(['picture' => $e->getMessage()]);
             }
             $this->picture->delete();
             $this->reset('picture');

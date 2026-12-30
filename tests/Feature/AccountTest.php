@@ -390,7 +390,7 @@ class AccountTest extends TestCase
             $this->app->forgetScopedInstances();
             $answer = $this->actingAs($viewer)->get($url);
             $yes ? $answer->assertOk()->assertHeader('Content-Type', 'image/jpeg') : $answer->assertNotFound();
-            $page = $this->get('/people/'.$this->child->id)->assertOk();
+            $page = $this->get(route('people.show', $this->child))->assertOk();
             $yes ? $page->assertSee($url, false) : $page->assertDontSee($url, false);
         };
 

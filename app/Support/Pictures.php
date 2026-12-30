@@ -42,9 +42,12 @@ class Pictures
     /** Draws the picture again as a square, which also removes the place and time that phones write into a photo. */
     public static function keep(User $user, UploadedFile $file): void
     {
+        if (! function_exists('imagecreatefromstring')) {
+            throw new RuntimeException(__('Pictures cannot be saved yet, because PHP has no "gd" extension. An administrator can switch it on in cPanel, Select PHP Version, Extensions.'));
+        }
         $image = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if (! $image) {
-            throw new RuntimeException('The picture could not be read.');
+            throw new RuntimeException(__('This picture could not be used. Try another one.'));
         }
         $side = min(imagesx($image), imagesy($image));
         $square = imagecreatetruecolor(self::SIZE, self::SIZE);
@@ -54,7 +57,7 @@ class Pictures
         $name = Str::lower(Str::random(40)).'.jpg';
         File::ensureDirectoryExists(dirname(self::path($name)), 0700);
         if (! imagejpeg($square, self::path($name), 85)) {
-            throw new RuntimeException('The picture could not be saved.');
+            throw new RuntimeException(__('This picture could not be used. Try another one.'));
         }
         $old = $user->profile?->picture;
         Profile::updateOrCreate(['user_id' => $user->id], ['picture' => $name]);

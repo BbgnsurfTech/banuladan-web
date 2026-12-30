@@ -689,5 +689,6 @@
     "Open this link, write your email and choose a password:": "Buɗe wannan hanya, rubuta imel ɗinka ka zaɓi kalmar sirri:",
     "The link is only for you. It works once, for 14 days. Please do not share it.": "Wannan hanya taka ce kai kaɗai. Tana aiki sau ɗaya, cikin kwana 14. Don Allah kar ka raba ta.",
     "Press {Open WhatsApp}, choose that person and send the message. You can change the words first.": "Danna {Open WhatsApp}, zaɓi wannan mutum ka aika saƙon. Za ka iya canja kalmomin tukuna.",
-    "Press {Make the invitation}, then {Open WhatsApp} to send them the message with the link.": "Danna {Make the invitation}, sannan {Open WhatsApp} don aika musu da saƙon da hanyar take ciki."
+    "Press {Make the invitation}, then {Open WhatsApp} to send them the message with the link.": "Danna {Make the invitation}, sannan {Open WhatsApp} don aika musu da saƙon da hanyar take ciki.",
+    "Pictures cannot be saved yet, because PHP has no \"gd\" extension. An administrator can switch it on in cPanel, Select PHP Version, Extensions.": "Ba a iya adana hotuna tukuna, domin PHP ba ta da kari na \"gd\". Mai gudanarwa zai iya kunna shi a cPanel, Select PHP Version, Extensions."
 }

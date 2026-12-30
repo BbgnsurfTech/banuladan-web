@@ -689,5 +689,6 @@
     "Open this link, write your email and choose a password:": "بُوطٜىٰ وَنَّنْ هَنْیَا، رُبُتَا إِمٜىٰلْ طِنْکَ کَ زَٻِی کَلْمَرْ سِرِّی:",
     "The link is only for you. It works once, for 14 days. Please do not share it.": "وَنَّنْ هَنْیَا تَکَ ثٜىٰ کَیْ کَطَیْ. تَنَا أَیْکِی سَوْ طَیَا، ثِکِنْ ݣَانَا 14. دُنْ أَلَّهْ کَرْ کَ رَبَا تَا.",
     "Press {Open WhatsApp}, choose that person and send the message. You can change the words first.": "دَنَّ {Open WhatsApp}، زَٻِی وَنَّنْ مُتُمْ کَ أَیْکَا سَقُنْ. زَا کَ إِیَا ثَنْجَا کَلْمُومِنْ تُکُنَ.",
-    "Press {Make the invitation}, then {Open WhatsApp} to send them the message with the link.": "دَنَّ {Make the invitation}، سَنَّنْ {Open WhatsApp} دُنْ أَیْکَا مُسُ دَ سَقُنْ دَ هَنْیَرْ تَکٜ ثِکِی."
+    "Press {Make the invitation}, then {Open WhatsApp} to send them the message with the link.": "دَنَّ {Make the invitation}، سَنَّنْ {Open WhatsApp} دُنْ أَیْکَا مُسُ دَ سَقُنْ دَ هَنْیَرْ تَکٜ ثِکِی.",
+    "Pictures cannot be saved yet, because PHP has no \"gd\" extension. An administrator can switch it on in cPanel, Select PHP Version, Extensions.": "بَا أَ إِیَا أَدَانَا هُوتُنَا تُکُنَ، دُومِنْ فْفْ بَا تَا دَ کَرِ نَا \"غْدْ\". مَیْ غُدَنَرْوَ زَیْ إِیَا کُنَّ شِی أَ ثْفَنٜلْ، سٜىٰلٜثْتْ فْفْ فٜرْسِعُنْ، عٜکسْتٜنْسِعُنْسْ."
 }
