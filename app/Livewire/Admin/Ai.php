@@ -4,56 +4,132 @@ namespace App\Livewire\Admin;
 
 use App\Support\Assistant;
 use App\Support\Settings;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use RuntimeException;
 
-/** The family's own key for Claude. It is stored encrypted, and only its last letters are shown. */
+/** The family's own key for an AI service. It is stored encrypted, and only its last letters are shown. */
 class Ai extends Component
 {
     use ForAdmins;
+
+    public string $provider = '';
+
+    public string $url = '';
 
     public string $key = '';
 
     public string $model = '';
 
+    /** @var list<string> what the service offers, once someone asked for it */
+    #[Locked]
+    public array $models = [];
+
     public string $problem = '';
 
     public function mount(): void
     {
-        $this->model = config('family.ai.model');
+        $this->fillIn();
+    }
+
+    public function updatedProvider(): void
+    {
+        $saved = Assistant::service();
+        $same = $saved && $saved['provider'] === $this->provider;
+        $this->url = $same && $this->provider === 'other' ? $saved['url'] : '';
+        $this->model = $same ? $saved['model'] : (string) config("family.ai.providers.{$this->provider}.model");
+        $this->reset('key', 'models', 'problem');
+        $this->resetErrorBag();
     }
 
     /** A key is only kept when the service accepts it. */
     public function save(): void
     {
         $this->problem = '';
-        $this->key = trim($this->key);
-        $this->validate(['key' => Assistant::ready() ? 'nullable|string|max:300' : 'required|string|max:300', 'model' => 'required|in:'.implode(',', array_keys(config('family.ai.models')))]);
+        $this->model = trim($this->model);
+        $this->validate(['model' => 'required|string|max:200']);
+        $service = $this->service();
 
         try {
-            Assistant::test($this->key ?: config('family.ai.key'), $this->model);
+            Assistant::test($service);
         } catch (RuntimeException $e) {
             $this->problem = $e->getMessage();
 
             return;
         }
-        $this->keep(['family.ai.model' => $this->model] + ($this->key !== '' ? ['family.ai.key' => $this->key] : []));
+        // The two older settings only knew Anthropic. A version that reads them must not find another service's key there.
+        $this->keep(['family.ai.service' => $service, 'family.ai.key' => null, 'family.ai.model' => null]);
         $this->done = __('Saved. The key works.');
         $this->key = '';
     }
 
+    public function findModels(): void
+    {
+        $this->problem = '';
+
+        try {
+            $this->models = Assistant::models($this->service());
+            $this->done = $this->models ? __('Click in the box for the model and write part of a name to see what fits.') : __('This service gave no list. Write the name of the model yourself.');
+        } catch (RuntimeException $e) {
+            $this->problem = $e->getMessage();
+        }
+    }
+
     public function forget(): void
     {
-        $this->keep(['family.ai.key' => null, 'family.ai.model' => null]);
-        $this->model = config('family.ai.model');
+        $this->keep(['family.ai.service' => null, 'family.ai.key' => null, 'family.ai.model' => null]);
+        $this->reset('key', 'models', 'problem');
+        $this->fillIn();
+    }
+
+    private function fillIn(): void
+    {
+        $saved = Assistant::service();
+        $this->provider = $saved['provider'] ?? array_key_first(config('family.ai.providers'));
+        $this->url = $this->provider === 'other' ? $saved['url'] : '';
+        $this->model = $saved['model'] ?? config("family.ai.providers.{$this->provider}.model");
+    }
+
+    /**
+     * What the form says now. The saved key only goes to the service and the address it was saved for.
+     *
+     * @return array{provider: string, url: string, key: string, model: string}
+     */
+    private function service(): array
+    {
+        $this->key = trim($this->key);
+        $this->url = rtrim(trim($this->url), '/');
+        $this->validate([
+            'provider' => 'required|in:'.implode(',', array_keys(config('family.ai.providers'))),
+            'url' => $this->provider === 'other' ? ['required', 'string', 'max:300', 'url:https', 'regex:~^https://[^@?#\s]+$~'] : 'nullable',
+            'key' => ['nullable', 'string', 'max:500', 'regex:/^[\x21-\x7e]+$/'],
+        ]);
+        $url = $this->provider === 'other' ? $this->url : config("family.ai.providers.{$this->provider}.url");
+        $saved = Assistant::service();
+        $key = $this->key;
+        if ($key === '' && $saved && $saved['provider'] === $this->provider && $saved['url'] === $url) {
+            $key = $saved['key'];
+        }
+        if ($key === '') {
+            throw ValidationException::withMessages(['key' => __('Write the key of this service.')]);
+        }
+
+        return ['provider' => $this->provider, 'url' => $url, 'key' => $key, 'model' => $this->model];
     }
 
     public function render()
     {
+        $saved = Assistant::service();
+        $names = array_map(fn ($provider) => $provider['name'] ?? __('Another service'), config('family.ai.providers'));
+        $settings = app(Settings::class);
+
         return view('livewire.admin.ai', [
-            'end' => Assistant::ready() ? mb_substr(config('family.ai.key'), -4) : null,
-            'chosen' => app(Settings::class)->has('family.ai.key'),
-            'models' => config('family.ai.models'),
+            'saved' => $saved ? ['name' => $names[$saved['provider']] ?? $saved['provider'], 'model' => $saved['model'], 'end' => mb_substr($saved['key'], -4)] : null,
+            'same' => $saved && $saved['provider'] === $this->provider,
+            'chosen' => $settings->has('family.ai.service') || $settings->has('family.ai.key'),
+            'names' => $names,
+            'keys' => config("family.ai.providers.{$this->provider}.keys"),
         ])->title(__('AI help'));
     }
 }

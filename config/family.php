@@ -25,12 +25,19 @@ return [
     // Whether someone without an invitation may ask to join.
     'joining' => true,
 
+    // Whether members can advertise what they sell or do.
+    'market' => true,
+
+    // Put before a local phone number that starts with 0, so that it also works in WhatsApp.
+    'calling_code' => env('FAMILY_CALLING_CODE', '234'),
+
     // Which emails are sent, and which roles hear about a new request.
     'notify' => [
         'join' => true,
         'join_roles' => ['custodian', 'elder', 'admin'],
         'suggestion' => true,
         'decision' => true,
+        'market' => true,
         'backup_failed' => true,
         'update' => true,
     ],
@@ -46,6 +53,16 @@ return [
     'ai' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-6'),
+        // Chosen on the site: the provider, its address, the key and the model, always saved together.
+        'service' => null,
+        'providers' => [
+            'openrouter' => ['name' => 'OpenRouter', 'url' => 'https://openrouter.ai/api/v1', 'model' => 'openrouter/auto', 'keys' => 'https://openrouter.ai/settings/keys'],
+            'anthropic' => ['name' => 'Anthropic (Claude)', 'url' => 'https://api.anthropic.com', 'model' => 'claude-opus-5-6', 'keys' => 'https://platform.claude.com/settings/keys'],
+            'openai' => ['name' => 'OpenAI (ChatGPT)', 'url' => 'https://api.openai.com/v1', 'model' => 'gpt-6.2-sol', 'keys' => 'https://platform.openai.com/api-keys'],
+            'gemini' => ['name' => 'Google Gemini', 'url' => 'https://generativelanguage.googleapis.com/v1beta/openai', 'model' => 'gemini-3.8-flash', 'keys' => 'https://aistudio.google.com/apikey'],
+            // Any other service that answers like OpenAI at /chat/completions.
+            'other' => ['name' => null, 'url' => '', 'model' => '', 'keys' => null],
+        ],
         'models' => ['claude-opus-5-6' => 'Claude Opus 5.6', 'claude-sonnet-5-6' => 'Claude Sonnet 5.6', 'claude-haiku-5-5' => 'Claude Haiku 5.5'],
     ],
 ];

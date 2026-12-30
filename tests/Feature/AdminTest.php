@@ -20,6 +20,7 @@ use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
 use App\Notifications\FamilyMail;
+use App\Support\Assistant;
 use App\Support\Backup;
 use App\Support\Pictures;
 use App\Support\Settings;
@@ -320,10 +321,43 @@ class AdminTest extends TestCase
             new Response(200, ['Content-Type' => 'application/json'], '{"type":"model","id":"claude-opus-5-6","display_name":"Claude Opus 5.6","created_at":"2026-01-01T00:00:00Z"}'),
         ]);
         $this->app->instance('assistant.client', new Client(apiKey: 'k', requestOptions: ['transporter' => new Guzzle(['handler' => HandlerStack::create($mock)]), 'maxRetries' => 0]));
-        Livewire::test(Ai::class)->set('key', 'sk-ant-wrong')->call('save')->assertSee('did not accept');
+        Livewire::test(Ai::class)->set('provider', 'anthropic')->set('key', 'sk-ant-wrong')->call('save')->assertSee('did not accept');
         $this->assertDatabaseCount('settings', 0);
-        Livewire::test(Ai::class)->set('key', 'sk-ant-example-wxyz')->call('save')->assertSee('wxyz')->assertDontSee('sk-ant-example');
+        Livewire::test(Ai::class)->set('provider', 'anthropic')->set('key', 'sk-ant-example-wxyz')->call('save')->assertSee('wxyz')->assertDontSee('sk-ant-example');
         $this->assertStringNotContainsString('sk-ant', DB::table('settings')->pluck('value')->implode(' '));
+    }
+
+    public function test_any_ai_service_is_connected_and_its_key_stays_with_it(): void
+    {
+        $says = fn (string $text) => ['choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => $text]]]];
+        Http::fake([
+            'openrouter.ai/*' => Http::sequence()->push(['error' => ['code' => 402, 'message' => 'Buy more']], 402)->push(['error' => ['code' => 401, 'message' => 'no']])
+                ->push(['data' => [['id' => 'example/small'], ['id' => 'models/example-large']]])->push($says('OK'))
+                ->push(['error' => ['message' => 'no schemas here']], 400)->push($says("Here it is:\n```json\n{\"t0\":\"Barka\"}\n```")),
+            'ai.example.com/*' => Http::sequence()->push([['error' => ['message' => 'Unknown model for or-example-wxyz']]], 400)->push($says('OK')),
+        ]);
+        $page = Livewire::test(Ai::class)->assertSet('provider', 'openrouter')->assertSet('model', 'openrouter/auto');
+        $page->call('save')->assertHasErrors('key');
+        $page->set('key', 'or-example-wxyz')->call('save')->assertSee('no credit left')->assertSee('Buy more');
+        $page->call('save')->assertSee('did not accept');
+        $this->assertDatabaseCount('settings', 0);
+        $page->call('findModels')->assertSet('models', ['example-large', 'example/small']);
+        $page->call('save')->assertSee('wxyz')->assertDontSee('or-example')->assertSet('key', '');
+        $this->assertStringNotContainsString('or-example', DB::table('settings')->pluck('value')->implode(' '));
+        $this->assertDatabaseMissing('settings', ['key' => 'family.ai.key']);
+
+        $this->assertSame(['t0' => 'Barka'], Assistant::translate(['t0' => 'Welcome'], 'en', 'ha'));
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer or-example-wxyz') && str_contains($request->body(), 'Welcome') && ! isset($request['response_format']));
+
+        // The saved key goes nowhere else, neither to another service nor to another address.
+        $page->set('provider', 'openai')->call('save')->assertHasErrors('key')->call('findModels')->assertHasErrors('key');
+        $page->set('provider', 'other')->set('model', 'example')->set('key', 'other-example-1234')->set('url', 'http://ai.example.com/v1')->call('save')->assertHasErrors('url');
+        $page->set('url', 'https://ai.example.com/v1/')->call('save')->assertSee('Unknown model')->call('save')->assertHasNoErrors()->assertSee('1234');
+        $page->set('url', 'https://elsewhere.example.com/v1')->call('save')->assertHasErrors('key');
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'openai.com') || str_contains($request->url(), 'elsewhere'));
+
+        $page->call('forget')->assertSee('Not connected');
+        $this->assertFalse(Assistant::ready());
     }
 
     /** A release as GitHub publishes it, very small. */

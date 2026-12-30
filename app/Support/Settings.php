@@ -16,15 +16,15 @@ use Throwable;
 class Settings
 {
     private const KEYS = [
-        'family.name', 'family.timezone', 'family.joining', 'app.locale',
-        'family.notify.join', 'family.notify.join_roles', 'family.notify.suggestion', 'family.notify.decision', 'family.notify.backup_failed', 'family.notify.update',
+        'family.name', 'family.timezone', 'family.joining', 'family.market', 'family.calling_code', 'app.locale',
+        'family.notify.join', 'family.notify.join_roles', 'family.notify.suggestion', 'family.notify.decision', 'family.notify.market', 'family.notify.backup_failed', 'family.notify.update',
         'family.backups.every', 'family.backups.keep',
-        'family.ai.key', 'family.ai.model',
+        'family.ai.service', 'family.ai.key', 'family.ai.model',
         'mail.default', 'mail.from.address', 'mail.from.name',
         'mail.mailers.smtp.host', 'mail.mailers.smtp.port', 'mail.mailers.smtp.scheme', 'mail.mailers.smtp.username', 'mail.mailers.smtp.password',
     ];
 
-    private const SECRETS = ['family.ai.key', 'mail.mailers.smtp.password'];
+    private const SECRETS = ['family.ai.service', 'family.ai.key', 'mail.mailers.smtp.password'];
 
     /** @var array<string, mixed> the values from the config files, to go back to */
     private array $before = [];
