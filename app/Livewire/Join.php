@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\SlowsDown;
 use App\Models\Claim;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Livewire\Component;
 /** For a relative without an invitation. No name in the record is shown before a custodian says yes. */
 class Join extends Component
 {
-    use SlowsDown;
+    use AsksPhone, SlowsDown;
 
     public string $full_name = '';
 
@@ -34,6 +35,11 @@ class Join extends Component
 
     public bool $adult = false;
 
+    public function mount(): void
+    {
+        $this->openPhone('phone', null);
+    }
+
     public function send()
     {
         abort_unless(config('family.joining'), 403);
@@ -42,12 +48,13 @@ class Join extends Component
             'full_name' => 'required|string|max:255',
             'parents' => 'required|string|max:255',
             'grandparents' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:30',
+            'phone' => ['nullable', $this->isPhone('phone')],
             'note' => 'nullable|string|max:1000',
             'email' => 'required|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Password::default()],
             'adult' => 'accepted',
         ]);
+        $data['phone'] = $this->fullPhone('phone', $data['phone']);
         $this->slowDown('join', 10, 'email');
 
         $user = DB::transaction(function () use ($data) {

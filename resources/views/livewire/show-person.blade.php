@@ -62,7 +62,7 @@
         <dl class="panel facts">
             @foreach ($details as $part => $value)
                 <dt class="text-soft">{{ ['phone' => __('Phone'), 'email' => __('Email'), 'town' => __('Town'), 'address' => __('Address'), 'birth_date' => __('Date of birth'), 'about' => __('About me')][$part] }}</dt>
-                <dd class="whitespace-pre-line"><bdi>{{ $value }}</bdi></dd>
+                <dd class="whitespace-pre-line">@if ($part === 'phone')<x-phone-link :number="$value" />@else<bdi>{{ $value }}</bdi>@endif</dd>
             @endforeach
         </dl>
     @endif

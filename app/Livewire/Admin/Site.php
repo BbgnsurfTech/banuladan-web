@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Support\Phone;
 use DateTimeZone;
 use Livewire\Component;
 
@@ -32,7 +33,7 @@ class Site extends Component
         $this->calling_code = ltrim(trim($this->calling_code), '+0');
         $this->validate([
             'market' => 'boolean',
-            'calling_code' => 'required|regex:/^[0-9]{1,4}$/',
+            'calling_code' => ['required', 'regex:/^[0-9]{1,4}$/', fn ($attribute, $value, $fail) => Phone::region($value) ?: $fail(__('No country has this code.'))],
             'name' => 'required|string|max:60',
             'locale' => 'required|in:'.implode(',', array_keys(config('family.locales'))),
             'timezone' => 'required|timezone:all',

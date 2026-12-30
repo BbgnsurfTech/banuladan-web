@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Trade;
+use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\InMarket;
 use App\Models\Shop;
 use App\Models\Ware;
@@ -18,9 +19,7 @@ use RuntimeException;
 /** A member writes an advert, and adds what they sell or do. */
 class EditShop extends Component
 {
-    use InMarket, WithFileUploads;
-
-    private const NUMBER = 'regex:/^\+?[0-9][0-9 ()\-]{6,28}$/';
+    use AsksPhone, InMarket, WithFileUploads;
 
     #[Locked]
     public ?Shop $shop = null;
@@ -62,6 +61,7 @@ class EditShop extends Component
             $profile = auth()->user()->profile;
             $this->about = [...$this->about, 'town' => $profile?->town, 'phone' => $profile?->phone, 'whatsapp' => $profile?->phone];
         }
+        $this->openPhones();
     }
 
     public function save()
@@ -72,11 +72,14 @@ class EditShop extends Component
             'about.trade' => ['required', Rule::enum(Trade::class)],
             'about.about' => 'required|string|max:3000',
             'about.town' => 'nullable|string|max:80',
-            'about.phone' => ['nullable', self::NUMBER],
-            'about.whatsapp' => ['nullable', self::NUMBER],
+            'about.phone' => ['nullable', $this->isPhone('phone')],
+            'about.whatsapp' => ['nullable', $this->isPhone('whatsapp')],
             'picture' => self::photo(),
         ], $this->words())['about'];
         $data = array_map(fn ($value) => $value === '' ? null : $value, $data);
+        foreach (['phone', 'whatsapp'] as $key) {
+            $data[$key] = $this->fullPhone($key, $data[$key]);
+        }
 
         if (! $this->shop && Shop::where('user_id', auth()->id())->count() >= Shop::PER_MEMBER) {
             throw ValidationException::withMessages(['about.name' => __('You already have :count adverts. Change or delete one of them first.', ['count' => Shop::PER_MEMBER])]);
@@ -98,9 +101,18 @@ class EditShop extends Component
 
             return $this->redirect(route('market.edit', $this->shop).'#wares');
         }
+        $this->about = [...$this->about, 'phone' => $data['phone'], 'whatsapp' => $data['whatsapp']];
+        $this->openPhones();
         $this->done = __('Saved.');
 
         return null;
+    }
+
+    private function openPhones(): void
+    {
+        foreach (['phone', 'whatsapp'] as $key) {
+            $this->about[$key] = $this->openPhone($key, $this->about[$key]);
+        }
     }
 
     public function removePicture(): void
@@ -199,8 +211,6 @@ class EditShop extends Component
         $photo = __('This picture could not be used. Try another one.');
 
         return [
-            'about.phone.regex' => __('Write a phone number, such as 0800 000 0000 or +234 800 000 0000.'),
-            'about.whatsapp.regex' => __('Write a phone number, such as 0800 000 0000 or +234 800 000 0000.'),
             ...collect(['picture', 'ware_picture'])->crossJoin(['image', 'mimes', 'max', 'dimensions'])->mapWithKeys(fn ($pair) => [implode('.', $pair) => $photo])->all(),
         ];
     }

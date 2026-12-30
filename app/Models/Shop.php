@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Trade;
+use App\Support\Phone;
 use App\Support\Pictures;
 use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,22 +94,7 @@ class Shop extends Model
             ? __('Hello, I saw :ware (:shop) on the :family website.', ['ware' => $ware->name, 'shop' => $this->name, 'family' => config('family.name')])
             : __('Hello, I saw :shop on the :family website.', ['shop' => $this->name, 'family' => config('family.name')]);
 
-        return 'https://wa.me/'.self::dial($this->whatsapp).'?text='.rawurlencode($text);
-    }
-
-    /** A number as it is dialled from any country, without the plus sign. */
-    public static function dial(string $number): string
-    {
-        $digits = preg_replace('/\D/', '', $number);
-        $code = (string) config('family.calling_code');
-
-        return match (true) {
-            str_starts_with(trim($number), '+') => $digits,
-            str_starts_with($digits, '00') => substr($digits, 2),
-            str_starts_with($digits, '0') => $code.substr($digits, 1),
-            strlen($digits) <= 10 => $code.$digits,
-            default => $digits,
-        };
+        return 'https://wa.me/'.Phone::dial($this->whatsapp).'?text='.rawurlencode($text);
     }
 
     public function refreshSearchText(): void

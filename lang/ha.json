@@ -701,7 +701,6 @@
     "You already have :count adverts. Change or delete one of them first.": "Kana da talla :count tuni. Canja ko goge ɗaya daga cikinsu tukuna.",
     "Your advert is in the market. Now add what you sell or do.": "Tallarka tana cikin kasuwa. Yanzu ƙara abin da kake sayarwa ko kake yi.",
     "An advert can show :count products and services. Delete one first.": "Talla ɗaya tana iya nuna kaya da ayyuka :count. Goge ɗaya tukuna.",
-    "Write a phone number, such as 0800 000 0000 or +234 800 000 0000.": "Rubuta lambar waya, kamar 0800 000 0000 ko +234 800 000 0000.",
     "Change my advert": "Canja tallata",
     "Place an advert": "Saka talla",
     "Family market": "Kasuwar iyali",
@@ -863,5 +862,8 @@
     "Open {Access and custodians}. Under {People with an account}, press {Table}. Press the top of a column to sort it.": "Buɗe {Access and custodians}. A ƙarƙashin {People with an account}, danna {Table}. Danna saman ginshiƙi don jera shi.",
     "At {Show}, choose for example {Waiting to be let in}, or {With access, no name in the record}.": "A {Show}, zaɓi misali {Waiting to be let in}, ko {With access, no name in the record}.",
     "Change the task, the name in the record, the houses or the access in the row itself. Page numbers are below the list.": "Canja aiki, suna a tarihi, gidaje ko izini a cikin layin kansa. Lambobin shafuka suna ƙasan jerin.",
-    "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "Ga wanda ya nemi shiga, {Join to a name} yana nuna abin da ya rubuta, kuma yana shigar da shi idan ka tabbatar da sunan."
+    "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "Ga wanda ya nemi shiga, {Join to a name} yana nuna abin da ya rubuta, kuma yana shigar da shi idan ka tabbatar da sunan.",
+    "Country of the number": "Ƙasar lambar",
+    "No country has this code.": "Babu ƙasar da take da wannan lamba.",
+    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "Wannan ba lambar waya ta :country ba ce. Duba ƙasar da lambobin. Misali: :number"
 }

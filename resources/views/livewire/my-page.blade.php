@@ -72,7 +72,8 @@
         <p class="text-soft">{{ __('All of this is optional. Only you see it until you choose someone else.') }} {{ __('Close family means parents, grandparents, children, grandchildren, brothers and sisters, husband or wife, aunts and uncles, nieces and nephews, and first cousins.') }}</p>
         @foreach ($parts as $part => [$label, $type])
             <div class="grid gap-x-4 gap-y-2 sm:grid-cols-[1fr_12rem]">
-                <x-input name="profile.{{ $part }}" :type="$type" :label="$label" wire:model="profile.{{ $part }}" :dir="$type === 'text' ? 'auto' : 'ltr'" autocomplete="off" />
+                @if ($type === 'tel') <x-phone name="profile.phone" key="phone" :label="$label" autocomplete="off" />
+                @else <x-input name="profile.{{ $part }}" :type="$type" :label="$label" wire:model="profile.{{ $part }}" :dir="$type === 'text' ? 'auto' : 'ltr'" autocomplete="off" /> @endif
                 <x-audience :part="$part" :label="$label" />
             </div>
         @endforeach

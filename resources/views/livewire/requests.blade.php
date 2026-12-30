@@ -13,7 +13,7 @@
                     <dl class="facts mt-4">
                         <dt class="text-soft">{{ __('Father and mother') }}</dt><dd><bdi>{{ $claim->parents }}</bdi></dd>
                         @if ($claim->grandparents) <dt class="text-soft">{{ __('Grandparents') }}</dt><dd><bdi>{{ $claim->grandparents }}</bdi></dd> @endif
-                        @if ($claim->phone) <dt class="text-soft">{{ __('Phone') }}</dt><dd><bdi dir="ltr">{{ $claim->phone }}</bdi></dd> @endif
+                        @if ($claim->phone) <dt class="text-soft">{{ __('Phone') }}</dt><dd><x-phone-link :number="$claim->phone" /></dd> @endif
                         <dt class="text-soft">{{ __('Email') }}</dt><dd class="break-all"><bdi>{{ $claim->user->email }}</bdi> ({{ $claim->user->hasVerifiedEmail() ? __('confirmed') : __('not confirmed yet') }})</dd>
                         @if ($claim->note) <dt class="text-soft">{{ __('Note') }}</dt><dd><bdi>{{ $claim->note }}</bdi></dd> @endif
                     </dl>

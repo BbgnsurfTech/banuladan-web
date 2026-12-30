@@ -701,7 +701,6 @@
     "You already have :count adverts. Change or delete one of them first.": "کَنَ دَ تَلَّ :count تُونِ. ثَنْجَا کُواْ غُوغٜ طَیَا دَغَ ثِکِنْسُ تُکُنَ.",
     "Your advert is in the market. Now add what you sell or do.": "تَلَّرْکَ تَنَا ثِکِنْ کَاسُوَا. یَنْزُو قَارَا أَبِنْ دَ کَکٜ سَیَرْوَ کُواْ کَکٜ یِی.",
     "An advert can show :count products and services. Delete one first.": "تَلَّ طَیَا تَنَا إِیَا نُونَا کَیَ دَ أَیُّکَا :count. غُوغٜ طَیَا تُکُنَ.",
-    "Write a phone number, such as 0800 000 0000 or +234 800 000 0000.": "رُبُتَا لَمْبَرْ وَایَ، کَامَرْ 0800 000 0000 کُواْ +234 800 000 0000.",
     "Change my advert": "ثَنْجَا تَلَّتَ",
     "Place an advert": "سَکَ تَلَّ",
     "Family market": "کَسُوَرْ إِیَالِی",
@@ -863,5 +862,8 @@
     "Open {Access and custodians}. Under {People with an account}, press {Table}. Press the top of a column to sort it.": "بُوطٜىٰ {Access and custodians}. أَ قَرْقَشِنْ {People with an account}، دَنَّ {Table}. دَنَّ سَمَنْ غِنْشِقِ دُنْ جٜىٰرَ شِی.",
     "At {Show}, choose for example {Waiting to be let in}, or {With access, no name in the record}.": "أَ {Show}، زَٻِی مِسَالِی {Waiting to be let in}، کُواْ {With access, no name in the record}.",
     "Change the task, the name in the record, the houses or the access in the row itself. Page numbers are below the list.": "ثَنْجَا أَیْکِی، سُونَا أَ تَارِیهِی، غِدَاجٜىٰ کُواْ إِزِنِی أَ ثِکِنْ لَایِنْ کَنْسَ. لَمْبُوبِنْ شَافُکَ سُونَا قَسَنْ جٜىٰرِنْ.",
-    "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "غَا وَنْدَ یَا نٜىٰمِی شِغَ، {Join to a name} یَنَا نُونَا أَبِنْ دَ یَا رُبُتَا، کُمَا یَنَا شِغَرْ دَ شِی إِدَنْ کَ تَبَّتَرْ دَ سُونَنْ."
+    "For someone who asked to join, {Join to a name} shows what they wrote, and lets them in when you confirm the name.": "غَا وَنْدَ یَا نٜىٰمِی شِغَ، {Join to a name} یَنَا نُونَا أَبِنْ دَ یَا رُبُتَا، کُمَا یَنَا شِغَرْ دَ شِی إِدَنْ کَ تَبَّتَرْ دَ سُونَنْ.",
+    "Country of the number": "قَسَرْ لَمْبَرْ",
+    "No country has this code.": "بَابُ قَسَرْ دَ تَکٜ دَ وَنَّنْ لَمْبَ.",
+    "This is not a valid phone number for :country. Check the country and the digits. An example: :number": "وَنَّنْ بَا لَمْبَرْ وَایَ تَا :country بَا ثٜىٰ. دُوبَا قَسَرْ دَ لَمْبُوبِنْ. مِسَالِی: :number"
 }

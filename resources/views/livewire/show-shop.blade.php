@@ -10,7 +10,7 @@
                 <a class="button" href="{{ route('market.edit', $shop) }}">{{ __('Change my advert') }}</a>
             @else
                 @if ($link = $shop->whatsappLink()) <a class="button" href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ __('Write on WhatsApp') }}</a> @endif
-                @if ($shop->phone) <a class="button-light" href="tel:+{{ App\Models\Shop::dial($shop->phone) }}">{{ __('Call') }}&nbsp;<bdi dir="ltr">{{ $shop->phone }}</bdi></a> @endif
+                @if ($shop->phone) <a class="button-light" href="tel:+{{ App\Support\Phone::dial($shop->phone) }}">{{ __('Call') }}&nbsp;<bdi dir="ltr">{{ App\Support\Phone::show($shop->phone) }}</bdi></a> @endif
                 <a class="button-light" href="#questions">{{ __('Ask a question') }}</a>
             @endif
         </div>

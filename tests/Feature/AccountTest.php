@@ -120,8 +120,10 @@ class AccountTest extends TestCase
         $custodian = $this->user(Role::Custodian, null, $this->head);
         $stranger = $this->user(Role::Custodian, null, $this->outsider);
         Livewire::test(Join::class)->set(['full_name' => 'Kande Bala', 'parents' => 'Bala, Ladi', 'email' => 'new@example.com', 'password' => 'a long secret', 'password_confirmation' => 'a long secret', 'adult' => true])
-            ->call('send')->assertHasNoErrors()->assertRedirect('/waiting');
+            ->assertSet('country.phone', 'NG')->set('phone', '0800 000')->call('send')->assertHasErrors('phone')->assertSee('not a valid phone number for Nigeria')
+            ->set('phone', '07400 123456')->set('country.phone', 'GB')->call('send')->assertHasNoErrors()->assertRedirect('/waiting');
         $user = User::where('email', 'new@example.com')->first();
+        $this->assertSame('+44 7400 123456', $user->claim->phone);
         Notification::assertSentTo($user, VerifyEmail::class);
         Notification::assertSentTo($custodian, FamilyMail::class);
 
@@ -218,16 +220,16 @@ class AccountTest extends TestCase
 
         $this->actingAs($me);
         Livewire::test(MyPage::class)
-            ->set('profile.phone', '0800 111')->set('profile.town', 'Kano city')->set('profile.about', 'I like maps')
+            ->set('profile.phone', '0800 000 0000')->set('profile.town', 'Kano city')->set('profile.about', 'I like maps')
             ->set('visible.phone', 'close')->set('visible.town', 'members')->call('save')->assertHasNoErrors()
             ->set('profile.birth_date', now()->subYears(10)->format('Y-m-d'))->call('save')->assertHasErrors('profile.birth_date');
 
         $sees = fn (User $user) => $this->actingAs($user)->get('/people/3')->assertOk()->getContent();
         foreach ([[$me, 1, 1, 1], [$close, 1, 1, 0], [$other, 0, 1, 0], [$admin, 0, 1, 0]] as [$user, $phone, $town, $about]) {
             $page = $sees($user);
-            $this->assertSame([$phone, $town, $about], [(int) str_contains($page, '0800 111'), (int) str_contains($page, 'Kano city'), (int) str_contains($page, 'I like maps')]);
+            $this->assertSame([$phone, $town, $about], [(int) str_contains($page, '+234 800 000 0000'), (int) str_contains($page, 'Kano city'), (int) str_contains($page, 'I like maps')]);
         }
-        $this->assertStringNotContainsString('0800', Change::all()->toJson());
+        $this->assertStringNotContainsString('800 000', Change::all()->toJson());
     }
 
     public function test_a_hidden_name_is_only_seen_by_its_owner_and_custodians(): void

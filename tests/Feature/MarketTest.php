@@ -15,6 +15,7 @@ use App\Models\ShopQuestion;
 use App\Models\User;
 use App\Models\Ware;
 use App\Notifications\FamilyMail;
+use App\Support\Phone;
 use App\Support\Pictures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -196,7 +197,7 @@ class MarketTest extends TestCase
         $shop = $this->shop();
         $admin = $this->user('Musa', Role::Admin);
         $this->actingAs($admin)->get('/how-to')->assertSee('id="sell"', false);
-        Livewire::actingAs($admin)->test(Site::class)->set('market', false)->set('calling_code', '+44')->call('save')->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(Site::class)->set('market', false)->set('calling_code', '999')->call('save')->assertHasErrors('calling_code')->set('calling_code', '+44')->call('save')->assertHasNoErrors();
         $this->assertSame('44', config('family.calling_code'));
 
         $this->get('/market')->assertNotFound();
@@ -208,7 +209,36 @@ class MarketTest extends TestCase
     public function test_numbers_are_written_for_any_country(): void
     {
         foreach (['0800 000 0000' => '2348000000000', '800 000 0000' => '2348000000000', '+44 20 0000 0000' => '442000000000', '00966500000000' => '966500000000', '234-800-000-0000' => '2348000000000'] as $written => $dialled) {
-            $this->assertSame($dialled, Shop::dial((string) $written));
+            $this->assertSame($dialled, Phone::dial((string) $written));
+        }
+    }
+
+    public function test_numbers_are_checked_for_their_country(): void
+    {
+        // Saved before countries were asked for: the form opens it in two parts, and saves it with the code.
+        $shop = $this->shop();
+        $page = Livewire::actingAs($this->seller)->test(EditShop::class, ['shop' => $shop])
+            ->assertSet('country.whatsapp', 'NG')->assertSet('about.whatsapp', '0800 000 0000')->call('save')->assertHasNoErrors();
+        $this->assertSame('+234 800 000 0000', $shop->fresh()->whatsapp);
+
+        foreach ([['07400 123456', 'NG'], ['0800 000 00', 'NG'], ['0803 000 0000 0', 'NG'], ['call me', 'NG'], ['+999 123456', 'NG'], ['0800 000 0000', 'XX;']] as $i => [$number, $country]) {
+            $page->set('about.phone', $number)->set('country.phone', $country)->call('save');
+            $i === 5 ? $page->assertHasNoErrors() : $page->assertHasErrors('about.phone');
+        }
+        // A number that starts with a code brings its own country.
+        foreach (['+44 7400 123456', '0044 7400 123456'] as $number) {
+            $page->set('about.phone', $number)->set('country.phone', 'NG')->call('save')->assertHasNoErrors()
+                ->assertSet('country.phone', 'GB')->assertSet('about.phone', '07400 123456');
+            $this->assertSame('+44 7400 123456', $shop->fresh()->phone);
+        }
+        $page->set('about.phone', '')->call('save')->assertHasNoErrors();
+        $this->assertNull($shop->fresh()->phone);
+
+        $this->assertSame(['NG', 'GB', '0800'], [Phone::home(), Phone::region('44'), Phone::show('0800')]);
+        foreach (['en', 'ha', 'ha-Arab'] as $locale) {
+            app()->setLocale($locale);
+            $this->assertSame('NG', array_key_first(Phone::countries()));
+            $this->assertStringNotContainsString('countries.', implode(' ', Phone::countries()));
         }
     }
 

@@ -24,8 +24,8 @@
         <x-textarea name="about.about" :label="__('What should relatives know?')" rows="5" wire:model="about.about" required />
         <x-input name="about.town" :label="__('Town')" wire:model="about.town" dir="auto" maxlength="80" />
         <div class="grid gap-5 sm:grid-cols-2">
-            <x-input name="about.whatsapp" type="tel" :label="__('WhatsApp number')" wire:model="about.whatsapp" />
-            <x-input name="about.phone" type="tel" :label="__('Phone number for calls')" wire:model="about.phone" />
+            <x-phone name="about.whatsapp" key="whatsapp" :label="__('WhatsApp number')" />
+            <x-phone name="about.phone" key="phone" :label="__('Phone number for calls')" />
         </div>
         <p class="text-soft">{{ __('Every member sees what you write here, also a number that you hide on My page. Leave a number empty if you do not want to be reached that way.') }}</p>
         <div wire:key="picture-{{ $round }}">

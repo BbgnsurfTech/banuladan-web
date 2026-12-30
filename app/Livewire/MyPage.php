@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\Audience;
 use App\Enums\Role;
+use App\Livewire\Concerns\AsksPhone;
 use App\Models\ChangeRequest;
 use App\Models\Person;
 use App\Models\Profile;
@@ -19,7 +20,7 @@ use RuntimeException;
 /** What a member tells about themselves, and who may see it. */
 class MyPage extends Component
 {
-    use WithFileUploads;
+    use AsksPhone, WithFileUploads;
 
     /** The browser sends a small square that the member cut out of their photo. */
     public $picture = null;
@@ -42,6 +43,7 @@ class MyPage extends Component
             $this->profile[$part] = $part === 'birth_date' ? $profile->birth_date?->format('Y-m-d') : $profile->$part;
             $this->visible[$part] = $profile->audience($part)->value;
         }
+        $this->profile['phone'] = $this->openPhone('phone', $profile->phone);
         $this->picture_for = $profile->picture ? $profile->audience('picture')->value : '';
         $this->hidden = (bool) auth()->user()->person?->name_hidden;
     }
@@ -49,7 +51,7 @@ class MyPage extends Component
     public function save(): void
     {
         $data = $this->validate([
-            'profile.phone' => 'nullable|string|max:30',
+            'profile.phone' => ['nullable', $this->isPhone('phone')],
             'profile.email' => 'nullable|email|max:255',
             'profile.town' => 'nullable|string|max:255',
             'profile.address' => 'nullable|string|max:255',
@@ -57,6 +59,9 @@ class MyPage extends Component
             'profile.about' => 'nullable|string|max:2000',
             'visible.*' => Rule::enum(Audience::class),
         ], ['profile.birth_date.before_or_equal' => __('Accounts are for people aged 18 or older.')]);
+
+        $data['profile']['phone'] = $this->fullPhone('phone', $data['profile']['phone'] ?? null);
+        $this->profile['phone'] = $this->openPhone('phone', $data['profile']['phone']);
 
         Profile::updateOrCreate(['user_id' => auth()->id()], [
             ...collect(Profile::PARTS)->mapWithKeys(fn ($part) => [$part => ($data['profile'][$part] ?? null) ?: null]),
