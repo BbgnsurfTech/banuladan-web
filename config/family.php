@@ -25,6 +25,9 @@ return [
     // Whether someone without an invitation may ask to join.
     'joining' => true,
 
+    // Whether people who ask to join may look for their own name once their email is confirmed. They see names only, but of the whole family.
+    'choosing' => false,
+
     // Whether members can advertise what they sell or do.
     'market' => true,
 

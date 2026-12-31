@@ -25,6 +25,7 @@ const [, , site, language, folder] = process.argv;
     // marks: [number, what to frame, ...]. also: what else has to be in the picture.
     const shot = async (page, name, marks, also = []) => {
         await still(page);
+        await page.addStyleTag({ content: '[x-data^=teller] { display: none !important }' }); // the message "Done" would cover the page
         const box = async (what) => {
             const locator = typeof what === 'string' ? page.locator(what) : what;
             return locator.first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height }; });

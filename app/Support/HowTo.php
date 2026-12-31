@@ -62,8 +62,8 @@ class HowTo
             ], 'note' => __('A link works once, for 14 days. If it is lost, make a new one. The old one then stops working.')],
             'let-in' => ['title' => __('Answer someone who asks to join'), 'page' => 'requests', 'steps' => [
                 __('Open {Requests}. Choose {Email confirmed} to see only those you can let in now. Read the names of their parents and grandparents, and call them if you are not sure.'),
-                __('Under {Who is this in the family record?}, look for them and choose the right person.'),
-                __('Press {Yes, let them in}.'),
+                __('If they chose their own name, it stands beside their request. Otherwise look for them under {Who is this in the family record?} and choose the right person.'),
+                __('Press {Yes, let them in}. If their name was missing, the button also adds it to the record.'),
                 __('If you cannot confirm who they are, press {Not this time} and write what you still need to know. They can answer and send it again.'),
             ], 'note' => __('They must first press the link in the email that the site sent them. If that email does not come, send them an invitation link instead.')],
             'missing' => ['title' => __('Add someone who is not in the record'), 'page' => 'people', 'steps' => [

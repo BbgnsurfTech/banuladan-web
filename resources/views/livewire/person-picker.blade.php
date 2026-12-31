@@ -17,6 +17,7 @@
         </div>
         @if ($people->isNotEmpty())
         <ul class="absolute inset-x-0 top-full z-20 mt-1 max-h-96 divide-y divide-line overflow-auto rounded-lg border-[1.5px] border-frame bg-page shadow-xl">
+            @if ($near) <li class="px-4 py-2 text-sm text-soft">{{ __('Nobody is written exactly like this. These names are close.') }}</li> @endif
             @foreach ($people as $person)
                 <li wire:key="{{ $person->id }}">
                     <button type="button" wire:click="choose({{ $person->id }})" class="block w-full cursor-pointer px-4 py-2 text-start hover:bg-tint">

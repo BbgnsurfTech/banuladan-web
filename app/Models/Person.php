@@ -75,13 +75,22 @@ class Person extends Model
             ->orderBy('position')->get();
     }
 
-    /** The first word must start one of the person's names. Later words may also start a name of a parent, to tell namesakes apart. */
-    public function scopeSearch(Builder $query, string $text): void
+    /**
+     * The first word must start one of the person's names. Later words may also start a name of a parent or grandparent, to tell
+     * namesakes apart. A loose search also finds names that are written a little differently.
+     */
+    public function scopeSearch(Builder $query, string $text, bool $loose = false): void
     {
-        foreach (array_values(array_filter(explode(' ', Text::fold($text)))) as $i => $word) {
-            $like = '% '.addcslashes($word, '%_\\').'%';
-            $query->where(fn (Builder $q) => $q->where('people.search_text', 'like', $like)
-                ->when($i, fn (Builder $q) => $q->orWhereHas('parents', fn (Builder $p) => $p->where('name_hidden', false)->where('search_text', 'like', $like))));
+        $words = array_values(array_filter(explode(' ', Text::fold($text))));
+        $known = $loose && $words ? array_unique(explode(' ', implode('', self::where('name_hidden', false)->pluck('search_text')->all()))) : [];
+
+        foreach ($words as $i => $word) {
+            $likes = array_map(fn (string $one) => '% '.addcslashes($one, '%_\\').'%', $loose ? Text::near($word, $known) : [$word]);
+            $fits = fn (string $column) => fn (Builder $q) => array_map(fn (string $like) => $q->orWhere($column, 'like', $like), $likes);
+            $query->where(fn (Builder $q) => $q->where($fits('people.search_text'))
+                ->when($i, fn (Builder $q) => $q
+                    ->orWhereHas('parents', fn (Builder $p) => $p->where('name_hidden', false)->where($fits('search_text')))
+                    ->orWhereHas('parents.parents', fn (Builder $p) => $p->where('name_hidden', false)->where($fits('search_text')))));
         }
     }
 

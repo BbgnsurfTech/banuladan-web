@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Livewire\AcceptInvitation;
 use App\Livewire\Admin\Access;
+use App\Livewire\ChooseName;
 use App\Livewire\Join;
 use App\Livewire\MyPage;
 use App\Livewire\People;
@@ -160,6 +161,69 @@ class AccountTest extends TestCase
         Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors()->assertDispatched('requests-counted', count: 0)->assertDispatched('told', text: 'Kande can come in now.', good: true);
         $this->assertSame($this->grandchild->id, $user->fresh()->person_id);
         $this->actingAs($user->fresh())->get('/people')->assertOk()->assertSee('Musa');
+    }
+
+    private function asking(string $name, bool $confirmed = true): User
+    {
+        $user = User::factory()->create(['email_verified_at' => $confirmed ? now() : null]);
+        $user->forceFill(['approved_at' => null])->save();
+        Claim::create(['user_id' => $user->id, 'full_name' => $name, 'parents' => 'x']);
+
+        return $user->fresh();
+    }
+
+    public function test_someone_who_waits_can_choose_their_name_when_the_family_allows_it(): void
+    {
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $user = $this->asking('Kande Bala Musa');
+        $this->actingAs($user);
+        $this->get('/waiting')->assertOk()->assertDontSee('Look for your name');
+        Livewire::test(ChooseName::class)->assertForbidden();
+
+        config(['family.choosing' => true]);
+        $this->outsider->update(['name_hidden' => true]);
+        $this->actingAs($this->asking('Other', false))->get('/waiting')->assertDontSee('Bala')->assertSee('After that you can look for your name');
+        Livewire::test(ChooseName::class)->assertForbidden();
+        $this->actingAs($user)->get('/waiting')->assertSee('Look for your name');
+
+        $page = Livewire::test(ChooseName::class)->assertSee('Bala')
+            ->set('search', 'Zuwa')->assertDontSee('Zuwa</span>', false)->call('choose', $this->outsider->id)->assertNotFound();
+        $page = Livewire::test(ChooseName::class)->set('search', 'Kandee Bala Moosa')->assertSee('These names are close')->assertSee('Kande')
+            ->call('choose', $this->grandchild->id)->call('save')->assertHasErrors('link')->set('link', 'me')->call('save')->assertHasNoErrors()->assertSee('You said that this is you');
+        $claim = $user->claim()->first();
+        $this->assertSame($this->grandchild->id, $claim->person_id);
+        $this->assertFalse($user->fresh()->isMember());
+
+        // A changed mind is noticed before anyone says yes.
+        $old = $claim->choice();
+        $page->call('change')->call('open', $this->child->id)->assertSee('Kande')->call('choose', $this->child->id)->set('link', 'parent')
+            ->set('missing.me', ['name' => 'kande', 'sex' => 'f'])->call('save')->assertHasErrors('missing.me.name')
+            ->call('keep')->call('change')->call('choose', $this->child->id)->set('link', 'grandparent')
+            ->set('missing.parent', ['name' => 'Ladi', 'sex' => 'f'])->set('missing.me', ['name' => 'Binta', 'sex' => 'f'])->call('save')->assertHasNoErrors()->assertSee('Binta');
+
+        $this->actingAs($this->user(Role::Custodian, null, $this->outsider));
+        Livewire::test(Requests::class)->call('admitChosen', $claim->id, $claim->fresh()->choice())->assertHasErrors('claim-'.$claim->id);
+        $this->actingAs($custodian);
+        Livewire::test(Requests::class)->set('email', 'chosen')->assertSee('not in the record yet')->assertSee('Kande')
+            ->call('admitChosen', $claim->id, $old)->assertHasErrors('claim-'.$claim->id)
+            ->call('admitChosen', $claim->id, $claim->fresh()->choice())->assertHasNoErrors()->assertDispatched('told', text: 'Binta can come in now.', good: true);
+        $binta = $user->fresh()->person;
+        $this->assertSame(['Binta', 'f', 'Ladi', 'Bala'], [$binta->name, $binta->sex, $binta->parents[0]->name, $binta->parents[0]->parents[0]->name]);
+        $this->assertSame('mother', $binta->parents[0]->pivot->role);
+        $this->assertSame(2, ChangeRequest::where('user_id', $user->id)->where('status', 'approved')->count());
+        Notification::assertSentTo($user, FamilyMail::class);
+    }
+
+    public function test_an_administrator_tells_those_who_were_already_waiting(): void
+    {
+        $asked = $this->asking('Kande');
+        $late = $this->asking('Other', false);
+        $this->actingAs($this->user(Role::Admin));
+        Livewire::test(Requests::class)->assertDontSee('Send them an email')->call('askToChoose')->assertForbidden();
+        config(['family.choosing' => true]);
+        Livewire::test(Requests::class)->assertSee('Send them an email')->call('askToChoose')->assertDispatched('told', text: 'Emails sent: 1.', good: true)->assertDontSee('Send them an email');
+        Notification::assertSentTo($asked, FamilyMail::class);
+        Notification::assertNotSentTo($late, FamilyMail::class);
     }
 
     public function test_a_refused_person_can_explain_and_ask_again(): void

@@ -20,6 +20,9 @@ class ChangeRequest extends Model
 
     protected $guarded = [];
 
+    /** The new record, once a correction that adds someone is approved. */
+    public ?Person $made = null;
+
     protected function casts(): array
     {
         return ['details' => 'array'];
@@ -123,7 +126,7 @@ class ChangeRequest extends Model
         $source = Source::firstOrCreate(['title' => 'Members of the family'], ['kind' => 'member']);
         $person->citations()->create(['source_id' => $source->id, 'about' => 'record']);
 
-        return $person;
+        return $this->made = $person;
     }
 
     private function link(Person $child, Person $parent, ?string $role): void

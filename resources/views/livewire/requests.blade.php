@@ -12,6 +12,12 @@
                 @endforeach
             </div>
             <p class="mt-2 text-soft">{{ __('You can let someone in once they have confirmed their email.') }}</p>
+            @if ($ask)
+                <div class="note mt-4 flex max-w-2xl flex-wrap items-center gap-4">
+                    <p class="min-w-56 flex-1">{{ __('Some people were waiting before they could choose their own name: :count. Write to them, so that they know.', ['count' => $ask]) }}</p>
+                    <button class="button-plain" wire:click="askToChoose">{{ __('Send them an email') }}</button>
+                </div>
+            @endif
             @if ($claims->isEmpty()) <p class="note mt-4 max-w-xl" role="status">{{ __('No request fits this.') }}</p> @endif
         @endif
         <ul class="mt-4 space-y-5">
@@ -28,8 +34,23 @@
                     </dl>
                     </div>
                     <div class="space-y-5">
-                        <livewire:person-picker wire:model="record.{{ $claim->id }}" :label="__('Who is this in the family record?')" :key="'claim-'.$claim->id" />
-                        <button class="button" wire:click="admit({{ $claim->id }})">{{ __('Yes, let them in') }}</button>
+                        @if ($claim->person)
+                            <div class="rounded-lg bg-tint p-4">
+                                <p class="font-semibold">{{ $claim->missing ? __('They are not in the record yet. This is where they say they belong:') : __('They say that this is them:') }}</p>
+                                <x-chosen :$claim />
+                                @if ($claim->missing && $claim->person->children->isNotEmpty())
+                                    <p class="mt-3 text-soft">{{ __('Children of :name in the record:', ['name' => $claim->person->displayName()]) }} {{ $claim->person->children->map->displayName()->implode(app()->getLocale() === 'ha-Arab' ? '، ' : ', ') }}</p>
+                                @endif
+                                <button class="button mt-4" wire:click="admitChosen({{ $claim->id }}, '{{ $claim->choice() }}')">{{ $claim->missing ? __('Yes, add them and let them in') : __('Yes, let them in') }}</button>
+                            </div>
+                        @endif
+                        <details @if (! $claim->person) open @endif wire:key="other-{{ $claim->id }}-{{ (int) (bool) $claim->person }}" wire:ignore.self>
+                            <summary @class(['link min-h-11 cursor-pointer py-2', 'hidden' => ! $claim->person])>{{ __('This is someone else in the record') }}</summary>
+                            <div class="space-y-5">
+                                <livewire:person-picker wire:model="record.{{ $claim->id }}" :label="__('Who is this in the family record?')" :key="'claim-'.$claim->id" />
+                                <button class="{{ $claim->person ? 'button-plain' : 'button' }}" wire:click="admit({{ $claim->id }})">{{ __('Yes, let them in') }}</button>
+                            </div>
+                        </details>
                         <x-refuse :key="'claim-'.$claim->id" action="refuse({{ $claim->id }})" :label="__('Not this time')" />
                     </div>
                     @error('claim-'.$claim->id) <p class="error lg:col-span-2" role="alert">{{ $message }}</p> @enderror

@@ -13,7 +13,7 @@ document.addEventListener('alpine:init', () => {
         timers: [],
         init() {
             // Looking around only shows a thin line. The update page shows its own steps.
-            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'clearWare', 'addStep', 'removeStep', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
+            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'clearWare', 'addStep', 'removeStep', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             const silent = ['prepare', 'backup', 'fetch'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
                 const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));

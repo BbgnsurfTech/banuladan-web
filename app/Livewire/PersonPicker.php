@@ -30,10 +30,14 @@ class PersonPicker extends Component
     public function render()
     {
         $searching = trim($this->search) !== '';
-        $found = Person::visibleTo(auth()->user())->search($this->search)->with('parents.parents');
+        $find = fn (bool $loose) => Person::visibleTo(auth()->user())->search($this->search, $loose)->with('parents.parents');
+        $found = $find(false);
+        $near = $searching && ! $found->exists();
+        $found = $near ? $find(true) : $found;
 
         return view('livewire.person-picker', [
             'chosen' => $this->value ? Person::with('parents')->find($this->value) : null,
+            'near' => $near,
             'total' => $searching ? $found->count() : 0,
             'people' => $searching ? $found->orderBy('name')->orderBy('record_no')->limit(8)->get() : collect(),
         ]);

@@ -7,6 +7,7 @@ use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
 use App\Notifications\FamilyMail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Session;
 use Livewire\Component;
@@ -16,7 +17,7 @@ class Requests extends Component
 {
     use Tells;
 
-    /** Whose requests show: "confirmed" or "unconfirmed" email, or everyone. Kept until the person signs out. */
+    /** Whose requests show: "chosen" a name, a "confirmed" or "unconfirmed" email, or everyone. Kept until the person signs out. */
     #[Session]
     public string $email = '';
 
@@ -53,6 +54,45 @@ class Requests extends Component
 
         Claim::admit($id, $person, auth()->user(), $field);
         $this->say(__(':name can come in now.', ['name' => $person->displayName()]));
+    }
+
+    /** One yes to what they chose themselves. $choice is what stood on the page. */
+    public function admitChosen(int $id, string $choice): void
+    {
+        $person = Claim::admitAsChosen($id, $choice, auth()->user(), 'claim-'.$id);
+        $this->say(__(':name can come in now.', ['name' => $person->displayName()]));
+    }
+
+    /** Writes to those who were already waiting. A few at a time, because mail servers only take so many in an hour. */
+    public function askToChoose(): void
+    {
+        abort_unless(auth()->user()->isAdmin() && config('family.choosing'), 403);
+        $until = now()->addSeconds(20);
+        $sent = 0;
+        foreach ($this->toAsk()->with('user')->oldest('id')->limit(40)->get() as $claim) {
+            if (now()->gt($until) || ! FamilyMail::deliver($claim->user, fn () => [
+                'subject' => __('Find your name in the family tree'),
+                'lines' => [__('You asked to join. You can now look for your name in the family tree yourself, so that a custodian can let you in sooner.'), __('If your name is not there yet, choose your father, mother or a grandparent.')],
+                'button' => __('Look for my name'),
+                'url' => route('waiting'),
+            ])) {
+                break;
+            }
+            $claim->update(['asked_at' => now()]);
+            $sent++;
+        }
+        $left = $this->toAsk()->count();
+        $this->say(match (true) {
+            ! $sent => __('The email could not be sent. Look at Administration, Email.'),
+            $left > 0 => __('Emails sent: :sent. Still to write to: :left. Press again in an hour.', ['sent' => $sent, 'left' => $left]),
+            default => __('Emails sent: :sent.', ['sent' => $sent]),
+        }, $sent > 0);
+    }
+
+    /** Those who could choose a name but have not, and do not know that they can. */
+    private function toAsk(): Builder
+    {
+        return Claim::where('status', 'waiting')->whereNull('person_id')->whereNull('asked_at')->whereHas('user', fn (Builder $user) => $user->whereNotNull('email_verified_at'));
     }
 
     public function refuse(int $id): void
@@ -128,16 +168,23 @@ class Requests extends Component
     {
         $this->dispatch('requests-counted', count: auth()->user()->requestsWaiting());
 
-        $claims = Claim::where('status', 'waiting')->with('user')->oldest('id')->get();
+        $claims = Claim::where('status', 'waiting')->with('user', 'person.parents.parents', 'person.children', 'person.user')->oldest('id')->get();
         [$confirmed, $unconfirmed] = $claims->partition(fn (Claim $claim) => $claim->user->hasVerifiedEmail());
 
+        $chosen = $claims->filter(fn (Claim $claim) => $claim->person !== null);
+        if ($this->email === 'chosen' && $chosen->isEmpty()) {
+            $this->email = '';
+        }
+
         return view('livewire.requests', [
+            'ask' => config('family.choosing') && auth()->user()->isAdmin() ? $this->toAsk()->count() : 0,
             'waiting' => $claims->count(),
             'claims' => match ($this->email) {
-                'confirmed' => $confirmed, 'unconfirmed' => $unconfirmed, default => $claims
+                'chosen' => $chosen, 'confirmed' => $confirmed, 'unconfirmed' => $unconfirmed, default => $claims
             },
             'emails' => [
                 '' => [__('All'), $claims->count()],
+                ...($chosen->isEmpty() ? [] : ['chosen' => [__('Chose a name'), $chosen->count()]]),
                 'confirmed' => [__('Email confirmed'), $confirmed->count()],
                 'unconfirmed' => [__('Not confirmed yet'), $unconfirmed->count()],
             ],

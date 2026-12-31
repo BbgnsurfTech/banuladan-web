@@ -18,13 +18,15 @@ class Site extends Component
 
     public bool $joining = true;
 
+    public bool $choosing = false;
+
     public bool $market = true;
 
     public string $calling_code = '';
 
     public function mount(): void
     {
-        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'market' => (bool) config('family.market'), 'calling_code' => (string) config('family.calling_code')]);
+        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'market' => (bool) config('family.market'), 'calling_code' => (string) config('family.calling_code')]);
     }
 
     public function save(): void
@@ -38,8 +40,9 @@ class Site extends Component
             'locale' => 'required|in:'.implode(',', array_keys(config('family.locales'))),
             'timezone' => 'required|timezone:all',
             'joining' => 'boolean',
+            'choosing' => 'boolean',
         ]);
-        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.market' => $this->market, 'family.calling_code' => $this->calling_code]);
+        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.calling_code' => $this->calling_code]);
     }
 
     public function render()
