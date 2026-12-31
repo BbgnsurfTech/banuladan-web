@@ -23,6 +23,7 @@
             @if (! $concealed && $person->children->isNotEmpty()) <a class="button-light" href="{{ route('branches.show', $person) }}">{{ __('The page of this house') }}</a> @endif
             @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ $draft ? __('Go on with my draft') : __('Suggest a correction') }}</a> @endunless
         </div>
+        @unless ($concealed) <p class="mt-3"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy', ['record' => $person->record_no]) }}#ask">{{ __('Ask to hide this name or take it out') }}</a></p> @endunless
     </div>
 </section>
 <x-relief />

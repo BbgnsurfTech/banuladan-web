@@ -14,6 +14,8 @@ class Removed extends Component
 
     public string $problem = '';
 
+    public string $password = '';
+
     public function putBack(int $id): void
     {
         try {
@@ -21,6 +23,15 @@ class Removed extends Component
         } catch (ValidationException $e) {
             $this->problem = $e->getMessage();
         }
+    }
+
+    /** Cannot be undone, so it asks for the password. */
+    public function erase(int $id): void
+    {
+        $this->validate(['password' => 'required|current_password']);
+        $this->reset('password');
+        Removal::erase($id);
+        $this->done = __('The name is erased for good.');
     }
 
     public function render()

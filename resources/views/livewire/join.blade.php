@@ -12,7 +12,7 @@
         <x-input name="password" type="password" :label="__('Password')" narrow wire:model="password" autocomplete="new-password" required />
         <x-input name="password_confirmation" type="password" :label="__('Repeat the password')" narrow wire:model="password_confirmation" autocomplete="new-password" required />
         <x-adult />
-        <p class="text-soft">{{ __('Only the custodians, elders and administrators see what you write here.') }}</p>
+        <p class="text-soft">{{ __('Only the custodians, elders and administrators see what you write here.') }} <a class="link" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></p>
         <div class="flex flex-wrap items-center gap-5"><button class="button">{{ __('Send') }}</button><x-draft :parts="['full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email']" :kept="$draftFrom" :later="false" /></div>
     </form>
     @else

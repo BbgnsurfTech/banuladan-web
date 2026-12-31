@@ -7,6 +7,7 @@ use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Custodian;
 use App\Models\Person;
+use App\Models\PrivacyRequest;
 use App\Models\RecordQuestion;
 use App\Models\User;
 use App\Support\Assistant;
@@ -28,7 +29,7 @@ class Overview extends Component
                 [__('Names in the record'), Person::count(), route('people')],
                 [__('Members with an account'), User::whereNotNull('approved_at')->count(), route('admin.access')],
                 [__('Custodians'), Custodian::distinct()->count('user_id'), route('admin.access')],
-                [__('Requests waiting'), Claim::where('status', 'waiting')->count() + ChangeRequest::whereIn('status', ['waiting', 'elder'])->count(), route('requests')],
+                [__('Requests waiting'), Claim::where('status', 'waiting')->count() + ChangeRequest::whereIn('status', ['waiting', 'elder'])->count() + PrivacyRequest::where('status', 'waiting')->count(), route('requests')],
             ],
             'todo' => array_filter([
                 'two-step' => auth()->user()->hasEnabledTwoFactorAuthentication() ? null : __('Your own account opens with a password alone. Switch on two-step sign-in.'),

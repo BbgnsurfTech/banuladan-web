@@ -214,7 +214,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         // Working out a house reads the whole tree, so that only happens when there is something to decide.
         $corrections = ChangeRequest::whereIn('status', ['waiting', 'elder'])->exists() ? ChangeRequest::toDecide($this)->count() : 0;
 
-        return Claim::where('status', 'waiting')->count() + $corrections;
+        $privacy = PrivacyRequest::where('status', 'waiting')->exists() ? PrivacyRequest::toDecide($this)->count() : 0;
+
+        return Claim::where('status', 'waiting')->count() + $corrections + $privacy;
     }
 
     public function caresFor(Person $person): bool

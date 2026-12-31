@@ -42,7 +42,7 @@
             @foreach ($changes as $change)
                 @php($name = $change->subject instanceof App\Models\Person ? $change->subject->displayName() : null)
                 <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
-                    <span>{{ ['created' => __('Added'), 'updated' => __('Changed'), 'deleted' => __('Removed')][$change->action] ?? $change->action }}: @if ($name) <a class="link" href="{{ route('people.show', $change->subject) }}">{{ $name }}</a> @else {{ $change->subject instanceof App\Models\Marriage ? __('a marriage') : __('a link or detail') }} @endif</span>
+                    <span>{{ ['created' => __('Added'), 'updated' => __('Changed'), 'deleted' => __('Removed'), 'erased' => __('Erased for good')][$change->action] ?? $change->action }}: @if ($name) <a class="link" href="{{ route('people.show', $change->subject) }}">{{ $name }}</a> @else {{ $change->subject instanceof App\Models\Marriage ? __('a marriage') : __('a link or detail') }} @endif</span>
                     <span class="text-sm text-soft"><bdi>{{ $who[$change->user_id] ?? __('The system') }}</bdi>, <bdi>{{ $change->created_at->timezone(config('family.timezone'))->format('d/m/Y H:i') }}</bdi></span>
                 </li>
             @endforeach

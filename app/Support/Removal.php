@@ -73,7 +73,7 @@ class Removal
         $gone = self::log()->where('action', 'deleted')->where('subject_type', (new Person)->getMorphClass())->latest('id')->get();
         $back = $gone->isEmpty() ? [] : Person::whereKey($gone->pluck('subject_id')->all())->pluck('id')->all();
 
-        return $gone->whereNotIn('subject_id', $back)->unique('subject_id')->values()
+        return $gone->whereNotIn('subject_id', $back)->unique('subject_id')->filter(fn (Change $change) => isset($change->before['name']))->values()
             ->map(fn (Change $change) => (object) ['id' => $change->id, 'name' => $change->before['name'], 'record_no' => (int) $change->before['record_no'], 'at' => $change->created_at, 'user_id' => $change->user_id]);
     }
 
@@ -110,6 +110,41 @@ class Removal
         return $person;
     }
 
+    /**
+     * Forgets a removed person for good: what the history still says about them goes, and only the record number stays, so that nobody else gets it.
+     * The history cannot be edited in any other way. Safety copies made before still hold the name.
+     */
+    public static function erase(int $id): void
+    {
+        abort_unless(self::removed()->contains('id', $id), 404);
+
+        DB::transaction(function () use ($id) {
+            $gone = Change::findOrFail($id);
+            $type = (new Person)->getMorphClass();
+            $log = fn () => DB::table('change_log');
+            // An old suggestion to add this person holds the name too.
+            $names = Change::where('subject_type', $type)->where('subject_id', $gone->subject_id)->get()->flatMap(fn (Change $one) => [$one->before['name'] ?? null, $one->after['name'] ?? null])->filter()->all();
+            $parents = Change::where('reason', $gone->reason)->where('subject_type', (new ParentLink)->getMorphClass())->get()->map(fn (Change $one) => $one->before['parent_id'] ?? null)->all();
+            $clean = fn (array $one) => in_array($one['name'] ?? null, $names, true) ? array_replace($one, ['name' => '…']) : $one;
+            foreach (ChangeRequest::where(fn ($q) => $q->whereIn('person_id', $parents)->orWhere('kind', 'list'))->whereNotNull('details')->get() as $request) {
+                $details = $clean($request->details);
+                if (isset($details['people'])) {
+                    $details['people'] = array_map($clean, $details['people']);
+                }
+                $request->update(['details' => $details]);
+            }
+            $parts = [(new PersonName)->getMorphClass(), (new Citation)->getMorphClass(), (new ChangeRequest)->getMorphClass()];
+            foreach (Change::whereIn('subject_type', $parts)->get() as $one) {
+                if ((int) ($one->before['person_id'] ?? $one->after['person_id'] ?? 0) === $gone->subject_id) {
+                    $log()->where('id', $one->id)->update(['before' => null, 'after' => null]);
+                }
+            }
+            $log()->where('subject_type', $type)->where('subject_id', $gone->subject_id)->update(['before' => null, 'after' => null]);
+            $log()->where('id', $id)->update(['before' => json_encode(['record_no' => $gone->before['record_no']])]);
+            Change::create(['user_id' => auth()->id(), 'subject_type' => $type, 'subject_id' => $gone->subject_id, 'action' => 'erased', 'reason' => 'Erased for good', 'before' => null, 'after' => null]);
+        });
+    }
+
     /** The name of someone who is no longer in the record, for old suggestions that speak of them. */
     public static function nameOf(int $person): string
     {
@@ -124,7 +159,7 @@ class Removal
     private static function written(?array $before): string
     {
         return match (true) {
-            ! $before => '',
+            ! isset($before['name']) => '',
             (bool) ($before['name_hidden'] ?? false) => __('Name hidden'),
             default => $before['name'],
         };

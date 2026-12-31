@@ -115,6 +115,12 @@ class HowTo
                 __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
                 __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
             ]],
+            'privacy-answer' => ['title' => __('Answer a question about privacy'), 'page' => 'requests', 'steps' => [
+                __('Open {Requests} and look under {Privacy}. It shows until when the person must have an answer.'),
+                __('Someone without an account wrote it? Find out who they are first. Then find the name they mean and press {It is about this person}.'),
+                __('To hide the name, press {Hide this name from members}. Something else, such as a wrong name, you put right on their page.'),
+                __('Write what you did under {Your answer. They get it by email.}, and press {Send the answer}.'),
+            ]],
             'voices-care' => ['title' => __('Look after the recordings of the elders'), 'page' => 'voices', 'steps' => [
                 __('Open a recording in {Voices}. You can change those of the houses you look after.'),
                 __('When an elder no longer agrees, press {Delete}. The sound is then gone from the site.'),
@@ -211,6 +217,7 @@ class HowTo
                 __('Open the page of the person. At the end, under {For administrators}, press {Remove this person}.'),
                 __('If the button is not there, the page says what to do first. A person with children, a marriage or an account cannot be removed.'),
                 __('If it was a mistake, open {Removed people} and press {Put back}.'),
+                __('If a relative asked for it, press {Erase for good} there. Then nobody can put the name back.'),
             ]],
             'questions' => ['title' => __('Bring in a list of questions about the record'), 'page' => 'admin.questions', 'steps' => [
                 __('Open {Questions about the record}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
@@ -335,6 +342,11 @@ class HowTo
                 __('Type the six numbers that the app shows, and press {Switch it on}.'),
                 __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
             ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
+            'privacy' => ['title' => __('Ask for a name to be hidden or taken out'), 'page' => 'privacy', 'steps' => [
+                __('Press {Your privacy} at the bottom of any page. It says what is kept and who sees it.'),
+                __('Under {Ask for something}, choose what you would like and who it is about, and press {Send}.'),
+                __('The answer comes by email, and also stands on the same page.'),
+            ], 'note' => __('Relatives without an account can do this too. Send them the address of the page.')],
             'password' => ['title' => __('When you forget your password'), 'steps' => [
                 __('Press {Forgot your password?} on the page where you sign in, and write your email.'),
                 __('Open the email from the site and choose a new password. Look in the spam folder too.'),

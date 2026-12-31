@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\Role;
 use App\Models\Draft;
+use App\Models\PrivacyRequest;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use Illuminate\Support\Facades\Cache;
@@ -28,6 +29,7 @@ class Upkeep
         }
 
         Voices::tidy();
+        PrivacyRequest::where('status', 'done')->where('updated_at', '<', now()->subMonths(PrivacyRequest::MONTHS))->delete();
         Draft::where('updated_at', '<', now()->subDays(Draft::DAYS))->delete();
 
         if (Updates::installed()['build'] && Updates::checkedLongAgo() && Cache::add('upkeep.asked', true, 21600)) {

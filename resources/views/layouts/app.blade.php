@@ -85,7 +85,7 @@
     </header>
     <x-install />
     <main id="page" tabindex="-1" class="outline-none flex flex-1 flex-col *:w-full">{{ $slot }}</main>
-    <footer class="bg-deep text-white"><p class="mx-auto max-w-page px-4 py-6 text-sm">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p></footer>
+    <footer class="bg-deep text-white"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></footer>
     @livewireScripts
 </body>
 </html>

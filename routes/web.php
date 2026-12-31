@@ -19,6 +19,7 @@ use App\Livewire\Market;
 use App\Livewire\MyPage;
 use App\Livewire\News;
 use App\Livewire\People;
+use App\Livewire\Privacy;
 use App\Livewire\ReadList;
 use App\Livewire\RecordsOffice;
 use App\Livewire\Related;
@@ -74,6 +75,7 @@ Route::middleware('guest')->group(function () {
     Route::livewire('/invitation/{token}', AcceptInvitation::class)->middleware('throttle:30,1')->name('invitation');
 });
 
+Route::livewire('/privacy', Privacy::class)->name('privacy');
 Route::livewire('/waiting', Waiting::class)->middleware('auth')->name('waiting');
 // Outside the pages for members, because someone who has to switch it on is sent here from them.
 Route::livewire('/two-step', TwoStep::class)->middleware('auth')->name('two-step');

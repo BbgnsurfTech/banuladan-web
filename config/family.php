@@ -31,6 +31,10 @@ return [
     // Who has to use two-step sign-in: none, admins, or deciders (also custodians and elders). Everybody may.
     'two_step' => 'none',
 
+    // Days within which a question on the privacy page is answered, and whom people can also speak to.
+    'privacy_days' => 30,
+    'privacy_contact' => '',
+
     // Whether members can advertise what they sell or do.
     'market' => true,
 

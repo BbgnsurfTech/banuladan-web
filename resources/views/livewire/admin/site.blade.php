@@ -19,6 +19,12 @@
             <p class="mt-2 text-soft">{{ __('Used now: :size. An hour that is recorded on the site takes about 15 MB.', ['size' => $used]) }}</p>
         </div>
         <x-input name="calling_code" :label="__('Country code for phone numbers')" wire:model="calling_code" inputmode="numeric" required />
+        <fieldset class="space-y-4 border-t border-line pt-5">
+            <legend class="font-display text-xl font-bold">{{ __('Your privacy') }}</legend>
+            <p class="text-soft">{{ __('Everybody can open this page, also without an account.') }} <a class="link" href="{{ route('privacy') }}">{{ __('Look at the page') }}</a></p>
+            <x-input name="privacy_days" type="number" min="1" max="90" :label="__('Days within which a question about privacy is answered')" wire:model="privacy_days" />
+            <x-input name="privacy_contact" :label="__('Whom people can also speak to: a name, and a phone number or email. Everybody can read it.')" wire:model="privacy_contact" maxlength="200" dir="auto" />
+        </fieldset>
         <fieldset class="border-t border-line pt-5">
             <legend class="font-display text-xl font-bold">{{ __('What the family calls its relatives') }}</legend>
             <p class="mt-1 text-soft">{{ __('The relationship page shows these words next to the English ones. Leave a word empty to show only the English.') }}</p>

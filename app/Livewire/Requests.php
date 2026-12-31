@@ -6,6 +6,7 @@ use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
+use App\Models\PrivacyRequest;
 use App\Notifications\FamilyMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,9 @@ class Requests extends Component
 
     /** @var array<int, string[]> the names to add from a suggestion with several, as places in ChangeRequest::added() */
     public array $take = [];
+
+    /** @var array<int, ?int> the record chosen for a privacy request without one */
+    public array $who = [];
 
     /** @var array<string, string> reasons, by "claim-1" or "change-1" */
     public array $answer = [];
@@ -143,6 +147,39 @@ class Requests extends Component
         $this->say(__('An elder will decide this now.'));
     }
 
+    /** Hides the name that a privacy request is about. */
+    public function hide(int $id): void
+    {
+        $person = $this->privacy($id)->person;
+        abort_unless($person && auth()->user()->caresFor($person), 403);
+        $person->update(['name_hidden' => true]);
+        $this->say(__('The name is hidden from other members.'));
+    }
+
+    /** Joins a request from someone without an account to the name in the record. */
+    public function about(int $id): void
+    {
+        $request = $this->privacy($id);
+        $request->update(['person_id' => Person::find($this->who[$id] ?? null)?->id ?? throw ValidationException::withMessages(['privacy-'.$id => __('First find this person in the family record.')])]);
+    }
+
+    public function settle(int $id): void
+    {
+        $answer = mb_substr(trim($this->answer['privacy-'.$id] ?? ''), 0, 2000);
+        $request = $this->privacy($id);
+        if ($answer === '') {
+            throw ValidationException::withMessages(['privacy-'.$id => __('Please write a short answer.')]);
+        }
+        $request->settle(auth()->user(), $answer)
+            ? $this->say(__('The answer is sent by email.'))
+            : $this->say(__('The answer is saved, but the email could not be sent. Write to :email yourself.', ['email' => $request->email]), false);
+    }
+
+    private function privacy(int $id): PrivacyRequest
+    {
+        return PrivacyRequest::toDecide(auth()->user())->with('person')->findOrFail($id);
+    }
+
     private function change(int $id): ChangeRequest
     {
         return ChangeRequest::toDecide(auth()->user())->with('person', 'user')->findOrFail($id);
@@ -206,6 +243,8 @@ class Requests extends Component
                 'unconfirmed' => [__('Not confirmed yet'), $unconfirmed->count()],
             ],
             'changes' => $changes,
+            'privacy' => PrivacyRequest::toDecide(auth()->user())->with('person.parents', 'user')->oldest('id')->get(),
+            'wishes' => PrivacyRequest::wishes(),
         ])->title(__('Requests'));
     }
 }

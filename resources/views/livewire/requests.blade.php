@@ -104,4 +104,41 @@
             @endforeach
         </ul>
     </section>
+
+    @if ($privacy->isNotEmpty())
+    <section id="privacy" class="mt-12 scroll-mt-24">
+        <h2>{{ __('Privacy') }} ({{ $privacy->count() }})</h2>
+        <p class="mt-2 max-w-2xl text-soft">{{ __('Relatives who ask to hide, remove or correct something. A person has the right to an answer, so please do not let it wait.') }}</p>
+        <ul class="mt-4 space-y-5">
+            @foreach ($privacy as $one)
+                <li class="panel grid gap-x-10 gap-y-5 lg:grid-cols-2" wire:key="privacy-{{ $one->id }}">
+                    <div>
+                        <h3 class="text-xl font-semibold">{{ $wishes[$one->wish] }}</h3>
+                        <dl class="facts mt-4">
+                            <dt class="text-soft">{{ __('About') }}</dt>
+                            <dd>@if ($one->person) <a class="link" href="{{ route('people.show', $one->person) }}">{{ $one->person->displayName() }}</a> <x-child-of :person="$one->person" /> @if ($one->person->name_hidden) <span class="block text-soft">{{ __('This name is hidden now.') }}</span> @endif @endif
+                                @if ($one->about) <bdi class="block">{{ $one->about }}</bdi> @endif</dd>
+                            <dt class="text-soft">{{ __('Asked by') }}</dt><dd><bdi>{{ $one->name }}</bdi> <span class="block break-all"><bdi>{{ $one->email }}</bdi></span> @unless ($one->user) <span class="block text-soft">{{ __('Without an account. Make sure who they are before you tell them anything about someone.') }}</span> @endunless</dd>
+                            <dt class="text-soft">{{ __('Answer before') }}</dt><dd>{{ $one->created_at->addDays(config('family.privacy_days'))->timezone(config('family.timezone'))->format('d/m/Y') }}</dd>
+                            @if ($one->note) <dt class="text-soft">{{ __('Note') }}</dt><dd class="whitespace-pre-line"><bdi>{{ $one->note }}</bdi></dd> @endif
+                        </dl>
+                    </div>
+                    <div class="space-y-5">
+                        @if (! $one->person)
+                            <livewire:person-picker wire:model="who.{{ $one->id }}" :label="__('Who is this in the family record?')" :key="'privacy-'.$one->id" />
+                            <button class="button-plain" wire:click="about({{ $one->id }})">{{ __('It is about this person') }}</button>
+                        @elseif (! $one->person->name_hidden)
+                            <button class="button-plain" wire:click="hide({{ $one->id }})">{{ __('Hide this name from members') }}</button>
+                        @endif
+                        <form wire:submit="settle({{ $one->id }})" class="space-y-3">
+                            <x-textarea :name="'answer.privacy-'.$one->id" :label="__('Your answer. They get it by email.')" wire:model="answer.privacy-{{ $one->id }}" />
+                            <button class="button">{{ __('Send the answer') }}</button>
+                        </form>
+                    </div>
+                    @error('privacy-'.$one->id) <p class="error lg:col-span-2" role="alert">{{ $message }}</p> @enderror
+                </li>
+            @endforeach
+        </ul>
+    </section>
+    @endif
 </div>
