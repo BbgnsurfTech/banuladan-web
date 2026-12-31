@@ -32,6 +32,16 @@ class Person extends Model
                 $person->search_text = $person->searchText();
             }
         });
+        // A parent who turns out to be a man is the father and not the mother, or a real mother could not be added later.
+        static::updated(function (Person $person) {
+            if ($person->wasChanged('sex')) {
+                foreach (ParentLink::where('parent_id', $person->id)->get() as $link) {
+                    $role = ['m' => 'father', 'f' => 'mother'][$person->sex] ?? null;
+                    $taken = $role && ParentLink::where('child_id', $link->child_id)->where('role', $role)->whereKeyNot($link->id)->exists();
+                    $link->update(['role' => $taken ? null : $role]);
+                }
+            }
+        });
     }
 
     public function names(): HasMany

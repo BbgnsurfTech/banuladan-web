@@ -1,7 +1,7 @@
 @props(['title', 'intro' => null, 'done' => '', 'problem' => ''])
 @php($pages = [
     'admin.overview' => __('Overview'), 'admin.analytics' => __('Analytics'), 'admin.access' => __('Access and custodians'), 'admin.site' => __('Site settings'), 'admin.front-page' => __('Front page'),
-    'admin.email' => __('Email'), 'admin.notifications' => __('Notifications'), 'admin.ai' => __('AI help'), 'admin.list' => __('Import a family list'), 'admin.backups' => __('Backups'), 'admin.updates' => __('Updates'), 'how-to' => __('How to'),
+    'admin.email' => __('Email'), 'admin.notifications' => __('Notifications'), 'admin.ai' => __('AI help'), 'admin.list' => __('Import a family list'), 'admin.men-and-women' => __('Men and women'), 'admin.backups' => __('Backups'), 'admin.updates' => __('Updates'), 'how-to' => __('How to'),
 ])
 <div class="mx-auto grid max-w-page items-start gap-x-12 gap-y-8 px-4 py-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
     <nav aria-label="{{ __('Administration') }}" class="lg:sticky lg:top-24" x-data="{ all: false }">
@@ -16,7 +16,7 @@
     <div class="min-w-0">
         <h1>{{ $title }}</h1>
         @if ($intro) <p class="mt-3 max-w-2xl text-lg text-soft">{{ $intro }}</p> @endif
-        @php($topic = ['admin.overview' => 'start', 'admin.access' => 'custodian', 'admin.email' => 'email', 'admin.list' => 'list', 'admin.backups' => 'backup', 'admin.updates' => 'update'][array_search($title, $pages, true) ?: 'admin.overview'] ?? null)
+        @php($topic = ['admin.overview' => 'start', 'admin.access' => 'custodian', 'admin.email' => 'email', 'admin.list' => 'list', 'admin.men-and-women' => 'sexes', 'admin.backups' => 'backup', 'admin.updates' => 'update'][array_search($title, $pages, true) ?: 'admin.overview'] ?? null)
         @if ($topic) <p class="mt-1"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#{{ $topic }}">{{ __('Read how to do this') }}</a></p> @endif
         <div>@if ($done) <p class="note mt-5 font-semibold">{{ $done }}</p> @endif</div>
         <div>@if ($problem) <p class="mt-5 rounded-lg border-2 border-hot p-4 wrap-anywhere">{{ $problem }}</p> @endif</div>

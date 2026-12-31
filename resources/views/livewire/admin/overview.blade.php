@@ -23,6 +23,7 @@
             'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],
             'admin.ai' => [__('AI help'), __('Your own key for the AI service.')],
             'admin.list' => [__('Import a family list'), __('Check a list and add the new names to the record.')],
+            'admin.men-and-women' => [__('Men and women'), __('Mark many people as men or women from a list, or take a list back.')],
             'admin.backups' => [__('Backups'), __('Copy the whole record, download it, or put an older copy back.')],
             'admin.updates' => [__('Updates'), __('Look for a new version and install it with one button.')],
             'how-to' => [__('How to'), __('Short steps for the work you do on this site.')],

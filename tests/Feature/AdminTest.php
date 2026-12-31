@@ -12,12 +12,15 @@ use App\Livewire\Admin\Backups;
 use App\Livewire\Admin\Email;
 use App\Livewire\Admin\FamilyList;
 use App\Livewire\Admin\FrontPageEditor;
+use App\Livewire\Admin\MenAndWomen;
 use App\Livewire\Admin\Notifications;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
 use App\Livewire\Join;
 use App\Models\Claim;
 use App\Models\Invitation;
+use App\Models\Marriage;
+use App\Models\ParentLink;
 use App\Models\Person;
 use App\Models\User;
 use App\Notifications\FamilyMail;
@@ -49,7 +52,7 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/email', '/notifications', '/ai', '/backups', '/updates'];
+    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/men-and-women', '/email', '/notifications', '/ai', '/backups', '/updates'];
 
     private User $admin;
 
@@ -105,7 +108,7 @@ class AdminTest extends TestCase
                 $this->get('/admin'.$page)->assertForbidden();
             }
             $this->get('/people')->assertDontSee('/admin');
-            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, Notifications::class, Site::class, UpdateSite::class] as $part) {
+            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Site::class, UpdateSite::class] as $part) {
                 Livewire::test($part)->assertForbidden();
             }
             $this->post('/admin/updates')->assertForbidden();
@@ -319,6 +322,43 @@ class AdminTest extends TestCase
         $this->assertGreaterThan(50, Person::count());
         $this->assertCount(1, Backup::all());
         Livewire::test(FamilyList::class)->set('file', UploadedFile::fake()->createWithContent('list.csv', "a,b\n1,2\n"))->call('check')->assertDontSee('The file is right');
+    }
+
+    public function test_a_list_marks_men_and_women_without_overwriting_and_can_be_taken_back(): void
+    {
+        $make = fn (int $no, string $name, ?string $sex = null) => Person::create(['record_no' => $no, 'name' => $name, 'sex' => $sex, 'position' => $no]);
+        [$talle, $ladi, $wrong, $byHand, $renamed, $wife, $child] = [$make(11, "Talle Sa'ad"), $make(12, 'Ladi'), $make(13, 'Garba', 'f'), $make(14, 'Delu', 'm'), $make(15, 'Asabe'), $make(16, 'Hansatu'), $make(17, 'Yaro')];
+        $byHand->update(['sex' => 'f']);
+        Marriage::between($this->head, $wife, ['confidence' => 'likely']);
+        $link = ParentLink::create(['child_id' => $child->id, 'parent_id' => $wrong->id, 'role' => 'mother', 'confidence' => 'likely']);
+        $file = fn (string $rows) => UploadedFile::fake()->createWithContent('list.csv', "record_no,name,sex,sex_was\n".$rows);
+        $rows = "11,Talle Sa’ad,m,\n12,Ladi,f,\n13,Garba,m,f\n14,Delu,m,f\n15,Another Name,f,\n16,Hansatu,m,\n17,Yaro,m,\n1,Musa,m,\n2,Bala,f,\n999,Nobody,m,\n";
+
+        $page = Livewire::test(MenAndWomen::class)->set('file', $file($rows))->call('check')->assertSet('result.men', 2)->assertSet('result.women', 1)->assertSet('result.same', 1);
+        $this->assertSame([13], array_keys($page->get('result.correct')));
+        $this->assertSame([14, 15, 16, 2, 999], array_column($page->get('result.left'), 'no'));
+        $this->assertNull($talle->fresh()->sex);
+
+        $page->call('apply')->assertSee('Done: 4 people marked.')->assertSee('Take it back');
+        $this->assertCount(1, Backup::all());
+        $sexes = fn () => Person::orderBy('record_no')->pluck('sex', 'record_no')->all();
+        $this->assertSame([1 => 'm', 2 => 'm', 11 => 'm', 12 => 'f', 13 => 'm', 14 => 'f', 15 => null, 16 => null, 17 => 'm'], $sexes());
+        $this->assertSame('father', $link->fresh()->role);
+
+        // What is changed by hand afterwards stays, also when the list is taken back.
+        $talle->fresh()->update(['sex' => 'f']);
+        $talle->fresh()->update(['sex' => 'm']);
+        $key = $page->viewData('used')->keys()->first();
+        $page->call('takeBack', $key)->assertSee('Taken back for 3 people.')->assertDontSee('Take it back');
+        $this->assertSame([1 => 'm', 2 => 'm', 11 => 'm', 12 => null, 13 => 'f', 14 => 'f', 15 => null, 16 => null, 17 => null], $sexes());
+        $this->assertSame('mother', $link->fresh()->role);
+        $page->call('takeBack', $key)->assertSee('Taken back for 0 people.');
+
+        // The same list can be used again.
+        $page->set('file', $file($rows))->call('apply')->assertSee('Done: 3 people marked.');
+        $this->assertSame(['m', 'f', 'm'], [$wrong->fresh()->sex, $ladi->fresh()->sex, $child->fresh()->sex]);
+        $page->call('takeBack', 'Something else')->assertNotFound();
+        Livewire::test(MenAndWomen::class)->set('file', $file("11,Talle,x,\n12,Ladi,f,\n12,Ladi,f,\n"))->call('check')->assertSee('Please correct these first')->assertSee('Line 2')->assertSee('Line 4')->assertDontSee('Mark them');
     }
 
     public function test_the_front_page_is_edited_and_translated(): void

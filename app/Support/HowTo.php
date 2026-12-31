@@ -163,6 +163,12 @@ class HowTo
                 __('Read what the site found. Correct the file if it asks you to.'),
                 __('Press {Import it}. A backup is made first.'),
             ]],
+            'sexes' => ['title' => __('Mark men and women from a list'), 'page' => 'admin.men-and-women', 'steps' => [
+                __('Open {Men and women}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
+                __('Read how many people will be marked, and who stays as they are.'),
+                __('Press {Mark them}. People who are already marked by hand are never overwritten.'),
+                __('If something is wrong, press {Take it back} beside the list. For one person, open the name and suggest a correction.'),
+            ]],
         ];
     }
 

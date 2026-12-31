@@ -43,6 +43,8 @@ To load the real list later, run `php artisan migrate:fresh` first so the invent
 
 Only `record_id` and `name` are required. The others are `sex` (m, f or empty), `parent_id`, `other_parent_id`, `linked_spouse_ids`, `confirmed_spouse_ids`, `marked_late` (yes), `unnamed_children_count`, `as_written`, `other_spelling`, `husband_as_written`, `children_as_written`, `possible_duplicate_of` and `source`. Several ids in one cell are separated by spaces. If anything in the file is wrong, nothing is imported.
 
+To mark many people as men or women later, use Administration, Men and women, with a file that has `record_no`, `name` and `sex`. It fills in only people who are not marked yet. With the old value in an extra column `sex_was` it also corrects a mark that nobody changed by hand. Each list can be taken back on the same page.
+
 The front page shows one tower for each child of the founder, worked out from the record. Visitors see no names on the towers unless the family chooses otherwise. The family's own title and story go in a JSON file, which stays out of the code. Every text has `en`, and may have `ha` and `ha-Arab`:
 
 ```json
