@@ -32,7 +32,7 @@ class Removal
     {
         $id = $person->id;
         $waiting = ChangeRequest::whereIn('status', ['waiting', 'elder'])->get()->contains(fn (ChangeRequest $request) => $request->person_id === $id
-            || collect($request->added())->push($request->details ?? [])->contains(fn (array $one) => (int) ($one['person_id'] ?? 0) === $id));
+            || collect($request->added())->push($request->details ?? [])->contains(fn (array $one) => in_array($id, [(int) ($one['person_id'] ?? 0), (int) ($one['under']['id'] ?? 0), (int) ($one['other']['id'] ?? 0)], true)));
 
         return array_keys(array_filter([
             __('Children are recorded under this person. Remove those links first.') => ParentLink::where('parent_id', $id)->exists(),

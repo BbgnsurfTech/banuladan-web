@@ -22,7 +22,7 @@ class Draft extends Model
     {
         $drafts = self::where('user_id', $user->id)->latest('updated_at')->get();
         $of = fn (string $kind) => $drafts->map(fn (self $draft) => str_starts_with($draft->form, "$kind-") ? (int) substr($draft->form, strlen($kind) + 1) : 0)->filter()->all();
-        $people = Person::whereIn('id', $of('suggest'))->get()->keyBy('id');
+        $people = Person::whereIn('id', [...$of('suggest'), ...$of('list')])->get()->keyBy('id');
         $questions = RecordQuestion::whereIn('id', $of('answer'))->whereNull('settled_at')->get()->keyBy('id');
         $shops = Shop::where('user_id', $user->id)->whereIn('id', $of('shop'))->get()->keyBy('id');
 
@@ -31,6 +31,7 @@ class Draft extends Model
             $data = $draft->data;
             [$title, $url, $words] = match (true) {
                 $kind === 'suggest' && isset($people[$id]) && ! $people[$id]->concealed() => [__('Correction for :name', ['name' => $people[$id]->displayName()]), route('people.suggest', $people[$id]), [$data['name'] ?? '', ...array_column($data['people'] ?? [], 'name'), $data['note'] ?? '']],
+                $kind === 'list' && isset($people[$id]) && ! $people[$id]->concealed() => [__('Family list for :name', ['name' => $people[$id]->displayName()]), route('people.list', $people[$id]), [$data['text'] ?? '', ...array_column($data['rows'] ?? [], 'name')]],
                 $kind === 'shop' && $id === 'new' && config('family.market') => [__('New advert'), route('market.new'), [$data['about']['name'] ?? '']],
                 $kind === 'shop' && isset($shops[$id]) && config('family.market') => [__('Changes to my advert :name', ['name' => $shops[$id]->name]), route('market.edit', $shops[$id]), [$data['ware']['name'] ?? '']],
                 $kind === 'post' && $id === 'new' && config('family.news') => [__('New announcement'), route('news.new'), [...array_column($data['texts'] ?? [], 'title'), $data['facts'] ?? '']],

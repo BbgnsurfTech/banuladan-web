@@ -69,15 +69,17 @@
                     <a class="link text-lg font-semibold" href="{{ route('people.show', $change->person) }}">{{ $change->person->displayName() }}</a>
                     <x-child-of :person="$change->person" />
                     @php($added = $change->added())
-                    @if (count($added) > 1)
+                    @if (App\Livewire\Requests::several($change))
                         <fieldset class="mt-3">
-                            <legend class="text-lg">{{ $change->kind === 'child' ? __('Add these children (:count)', ['count' => count($added)]) : __('Add these husbands or wives (:count)', ['count' => count($added)]) }}</legend>
+                            <legend class="text-lg">{{ $change->kind === 'list' ? __('Add these names from a family list (:count)', ['count' => count($added)]) : ($change->kind === 'child' ? __('Add these children (:count)', ['count' => count($added)]) : __('Add these husbands or wives (:count)', ['count' => count($added)])) }}</legend>
                             <p class="text-soft">{{ __('Take the mark away from a name that should not be added.') }}</p>
                             @foreach ($added as $at => $one)
                                 <label class="mt-1 flex min-h-11 cursor-pointer items-center gap-3">
                                     <input type="checkbox" class="size-5 flex-none accent-teal" value="{{ $at }}" wire:model="take.{{ $change->id }}">
                                     <span><bdi class="font-semibold">{{ $change::nameOf($one) }}</bdi>
                                         @if (isset($one['person_id'])) <span class="text-soft">({{ __('already in the record') }})</span> @elseif (isset($one['sex'])) <span class="text-soft">({{ $one['sex'] === 'f' ? __('Female') : __('Male') }})</span> @endif
+                                        @if ($one['late'] ?? false) <span class="text-soft">({{ __('Late') }})</span> @endif
+                                        @if ($change->kind === 'list') <span class="block text-sm text-soft">{{ $change->place($one) }}</span> @endif
                                         @if ($alike = $change->alike($one)) <span class="block text-sm">{{ __('Much like a child already recorded: :names', ['names' => $alike]) }}</span> @endif</span>
                                 </label>
                             @endforeach

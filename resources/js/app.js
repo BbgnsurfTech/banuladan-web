@@ -431,7 +431,7 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // A photo in a form. It is made smaller here and sent at once, and the form keeps it when it is saved.
-    window.Alpine.data('photo', (name) => ({
+    window.Alpine.data('photo', (name, longest = 1200) => ({
         preview: null,
         busy: false,
         wrong: false,
@@ -444,7 +444,7 @@ document.addEventListener('alpine:init', () => {
             this.$dispatch('photo-start');
             try {
                 const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
-                const part = Math.min(1, 1200 / Math.max(image.width, image.height));
+                const part = Math.min(1, longest / Math.max(image.width, image.height));
                 const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(image.width * part)), height: Math.max(1, Math.round(image.height * part)) });
                 const pen = canvas.getContext('2d');
                 pen.fillStyle = '#fff';

@@ -1,6 +1,6 @@
-@props(['name', 'label', 'current' => null, 'help' => null])
+@props(['name', 'label', 'current' => null, 'help' => null, 'longest' => 1200])
 {{-- Makes the photo smaller before it is sent, because phone cameras make large files. It is kept when the form around it is saved. --}}
-<div x-data="photo(@js($name))">
+<div x-data="photo(@js($name), {{ $longest }})">
     <p class="mb-1 font-semibold" id="{{ $name }}-label">{{ $label }}</p>
     @if ($current) <img x-show="! preview" src="{{ $current }}" alt="" class="mb-3 aspect-4/3 w-full max-w-64 rounded-lg border-[1.5px] border-line object-cover"> @endif
     <div wire:ignore>

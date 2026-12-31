@@ -44,7 +44,7 @@ class HowTo
         }
 
         if (! Answerer::open()) {
-            unset($parts['members']['topics']['ask']);
+            unset($parts['members']['topics']['ask'], $parts['members']['topics']['paper']);
         }
 
         return $parts;
@@ -265,6 +265,12 @@ class HowTo
                 __('Choose what should change, and write how you know it.'),
                 __('Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.'),
             ], 'note' => __('What you write is saved as a draft by itself. If you leave the page or press {Keep as a draft}, you can go on later from {My page}.')],
+            'paper' => ['title' => __('Add a whole family from a list'), 'page' => 'list', 'steps' => [
+                __('Open {Records office} and press {Add a list}. Choose the father or mother at the top of the list.'),
+                __('Paste the list, or choose a photograph of it, and press {Read the names}.'),
+                __('Compare every name with your list. At a marked name, choose what to do: it is someone in the record, or a new name, or it is left out.'),
+                __('Write who told you and press {Send the names to a custodian}. Nothing enters the tree before they agree.'),
+            ], 'note' => __('The list goes to an AI service outside this site, so leave out phone numbers and addresses. When a name or number is on the list twice, ask the family before you add it twice.')],
             'ask' => ['title' => __('Ask a question about the family'), 'page' => 'ask', 'steps' => [
                 __('Open {Ask} and write your question in Hausa, English or Ajami. Write the name of the father too, so that the right person is found.'),
                 __('Press {Ask}. The page shows what it is looking up, and then the answer appears.'),

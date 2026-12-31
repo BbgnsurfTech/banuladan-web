@@ -5,10 +5,12 @@
 use App\Enums\Role;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
+use App\Models\Draft;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\Shop;
 use App\Models\User;
+use App\Support\NameList;
 use App\Support\Pictures;
 use App\Support\Settings;
 use Illuminate\Contracts\Console\Kernel;
@@ -78,6 +80,12 @@ unlink($file);
 Post::create(['user_id' => $tailor->id, 'kind' => 'photograph', 'picture' => $old, 'texts' => [
     'en' => ['title' => 'At the old house', 'text' => 'Who are these three?'], 'ha' => ['title' => 'A tsohon gida', 'text' => 'Su wa ne waɗannan uku?'],
 ]])->people()->attach($person(2)->id, ['user_id' => $tailor->id]);
+
+// A family list that was read, and waits for the member to look it over.
+$row = fn (array $one) => NameList::row($one + ['sex' => 'm']);
+Draft::create(['user_id' => $member->id, 'form' => 'list-'.$person(9)->id, 'data' => ['text' => '', 'note' => '', 'rows' => [
+    'r1' => $row(['name' => 'Salisu', 'number' => '1']), 'r2' => $row(['name' => 'Kabiru', 'number' => '2']), 'r3' => $row(['name' => 'Kabiru', 'number' => '2']),
+]]]);
 
 // The buttons of the AI only show when a service is connected. Nothing is sent to it.
 app(Settings::class)->put(['family.ai.service' => ['provider' => 'other', 'url' => 'http://127.0.0.1:9/v1', 'key' => 'example', 'model' => 'example']]);

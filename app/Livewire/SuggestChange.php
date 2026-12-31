@@ -2,21 +2,19 @@
 
 namespace App\Livewire;
 
-use App\Enums\Role;
 use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
+use App\Livewire\Concerns\TellsCustodians;
 use App\Models\ChangeRequest;
 use App\Models\Person;
-use App\Models\User;
-use App\Notifications\FamilyMail;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class SuggestChange extends Component
 {
-    use KeepsDraft, SlowsDown, Tells;
+    use KeepsDraft, SlowsDown, Tells, TellsCustodians;
 
     /** The most people in one suggestion. */
     public const LINES = 20;
@@ -193,28 +191,11 @@ class SuggestChange extends Component
     private function keep(array $details): void
     {
         ChangeRequest::create(['person_id' => $this->person->id, 'user_id' => auth()->id(), 'kind' => $this->kind, 'details' => $details, 'note' => $this->note ?: null]);
-        $this->tellCustodians();
+        $this->tellCustodians($this->person);
         $this->forgetDraft();
         $this->startOver();
         $this->sent = true;
         $this->say(__('Thank you. Your suggestion was sent. You can follow it on your page.'));
-    }
-
-    /** Goes to the custodians of this house. If nobody looks after it yet, to the administrators. */
-    private function tellCustodians(): void
-    {
-        if (! config('family.notify.suggestion')) {
-            return;
-        }
-        $custodians = User::whereNotNull('approved_at')->where('role', Role::Custodian)->get()->filter(fn (User $user) => $user->caresFor($this->person));
-        $to = $custodians->isNotEmpty() ? $custodians : User::whereNotNull('approved_at')->where('role', Role::Admin)->get();
-
-        FamilyMail::deliver($to->reject(fn (User $user) => $user->is(auth()->user())), fn () => [
-            'subject' => __('A correction to look at'),
-            'lines' => [__('A relative suggested a correction in the family record.')],
-            'button' => __('Open the requests'),
-            'url' => route('requests'),
-        ]);
     }
 
     public function render()

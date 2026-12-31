@@ -105,29 +105,33 @@ class Assistant
      * One question to the chosen service, answered in a fixed form. With "quick" the model thinks less before it
      * answers, for when someone is waiting and the site does the hard part.
      *
+     * @param  ?string  $picture  a JPEG that belongs to the message
      * @return array<string, mixed>
      */
-    public static function json(string $rules, string $message, array $schema, bool $quick = false): array
+    public static function json(string $rules, string $message, array $schema, bool $quick = false, ?string $picture = null): array
     {
         if (! $service = self::service()) {
             throw new RuntimeException(__('The site is not connected to an AI service.'));
         }
         $text = $service['provider'] === 'anthropic'
-            ? self::claude($service, $rules, $message, $schema, $quick)
-            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema, $quick);
+            ? self::claude($service, $rules, $message, $schema, $quick, $picture)
+            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema, $quick, $picture);
         // Some models put the object between other words.
         $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
 
         return is_array($found) ? $found : throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
     }
 
-    private static function claude(array $service, string $rules, string $message, array $schema, bool $quick): string
+    private static function claude(array $service, string $rules, string $message, array $schema, bool $quick, ?string $picture): string
     {
         $answer = self::ask(fn () => self::client($service['key'])->beta->messages->create(
             model: $service['model'],
             maxTokens: 16000,
             system: $rules,
-            messages: [['role' => 'user', 'content' => $message]],
+            messages: [['role' => 'user', 'content' => $picture === null ? $message : [
+                ['type' => 'image', 'source' => ['type' => 'base64', 'mediaType' => 'image/jpeg', 'data' => base64_encode($picture)]],
+                ['type' => 'text', 'text' => $message],
+            ]]],
             outputConfig: ['effort' => $quick ? 'low' : 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
             // If a safety check declines by mistake, another model answers instead.
             fallbacks: 'default',
@@ -145,11 +149,14 @@ class Assistant
     }
 
     /** The way of asking that OpenAI began and nearly every other service understands. */
-    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null, bool $quick = false): string
+    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null, bool $quick = false, ?string $picture = null): string
     {
         $body = [
             'model' => $service['model'],
-            'messages' => [['role' => 'system', 'content' => $rules], ['role' => 'user', 'content' => $message]],
+            'messages' => [['role' => 'system', 'content' => $rules], ['role' => 'user', 'content' => $picture === null ? $message : [
+                ['type' => 'text', 'text' => $message],
+                ['type' => 'image_url', 'image_url' => ['url' => 'data:image/jpeg;base64,'.base64_encode($picture)]],
+            ]]],
         ];
         if (in_array($service['provider'], ['openrouter', 'openai'], true)) {
             // Without a limit OpenRouter wants credit for the longest answer the model could give.

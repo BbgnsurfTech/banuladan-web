@@ -62,12 +62,13 @@ class ChangeRequest extends Model
 
     /**
      * Everyone this suggestion adds. Several children are kept in details as "people", one stands in details itself.
+     * A whole family list ("list") also says who each one belongs to, as App\Support\NameList::suggestion() writes it.
      *
      * @return array<int, array{name?: string, sex?: string, person_id?: int}>
      */
     public function added(): array
     {
-        return in_array($this->kind, ['child', 'parent', 'spouse'], true) ? $this->details['people'] ?? [$this->details ?? []] : [];
+        return in_array($this->kind, ['child', 'parent', 'spouse', 'list'], true) ? $this->details['people'] ?? [$this->details ?? []] : [];
     }
 
     public static function nameOf(array $one): string
@@ -89,17 +90,44 @@ class ChangeRequest extends Model
     /** Names of children in the record that are written much like this new one, so that nobody is added twice. */
     public function alike(array $one): string
     {
-        if ($this->kind !== 'child' || isset($one['person_id'])) {
+        $parent = $this->kind === 'list' ? $this->belongsWith($one) : $this->person;
+        if (! in_array($this->kind, ['child', 'list'], true) || isset($one['person_id']) || ! $parent instanceof Person || ($one['as'] ?? '') === 'spouse') {
             return '';
         }
         $words = fn (string $name) => array_values(array_filter(explode(' ', Text::fold($name))));
         $own = $words($one['name'] ?? '');
 
-        return $this->person->children->filter(function (Person $child) use ($own, $words) {
+        return $parent->children->filter(function (Person $child) use ($own, $words) {
             $theirs = $words($child->name);
 
             return collect($own)->contains(fn (string $word) => array_intersect(Text::near($word, $theirs), $theirs) !== []);
         })->map->displayName()->implode(app()->getLocale() === 'ha-Arab' ? '، ' : ', ');
+    }
+
+    /** Whom someone on a family list belongs to: a person in the record, the name of another new person on it, or nobody any more. */
+    private function belongsWith(array $one, string $as = 'under'): Person|string|null
+    {
+        return match (true) {
+            isset($one[$as]['id']) => Person::find($one[$as]['id']),
+            isset($one[$as]['at']) => $this->added()[$one[$as]['at']]['name'] ?? null,
+            default => $as === 'under' ? $this->person : null,
+        };
+    }
+
+    /** "Son of Bala. The other parent is Asabe", for a line on a family list. */
+    public function place(array $one): string
+    {
+        [$under, $other] = array_map(function (string $as) use ($one) {
+            $with = $this->belongsWith($one, $as);
+
+            return $with instanceof Person ? $with->displayName() : $with;
+        }, ['under', 'other']);
+        $sex = $one['sex'] ?? self::known($one)?->sex;
+
+        return implode('. ', array_filter([
+            ($one['as'] ?? '') === 'spouse' ? __('Married to :name', ['name' => $under]) : __(['m' => 'Son of :name', 'f' => 'Daughter of :name'][$sex] ?? 'Child of :name', ['name' => $under]),
+            $other ? __('The other parent is :name', ['name' => $other]) : null,
+        ]));
     }
 
     /** One line that says what would change. */
@@ -107,6 +135,10 @@ class ChangeRequest extends Model
     {
         if (isset($this->details['people'])) {
             $names = self::list(array_diff_key($this->added(), array_flip($this->details['left'] ?? [])));
+
+            if ($this->kind === 'list') {
+                return __('Add from a family list: :names', ['names' => $names]);
+            }
 
             return $this->kind === 'child' ? __('Add children: :names', ['names' => $names]) : __('Add husbands or wives: :names', ['names' => $names]);
         }
@@ -129,6 +161,14 @@ class ChangeRequest extends Model
     public function approve(User $by, array $left = []): void
     {
         $left = array_values(array_intersect(array_keys($this->added()), $left));
+        if ($this->kind === 'list') {
+            // Without the parent there is no place for the children either. A list has parents before children.
+            foreach ($this->added() as $at => $one) {
+                if (! in_array($at, $left, true) && in_array($one['under']['at'] ?? -1, $left, true)) {
+                    $left[] = $at;
+                }
+            }
+        }
         if ($left && count($left) === count($this->added())) {
             throw self::problem(__('Choose at least one name, or press "Do not change it".'));
         }
@@ -148,9 +188,10 @@ class ChangeRequest extends Model
         $person = $this->person;
         $details = $this->details ?? [];
         if (isset($details['people'])) {
-            foreach (array_diff_key($this->added(), array_flip($left)) as $one) {
+            $made = [];
+            foreach (array_diff_key($this->added(), array_flip($left)) as $at => $one) {
                 try {
-                    $this->add($person, $one);
+                    $this->kind === 'list' ? $made[$at] = $this->addFromList($one, $made) : $this->add($person, $one);
                 } catch (ValidationException $problem) {
                     // Which of the names it is about.
                     throw self::problem(self::nameOf($one).': '.$problem->getMessage());
@@ -179,6 +220,29 @@ class ChangeRequest extends Model
             : $this->marry($person, $this->otherOrNew($one));
     }
 
+    /** @param  array<int, Person>  $made  those before this one on the list, by their place on it */
+    private function addFromList(array $one, array $made): Person
+    {
+        $who = fn (string $as) => isset($one[$as]['id']) ? Person::find($one[$as]['id']) ?? throw self::problem(__('That record no longer exists.')) : $made[$one[$as]['at'] ?? -1] ?? null;
+        $under = $who('under') ?? $this->person;
+        $new = $this->otherOrNew($one);
+        // Someone from the record can now stand below people that were added a moment ago.
+        isset($one['person_id']) && app(Kinship::class)->forget();
+        if (($one['as'] ?? '') === 'spouse') {
+            $this->marry($under, $new);
+
+            return $new;
+        }
+        foreach (array_filter([$under, $who('other')]) as $parent) {
+            if (isset($one['person_id']) && ParentLink::where('child_id', $new->id)->where('parent_id', $parent->id)->exists()) {
+                continue;
+            }
+            $this->link($new, $parent, ['m' => 'father', 'f' => 'mother'][$parent->sex] ?? null);
+        }
+
+        return $new;
+    }
+
     private function addName(Person $person, string $name): void
     {
         $person->names()->firstOrCreate(['kind' => 'other_spelling', 'name' => $name]);
@@ -199,7 +263,7 @@ class ChangeRequest extends Model
             'name' => $one['name'],
             'sex' => $one['sex'] ?? $sex,
             'position' => (int) Person::max('position') + 1,
-        ]);
+        ] + (($one['late'] ?? false) ? ['living_status' => LivingStatus::Late] : []));
         $source = Source::firstOrCreate(['title' => 'Members of the family'], ['kind' => 'member']);
         $person->citations()->create(['source_id' => $source->id, 'about' => 'record']);
 

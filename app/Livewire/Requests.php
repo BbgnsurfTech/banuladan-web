@@ -120,7 +120,7 @@ class Requests extends Component
 
         try {
             $all = array_keys($change->added());
-            $change->approve(auth()->user(), count($all) > 1 && isset($this->take[$id]) ? array_diff($all, array_map(intval(...), (array) $this->take[$id])) : []);
+            $change->approve(auth()->user(), $this->several($change) && isset($this->take[$id]) ? array_diff($all, array_map(intval(...), (array) $this->take[$id])) : []);
         } catch (ValidationException $problem) {
             throw ValidationException::withMessages(['change-'.$id => $problem->getMessage()]);
         }
@@ -146,6 +146,12 @@ class Requests extends Component
     private function change(int $id): ChangeRequest
     {
         return ChangeRequest::toDecide(auth()->user())->with('person', 'user')->findOrFail($id);
+    }
+
+    /** Whether names can be chosen from it one by one. */
+    public static function several(ChangeRequest $change): bool
+    {
+        return $change->kind === 'list' || count($change->added()) > 1;
     }
 
     private function reason(string $key): string
@@ -182,7 +188,7 @@ class Requests extends Component
 
         $changes = ChangeRequest::toDecide(auth()->user())->with('person.parents', 'person.children', 'user')->oldest('id')->get();
         foreach ($changes as $change) {
-            if (count($change->added()) > 1) {
+            if ($this->several($change)) {
                 $this->take[$change->id] ??= array_map(strval(...), array_keys($change->added()));
             }
         }

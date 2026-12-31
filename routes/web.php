@@ -16,6 +16,7 @@ use App\Livewire\Market;
 use App\Livewire\MyPage;
 use App\Livewire\News;
 use App\Livewire\People;
+use App\Livewire\ReadList;
 use App\Livewire\RecordsOffice;
 use App\Livewire\Related;
 use App\Livewire\Requests;
@@ -72,6 +73,8 @@ Route::livewire('/waiting', Waiting::class)->middleware('auth')->name('waiting')
 Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people', People::class)->name('people');
     Route::livewire('/people/{person:record_no}', ShowPerson::class)->name('people.show');
+    Route::livewire('/list', ReadList::class)->name('list');
+    Route::livewire('/people/{person:record_no}/list', ReadList::class)->name('people.list');
     Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/related', Related::class)->name('related');

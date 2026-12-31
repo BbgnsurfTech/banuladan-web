@@ -21,6 +21,13 @@
         </form>
     @endif
 
+    @if (App\Support\Answerer::open())
+        <div class="card mb-10 flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 class="text-xl!">{{ __('Add a family list') }}</h2><p class="mt-1">{{ __('Paste or photograph a list of names. The AI reads it, and the site compares it with the record.') }}</p></div>
+            <a class="button-plain flex-none self-start sm:self-auto" href="{{ route('list') }}">{{ __('Add a list') }}</a>
+        </div>
+    @endif
+
     <div class="max-w-3xl">
         <label for="search" class="mb-1 block font-semibold">{{ __('Look for a name in the questions') }}</label>
         <input id="search" type="search" wire:model.live.debounce.400ms="search" class="field" autocomplete="off" dir="auto">

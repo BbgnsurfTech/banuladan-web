@@ -179,6 +179,14 @@ const [, , site, language, folder] = process.argv;
     await page.fill('[id="ware.price"]', '2,000');
     await shot(page, 'sell-3', [[3, '#ware']]);
 
+    await go(page, '/records');
+    await shot(page, 'paper-1', [[1, 'main a[href$="/list"]']], ['h1']);
+    await go(page, '/people/7/list');
+    await page.fill('#text', '1. Murtala\n2. Kabiru\n3. Shafa');
+    await shot(page, 'paper-2', [[2, 'label[for=text]', '#text', 'label[for=photo]'], [2, 'main form button.button']]);
+    await go(page, '/people/9/list');
+    await shot(page, 'paper-3', [[3, page.locator('#names [role=group]').nth(2)]], ['#names h2']);
+    await shot(page, 'paper-4', [[4, '#names .panel button.button']], ['label[for=note]']);
     await go(page, '/ask');
     await page.fill('#question', { en: 'How is Idris related to Halima?', ha: 'Yaya Idris yake da Halima?', 'ha-Arab': 'Yaya Idris yake da Halima?' }[language]);
     await shot(page, 'ask-1', [[1, '#question'], [2, 'main form button.button']], ['h1']);

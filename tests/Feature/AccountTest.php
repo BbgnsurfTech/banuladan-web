@@ -257,6 +257,7 @@ class AccountTest extends TestCase
 
     public function test_every_picture_of_the_guide_belongs_to_a_step_and_exists_in_each_language(): void
     {
+        config(['family.ai.service' => ['provider' => 'other', 'url' => 'https://ai.example.com/v1', 'key' => 'k', 'model' => 'm']]); // Some topics only show with an AI service.
         $steps = collect(HowTo::for($this->user(Role::Admin)))->flatMap(fn ($part) => $part['topics'])->map(fn ($topic) => count($topic['steps']));
         $pictures = fn (string $locale) => array_map('basename', glob(public_path("guide/$locale/*.webp")));
         $this->assertNotEmpty($pictures('en'));

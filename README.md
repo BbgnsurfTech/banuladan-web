@@ -132,6 +132,8 @@ The records office (`/records`) holds the questions that the record cannot answe
 
 Members ask about the family in their own words at `/ask`, once an administrator has connected an AI service. The AI only says what it wants to look up (`Answerer`). The site looks it up (`Lookup`) and works out every relationship itself, so any service will do and a hidden name never leaves the site. Keep contact details, dates and who is living out of `Lookup`. Each message to the AI is a request of its own (`Ask::step`), so the page can say what was found, no request runs long, and nothing depends on a host that lets a page stream.
 
+A member can add a whole family list from a paper or a message (`/list`, `ReadList`). The AI only copies the names into rows (`NameList::read`). The site compares them with the record and points out names and numbers that are there twice (`NameList::check`), the member decides about each of those, and the rest goes to a custodian as one suggestion of the kind `list`. The photograph is sent to the AI and not kept.
+
 Family life (`/news`) holds announcements, gatherings and old photographs: `Post`, `PostComment` and `PostReply`. A member writes for the whole family or for one house of their own line, and only that house reads the second kind. The AI can write a first version from the facts (`Announcer`), which the member corrects before sharing. Custodians can take something down, and an administrator can switch the whole part off under Site settings.
 
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
