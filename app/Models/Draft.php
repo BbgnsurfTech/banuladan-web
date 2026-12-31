@@ -23,15 +23,17 @@ class Draft extends Model
         $drafts = self::where('user_id', $user->id)->latest('updated_at')->get();
         $of = fn (string $kind) => $drafts->map(fn (self $draft) => str_starts_with($draft->form, "$kind-") ? (int) substr($draft->form, strlen($kind) + 1) : 0)->filter()->all();
         $people = Person::whereIn('id', $of('suggest'))->get()->keyBy('id');
+        $questions = RecordQuestion::whereIn('id', $of('answer'))->whereNull('settled_at')->get()->keyBy('id');
         $shops = Shop::where('user_id', $user->id)->whereIn('id', $of('shop'))->get()->keyBy('id');
 
-        return $drafts->map(function (self $draft) use ($people, $shops) {
+        return $drafts->map(function (self $draft) use ($people, $shops, $questions) {
             [$kind, $id] = explode('-', $draft->form, 2) + [1 => ''];
             $data = $draft->data;
             [$title, $url, $words] = match (true) {
                 $kind === 'suggest' && isset($people[$id]) && ! $people[$id]->concealed() => [__('Correction for :name', ['name' => $people[$id]->displayName()]), route('people.suggest', $people[$id]), [$data['name'] ?? '', ...array_column($data['people'] ?? [], 'name'), $data['note'] ?? '']],
                 $kind === 'shop' && $id === 'new' && config('family.market') => [__('New advert'), route('market.new'), [$data['about']['name'] ?? '']],
                 $kind === 'shop' && isset($shops[$id]) && config('family.market') => [__('Changes to my advert :name', ['name' => $shops[$id]->name]), route('market.edit', $shops[$id]), [$data['ware']['name'] ?? '']],
+                $kind === 'answer' && isset($questions[$id]) && config('family.office') => [__('My answer to a question about the record'), route('records', ['open' => $id]), [$data['note'] ?? '']],
                 default => [null, null, []],
             };
 

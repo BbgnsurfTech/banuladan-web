@@ -7,6 +7,7 @@ use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Custodian;
 use App\Models\Person;
+use App\Models\RecordQuestion;
 use App\Models\User;
 use App\Support\Assistant;
 use App\Support\Backup;
@@ -33,6 +34,7 @@ class Overview extends Component
                 'admin.access' => Custodian::doesntExist() ? __('No house has a custodian yet. Invite the first one.') : null,
                 'admin.email' => in_array(config('mail.default'), ['log', 'array'], true) ? __('The site cannot send email yet, so invitations and lost passwords do not arrive.') : null,
                 'admin.backups' => ! $last || $last['made_at']->lessThan(now()->subDays(30)) ? __('There is no backup from the last month.') : null,
+                'records' => config('family.office') && ($count = RecordQuestion::whereNull('settled_at')->whereHas('answers')->count()) ? __('Questions about the record with an answer, to settle: :count', ['count' => $count]) : null,
                 'admin.updates' => Updates::available() ? __('A new version of the site is ready.') : null,
             ]),
             'state' => [

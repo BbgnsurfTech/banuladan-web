@@ -128,6 +128,8 @@ Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-dra
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.
 
+The records office (`/records`) holds the questions that the record cannot answer itself: `RecordQuestion` and `RecordAnswer`. Members answer, and those who decide on the record read the answers and settle the question. A list of questions comes in as a private CSV under Administration (`QuestionList`), with record numbers in braces in place of names, so no names are in the code and hidden names stay hidden.
+
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`

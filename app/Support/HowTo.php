@@ -31,6 +31,12 @@ class HowTo
             }
         }
 
+        if (! config('family.office')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['answer', 'settle', 'questions']));
+            }
+        }
+
         return $parts;
     }
 
@@ -84,6 +90,11 @@ class HowTo
                 __('Press {Do not change it} if it is wrong, and write a short reason.'),
                 __('If you are not sure, a custodian can press {Pass to an elder}.'),
             ]],
+            'settle' => ['title' => __('Settle a question about the record'), 'page' => 'records', 'steps' => [
+                __('Open {Records office} and press {To settle}. Read what the members wrote and who told them.'),
+                __('If the record must change, open the person from the question, press {Suggest a correction}, and approve it in {Requests}.'),
+                __('Press {Settle this question}, write what is right and press the button again. Every member can read what you wrote.'),
+            ], 'note' => __('To ask the family something new, press {Add a question}. A custodian settles questions about the houses they look after. Elders and administrators settle all of them.')],
             'hide' => ['title' => __('Hide a name when a relative asks'), 'page' => 'people', 'steps' => [
                 __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
                 __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
@@ -168,6 +179,11 @@ class HowTo
                 __('If the button is not there, the page says what to do first. A person with children, a marriage or an account cannot be removed.'),
                 __('If it was a mistake, open {Removed people} and press {Put back}.'),
             ]],
+            'questions' => ['title' => __('Bring in a list of questions about the record'), 'page' => 'admin.questions', 'steps' => [
+                __('Open {Questions about the record}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
+                __('Press {Put them in the records office}. Members can answer them at once.'),
+                __('Tell those who know the history to open {Records office}. If they have no account yet, invite them first.'),
+            ]],
             'sexes' => ['title' => __('Mark men and women from a list'), 'page' => 'admin.men-and-women', 'steps' => [
                 __('Open {Men and women}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
                 __('Read how many people will be marked, and who stays as they are.'),
@@ -234,6 +250,11 @@ class HowTo
                 __('Choose what should change, and write how you know it.'),
                 __('Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.'),
             ], 'note' => __('What you write is saved as a draft by itself. If you leave the page or press {Keep as a draft}, you can go on later from {My page}.')],
+            'answer' => ['title' => __('Answer a question about the history'), 'page' => 'records', 'steps' => [
+                __('Open {Records office}. Write a name to see only the questions about that person.'),
+                __('Press the answer that is right. It is saved at once.'),
+                __('To say more, write it under {What do you know about this?} and who told you, then press {Save my answer}.'),
+            ], 'note' => __('If an elder knows the answer but does not use the site, ask them and write their name at the question who told you.')],
             'password' => ['title' => __('When you forget your password'), 'steps' => [
                 __('Press {Forgot your password?} on the page where you sign in, and write your email.'),
                 __('Open the email from the site and choose a new password. Look in the spam folder too.'),

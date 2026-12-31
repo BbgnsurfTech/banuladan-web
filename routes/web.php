@@ -13,6 +13,7 @@ use App\Livewire\Join;
 use App\Livewire\Market;
 use App\Livewire\MyPage;
 use App\Livewire\People;
+use App\Livewire\RecordsOffice;
 use App\Livewire\Related;
 use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
@@ -67,6 +68,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/related', Related::class)->name('related');
+    Route::livewire('/records', RecordsOffice::class)->name('records');
     Route::livewire('/skills', Skills::class)->name('skills');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
     Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
@@ -86,6 +88,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/site', Admin\Site::class)->name('site');
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
+            Route::livewire('/questions', Admin\Questions::class)->name('questions');
             Route::livewire('/men-and-women', Admin\MenAndWomen::class)->name('men-and-women');
             Route::livewire('/removed', Admin\Removed::class)->name('removed');
             Route::livewire('/email', Admin\Email::class)->name('email');

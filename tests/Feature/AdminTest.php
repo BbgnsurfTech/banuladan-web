@@ -14,6 +14,7 @@ use App\Livewire\Admin\FamilyList;
 use App\Livewire\Admin\FrontPageEditor;
 use App\Livewire\Admin\MenAndWomen;
 use App\Livewire\Admin\Notifications;
+use App\Livewire\Admin\Questions;
 use App\Livewire\Admin\Removed;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
@@ -58,7 +59,7 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/men-and-women', '/removed', '/email', '/notifications', '/ai', '/backups', '/updates'];
+    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/questions', '/men-and-women', '/removed', '/email', '/notifications', '/ai', '/backups', '/updates'];
 
     private User $admin;
 
@@ -114,7 +115,7 @@ class AdminTest extends TestCase
                 $this->get('/admin'.$page)->assertForbidden();
             }
             $this->get('/people')->assertDontSee('/admin');
-            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Removed::class, Site::class, UpdateSite::class] as $part) {
+            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Questions::class, Removed::class, Site::class, UpdateSite::class] as $part) {
                 Livewire::test($part)->assertForbidden();
             }
             $this->post('/admin/updates')->assertForbidden();

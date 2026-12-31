@@ -23,6 +23,7 @@
             'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],
             'admin.ai' => [__('AI help'), __('Your own key for the AI service.')],
             'admin.list' => [__('Import a family list'), __('Check a list and add the new names to the record.')],
+            'admin.questions' => [__('Questions about the record'), __('Bring in a list of questions for those who know the history.')],
             'admin.men-and-women' => [__('Men and women'), __('Mark many people as men or women from a list, or take a list back.')],
             'admin.removed' => [__('Removed people'), __('See who was taken out of the record, and put someone back.')],
             'admin.backups' => [__('Backups'), __('Copy the whole record, download it, or put an older copy back.')],

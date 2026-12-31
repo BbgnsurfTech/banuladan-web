@@ -111,8 +111,16 @@ class Removal
     /** The name of someone who is no longer in the record, for old suggestions that speak of them. */
     public static function nameOf(int $person): string
     {
-        $before = self::log()->where('action', 'deleted')->where('subject_type', (new Person)->getMorphClass())->where('subject_id', $person)->latest('id')->first()?->before;
+        return self::written(self::log()->where('action', 'deleted')->where('subject_type', (new Person)->getMorphClass())->where('subject_id', $person)->latest('id')->first()?->before);
+    }
 
+    public static function nameOfNumber(int $record): string
+    {
+        return self::written(self::log()->where('action', 'deleted')->where('subject_type', (new Person)->getMorphClass())->latest('id')->get()->first(fn (Change $change) => (int) ($change->before['record_no'] ?? 0) === $record)?->before);
+    }
+
+    private static function written(?array $before): string
+    {
         return match (true) {
             ! $before => '',
             (bool) ($before['name_hidden'] ?? false) => __('Name hidden'),

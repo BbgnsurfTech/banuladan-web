@@ -32,10 +32,18 @@
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
-                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')] + (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + ['me' => __('My page')]
+                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')]
+                            + array_filter(['more' => (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
+                        @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page))
                         @foreach ($pages as $page => $text)
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif @if ($page === 'requests')<x-count :count="$waiting" class="ms-2 nav:absolute nav:-end-1.5 nav:-top-1 nav:ms-0" />@endif</a>
+                            @if (is_array($text))
+                                <x-menu-group name="more" :text="__('More')" :$here :open="(bool) array_filter(array_keys($text), $now)">
+                                    @foreach ($text as $inner => $name) <a href="{{ route($inner) }}" class="{{ $here }} nav:px-3!" @if ($now($inner)) aria-current="page" @endif>{{ $name }}</a> @endforeach
+                                </x-menu-group>
+                                @continue
+                            @endif
+                            <a href="{{ route($page) }}" class="{{ $here }}" @if ($now($page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif @if ($page === 'requests')<x-count :count="$waiting" class="ms-2 nav:absolute nav:-end-1.5 nav:-top-1 nav:ms-0" />@endif</a>
                         @endforeach
                     @endif
                     @guest
@@ -44,10 +52,20 @@
                         @endforeach
                     @endguest
                     @auth
-                        <form method="post" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="{{ $here }} w-full cursor-pointer">{{ __('Sign out') }}</button>
-                        </form>
+                        @if (auth()->user()->isMember())
+                            <x-menu-group name="mine" :text="__('My page')" :$here :open="request()->routeIs('me')">
+                                <a href="{{ route('me') }}" class="{{ $here }} nav:px-3!" @if (request()->routeIs('me')) aria-current="page" @endif>{{ __('My page') }}</a>
+                            <form method="post" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="{{ $here }} w-full cursor-pointer nav:px-3!">{{ __('Sign out') }}</button>
+                            </form>
+                            </x-menu-group>
+                        @else
+                            <form method="post" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="{{ $here }} w-full cursor-pointer">{{ __('Sign out') }}</button>
+                            </form>
+                        @endif
                     @endauth
                     <button type="button" class="{{ $here }} w-full cursor-pointer nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')">{{ __('Install the app') }}</button>
                 </nav>

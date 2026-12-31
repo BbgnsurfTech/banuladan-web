@@ -74,6 +74,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(Talent::class);
     }
 
+    /** What they know about the open questions of the record. */
+    public function recordAnswers(): HasMany
+    {
+        return $this->hasMany(RecordAnswer::class);
+    }
+
     /** Members of their close family who wrote something for close family only. @return int[] */
     public function closeWriters(): array
     {

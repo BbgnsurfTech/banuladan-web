@@ -34,6 +34,9 @@ return [
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 
+    // Whether members see the open questions about the record, and can answer them.
+    'office' => true,
+
     // What the family calls its relatives, in its own language. The page shows it next to the English word. Empty means English only.
     'words' => [
         'father' => 'uba', 'mother' => 'uwa',
