@@ -8,21 +8,25 @@ use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
 use App\Livewire\Admin;
 use App\Livewire\Ask;
+use App\Livewire\EditPost;
 use App\Livewire\EditShop;
 use App\Livewire\FamilyTree;
 use App\Livewire\Join;
 use App\Livewire\Market;
 use App\Livewire\MyPage;
+use App\Livewire\News;
 use App\Livewire\People;
 use App\Livewire\RecordsOffice;
 use App\Livewire\Related;
 use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
+use App\Livewire\ShowPost;
 use App\Livewire\ShowShop;
 use App\Livewire\Skills;
 use App\Livewire\SuggestChange;
 use App\Livewire\Waiting;
 use App\Models\Person;
+use App\Models\Post;
 use App\Support\FrontPage;
 use App\Support\HowTo;
 use Illuminate\Http\Request;
@@ -30,8 +34,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $front = FrontPage::load();
+    $member = (bool) auth()->user()?->isMember();
+    $news = $member && config('family.news') ? Post::query()->seenBy(auth()->user())->whereNull('stopped_at')->with(['user.person', 'house'])->withCount('comments')->latest('id')->limit(3)->get() : collect();
 
-    return view('home', ['front' => $front, 'branches' => $front->branches(), 'names' => Person::count(), 'member' => (bool) auth()->user()?->isMember()]);
+    return view('home', ['news' => $news, 'front' => $front, 'branches' => $front->branches(), 'names' => Person::count(), 'member' => $member]);
 })->name('home');
 
 // Lets a phone install the site like an app. No session, so nothing about the reader is in them.
@@ -74,6 +80,10 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/skills', Skills::class)->name('skills');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
     Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
+    Route::livewire('/news', News::class)->name('news');
+    Route::livewire('/news/new', EditPost::class)->name('news.new');
+    Route::livewire('/news/{post}', ShowPost::class)->whereNumber('post')->name('news.show');
+    Route::livewire('/news/{post}/edit', EditPost::class)->whereNumber('post')->name('news.edit');
     Route::livewire('/market', Market::class)->name('market');
     Route::livewire('/market/new', EditShop::class)->name('market.new');
     Route::livewire('/market/{shop}', ShowShop::class)->whereNumber('shop')->name('market.show');

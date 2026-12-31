@@ -37,6 +37,9 @@ return [
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 
+    // Whether members can share news, gatherings and old photographs.
+    'news' => true,
+
     // Whether members can ask the AI about the family, once a service is connected, and how often each of them on one day.
     'ask' => true,
     'ask_limit' => 20,

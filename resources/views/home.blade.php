@@ -55,6 +55,13 @@
             </section>
         @endif
 
+        @if ($news->isNotEmpty())
+            <section>
+                <div class="flex flex-wrap items-center justify-between gap-x-6"><h2 class="display">{{ __('Family life') }}</h2><a class="link inline-flex min-h-11 items-center" href="{{ route('news') }}">{{ __('All news') }}</a></div>
+                <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">@foreach ($news as $post) <li><x-post-card :$post /></li> @endforeach</ul>
+            </section>
+        @endif
+
         @if ($member && $branches->isNotEmpty())
             @php($branches->load('children'))
             <section>

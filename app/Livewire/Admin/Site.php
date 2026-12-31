@@ -26,6 +26,8 @@ class Site extends Component
 
     public bool $office = true;
 
+    public bool $news = true;
+
     public string $calling_code = '';
 
     /** @var array<string, string> what the family calls its relatives */
@@ -33,7 +35,7 @@ class Site extends Component
 
     public function mount(): void
     {
-        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'office' => (bool) config('family.office'), 'calling_code' => (string) config('family.calling_code')]);
+        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'office' => (bool) config('family.office'), 'news' => (bool) config('family.news'), 'calling_code' => (string) config('family.calling_code')]);
         foreach (self::words() as $key => $label) {
             $this->words[$key] = (string) (config('family.words')[$key] ?? '');
         }
@@ -49,6 +51,7 @@ class Site extends Component
             'market' => 'boolean',
             'directory' => 'boolean',
             'office' => 'boolean',
+            'news' => 'boolean',
             'calling_code' => ['required', 'regex:/^[0-9]{1,4}$/', fn ($attribute, $value, $fail) => Phone::region($value) ?: $fail(__('No country has this code.'))],
             'name' => 'required|string|max:60',
             'locale' => 'required|in:'.implode(',', array_keys(config('family.locales'))),
@@ -56,7 +59,7 @@ class Site extends Component
             'joining' => 'boolean',
             'choosing' => 'boolean',
         ]);
-        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.office' => $this->office, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
+        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.office' => $this->office, 'family.news' => $this->news, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
     }
 
     /** @return array<string, string> */

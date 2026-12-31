@@ -5,6 +5,7 @@
         <x-select name="timezone" :label="__('Time zone')" :options="array_combine($zones, $zones)" wire:model="timezone" />
         <x-tick :label="__('People may ask to join')" :help="__('When this is off, only someone with an invitation can open an account.')" wire:model="joining" />
         <x-tick :label="__('People who ask to join choose their own name')" :help="__('Once their email is confirmed, they look for themselves in the family tree. They see only names, but of the whole family, before anyone has confirmed who they are. A custodian still decides. When this is off, a custodian looks for the name.')" wire:model="choosing" />
+        <x-tick :label="__('Family life')" :help="__('Members can share news, invite relatives to gatherings and show old photographs. When this is off, everything is kept but nobody sees it.')" wire:model="news" />
         <x-tick :label="__('Family market')" :help="__('Members can advertise what they sell or do, and only members see it. When this is off, the adverts are kept but nobody sees them.')" wire:model="market" />
         <x-tick :label="__('Skills and workplaces')" :help="__('Members can write about their work, education and skills, and find each other by them. When this is off, what they wrote is kept but nobody sees it.')" wire:model="directory" />
         <x-tick :label="__('Records office')" :help="__('Members see the open questions about the record and write what they know. When this is off, the questions and answers are kept but nobody sees them.')" wire:model="office" />

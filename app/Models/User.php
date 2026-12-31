@@ -38,6 +38,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'news_seen_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
         ];
@@ -48,6 +49,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         static::deleting(function (User $user) {
             Pictures::erase($user->profile?->picture);
             $user->shops()->get()->each->delete();
+            $user->posts()->get()->each->delete();
         });
     }
 
@@ -66,6 +68,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function shops(): HasMany
     {
         return $this->hasMany(Shop::class);
+    }
+
+    /** What they shared in Family life. */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
     }
 
     /** Their work, education and skills. */

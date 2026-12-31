@@ -37,6 +37,12 @@ class HowTo
             }
         }
 
+        if (! config('family.news')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['news', 'photograph', 'news-down']));
+            }
+        }
+
         if (! Answerer::open()) {
             unset($parts['members']['topics']['ask']);
         }
@@ -102,6 +108,11 @@ class HowTo
             'hide' => ['title' => __('Hide a name when a relative asks'), 'page' => 'people', 'steps' => [
                 __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
                 __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
+            ]],
+            'news-down' => ['title' => __('Take an announcement down'), 'page' => 'news', 'steps' => [
+                __('Open the announcement in {Family life}. You can do this for writers of the houses you look after.'),
+                __('Write a short reason under {For custodians}, and press {Take this down}. The writer gets your reason by email.'),
+                __('To put it back, press {Taken down} in {Family life}, open the announcement and press {Put it back}.'),
             ]],
             'take-down' => ['title' => __('Take an advert down'), 'page' => 'market', 'steps' => [
                 __('Open the advert in the {Market}. You can do this for sellers of the houses you look after.'),
@@ -259,6 +270,16 @@ class HowTo
                 __('Press {Ask}. The page shows what it is looking up, and then the answer appears.'),
                 __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
             ], 'note' => __('You can go on asking about the same people. An AI writes the answer and can be wrong, so ask an elder about anything important.')],
+            'news' => ['title' => __('Share news or invite to a gathering'), 'page' => 'news', 'steps' => [
+                __('Open {Family life} and press {Share news}. Choose what kind of news it is, and whether it is for the whole family or for one house.'),
+                __('Write a title and the words. Or write only the facts and press {Write it for me}, then read and correct what the AI wrote.'),
+                __('For a gathering, choose the day and tick {Ask who is coming}. You then see who comes and how many they bring.'),
+                __('Press {Share it}. On its page, press {Share on WhatsApp} to send the link to relatives.'),
+            ], 'note' => __('Ask people before you share news or a picture of them. You can change or delete your announcement at any time.')],
+            'photograph' => ['title' => __('Find out who is in an old photograph'), 'page' => 'news', 'steps' => [
+                __('Open {Family life}, press {Share news} and choose {Who is in this photograph?}. Add the photograph and what you know about it.'),
+                __('Relatives open it and choose the names of the people they recognise. They can also write what they remember.'),
+            ]],
             'answer' => ['title' => __('Answer a question about the history'), 'page' => 'records', 'steps' => [
                 __('Open {Records office}. Write a name to see only the questions about that person.'),
                 __('Press the answer that is right. It is saved at once.'),

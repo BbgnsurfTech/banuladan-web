@@ -24,9 +24,9 @@
         </form>
         @if ($saved)
             <form wire:submit="saveAsking" class="panel space-y-5">
-                <h2>{{ __('Questions from members') }}</h2>
-                <x-tick :label="__('Members can ask about the family')" :help="__('The page is called Ask. The site looks in the record and works out relationships itself. The AI only puts the answer into words.')" wire:model="ask" />
-                <x-input name="ask_limit" type="number" min="1" max="500" :label="__('Questions for each member on one day')" wire:model="ask_limit" inputmode="numeric" required />
+                <h2>{{ __('Help for members') }}</h2>
+                <x-tick :label="__('Members can use the AI')" :help="__('On the page Ask, the site looks in the record and works out relationships itself, and the AI only puts the answer into words. In Family life, the AI can write an announcement from the facts that a member gives.')" wire:model="ask" />
+                <x-input name="ask_limit" type="number" min="1" max="500" :label="__('Questions and drafts for each member on one day')" wire:model="ask_limit" inputmode="numeric" required />
                 <button class="button">{{ __('Save') }}</button>
             </form>
         @endif
@@ -34,7 +34,7 @@
         <section class="card space-y-3">
             <h2>{{ __('Good to know') }}</h2>
             @if ($keys) <p>{{ __('You make the key on') }} <a class="link" href="{{ $keys }}" rel="noopener" target="_blank" dir="ltr">{{ parse_url($keys, PHP_URL_HOST) }}</a>. {{ __('The service charges that account for each use, also for the short test.') }}</p> @endif
-            <p>{{ __('The AI translates your words on the front page when you press the button there, and answers members on the page Ask.') }}</p>
+            <p>{{ __('The AI translates your words on the front page when you press the button there, answers members on the page Ask, and writes drafts of announcements in Family life.') }}</p>
             <p>{{ __('For a question it gets the question, and the names and family links that the site looked up for it. It never gets contact details, dates, who is living, or a hidden name.') }}</p>
             <p>{{ __('The key is stored encrypted and is never shown again. It is only sent to the service you chose.') }}</p>
         </section>

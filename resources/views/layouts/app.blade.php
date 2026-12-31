@@ -21,6 +21,7 @@
 <body class="flex min-h-screen flex-col">
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
     <x-teller />
+    @php($fresh = auth()->user() ? App\Models\Post::newFor(auth()->user()) : 0)
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
     <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false" x-on:livewire:navigate.document="menu = false">
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">
@@ -34,13 +35,13 @@
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
                         @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')] + (App\Support\Answerer::open() ? ['ask' => __('Ask')] : [])
-                            + array_filter(['more' => (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
+                            + array_filter(['more' => (config('family.news') ? ['news' => __('Family life')] : []) + (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
-                        @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page))
+                        @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*', 'news' => 'news*'][$page] ?? $page))
                         @foreach ($pages as $page => $text)
                             @if (is_array($text))
-                                <x-menu-group name="more" :text="__('More')" :$here :open="(bool) array_filter(array_keys($text), $now)">
-                                    @foreach ($text as $inner => $name) <a href="{{ route($inner) }}" class="{{ $here }} nav:px-3!" @if ($now($inner)) aria-current="page" @endif>{{ $name }}</a> @endforeach
+                                <x-menu-group name="more" :text="__('More')" :count="$fresh" :$here :open="(bool) array_filter(array_keys($text), $now)">
+                                    @foreach ($text as $inner => $name) <a href="{{ route($inner) }}" class="{{ $here }} nav:px-3!" @if ($now($inner)) aria-current="page" @endif>{{ $name }}@if ($inner === 'news') <x-fresh :count="$fresh" class="ms-2" /> @endif</a> @endforeach
                                 </x-menu-group>
                                 @continue
                             @endif
