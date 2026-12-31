@@ -28,6 +28,9 @@ return [
     // Whether people who ask to join may look for their own name once their email is confirmed. They see names only, but of the whole family.
     'choosing' => false,
 
+    // Who has to use two-step sign-in: none, admins, or deciders (also custodians and elders). Everybody may.
+    'two_step' => 'none',
+
     // Whether members can advertise what they sell or do.
     'market' => true,
 

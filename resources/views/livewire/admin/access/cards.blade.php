@@ -33,7 +33,8 @@
             @if ($user->waits())
                 <p class="mt-3 flex flex-wrap items-center gap-x-4"><span class="font-semibold">{{ __('Waiting to be let in') }}</span> <a class="link inline-flex min-h-11 items-center" href="{{ route('requests', ['all' => 1]) }}#claim-{{ $user->claim->id }}">{{ __('Open their request') }}</a></p>
             @elseif (! $self)
-                <p class="mt-3"><button class="link min-h-11 cursor-pointer" wire:click="setAccess({{ $user->id }}, {{ $user->isMember() ? 'false' : 'true' }})">{{ $user->isMember() ? __('Switch off their access') : __('Switch on their access') }}</button></p>
+                <p class="mt-3"><button class="link min-h-11 cursor-pointer" wire:click="setAccess({{ $user->id }}, {{ $user->isMember() ? 'false' : 'true' }})">{{ $user->isMember() ? __('Switch off their access') : __('Switch on their access') }}</button>
+                    <span class="block">@if ($user->hasEnabledTwoFactorAuthentication() && ! $self) <button class="link min-h-11 cursor-pointer text-start" wire:click="stopTwoStep({{ $user->id }})" wire:confirm="{{ __('Switch off two-step sign-in for :name? Do this only when they asked you themselves, for example by phone.', ['name' => $user->name]) }}">{{ __('Switch off their two-step sign-in') }}</button> @endif</span></p>
             @endif
         </li>
     @endforeach

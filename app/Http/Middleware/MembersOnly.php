@@ -11,6 +11,10 @@ class MembersOnly
 {
     public function handle(Request $request, Closure $next): Response
     {
-        return $request->user()?->isMember() ? $next($request) : redirect()->route('waiting');
+        if (! $request->user()?->isMember()) {
+            return redirect()->route('waiting');
+        }
+
+        return $request->user()->needsTwoStep() ? redirect()->route('two-step') : $next($request);
     }
 }

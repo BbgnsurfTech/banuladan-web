@@ -173,6 +173,12 @@ class HowTo
                 __('Find them under {People with an account} and press {Switch off their access}.'),
                 __('They can no longer read the record. Their name stays in it, and you can switch their access on again.'),
             ]],
+            'lost-phone' => ['title' => __('When someone lost the phone they sign in with'), 'page' => 'admin.access', 'steps' => [
+                __('Remind them of their recovery codes first. With one of them they can sign in without the phone. They should not tell you the code.'),
+                __('No codes either? Call them yourself, on a number you know, to be sure that it is them.'),
+                __('Find them in {Access and custodians} and press {Switch off their two-step sign-in}. Their password is then enough, and they can switch it on with the new phone.'),
+                __('Under {Site settings} you can say who must use two-step sign-in. Switch it on for your own account first.'),
+            ], 'note' => __('If you are the only administrator and lost your phone and your codes, open the terminal in cPanel, go to the folder of the site and type: php artisan family:two-step-off your@email')],
             'email' => ['title' => __('Set up the email of the site'), 'page' => 'admin.email', 'steps' => [
                 __('In cPanel, open Email Accounts and create a mailbox for the site.'),
                 __('Press Connect Devices beside it, and copy the outgoing server, the port and the user name.'),
@@ -323,6 +329,12 @@ class HowTo
                 __('Press the answer that is right. It is saved at once.'),
                 __('To say more, write it under {What do you know about this?} and who told you, then press {Save my answer}.'),
             ], 'note' => __('If an elder knows the answer but does not use the site, ask them and write their name at the question who told you.')],
+            'two-step' => ['title' => __('Protect your account with your phone'), 'page' => 'two-step', 'steps' => [
+                __('On {My page}, look for {Two-step sign-in} and press {Switch it on}. Type your password.'),
+                __('On the phone itself, press {Open in the app}. From a computer, scan the picture with the app instead.'),
+                __('Type the six numbers that the app shows, and press {Switch it on}.'),
+                __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
+            ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
             'password' => ['title' => __('When you forget your password'), 'steps' => [
                 __('Press {Forgot your password?} on the page where you sign in, and write your email.'),
                 __('Open the email from the site and choose a new password. Look in the spam folder too.'),

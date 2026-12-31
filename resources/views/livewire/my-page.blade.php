@@ -129,6 +129,17 @@
 </div>
 <div class="space-y-6">
     <section class="card">
+        <h2>{{ __('Two-step sign-in') }}</h2>
+        @if (auth()->user()->hasEnabledTwoFactorAuthentication())
+            <p class="mt-2">{{ __('It is on. The site asks for a code from your phone after your password.') }}</p>
+            <p class="mt-3"><a class="button-plain" href="{{ route('two-step') }}">{{ __('Recovery codes or a new phone') }}</a></p>
+        @else
+            <p class="mt-2">{{ auth()->user()->decides() ? __('Your account can change the family record. Protect it with a code from your phone, besides your password.') : __('Protect your account with a code from your phone, besides your password.') }}</p>
+            <p class="mt-3"><a class="button-plain" href="{{ route('two-step') }}">{{ __('Switch it on') }}</a></p>
+        @endif
+    </section>
+
+    <section class="card">
         <h2>{{ __('Change my password') }}</h2>
         @if ($errors->updatePassword->any()) <p class="error" role="alert">{{ $errors->updatePassword->first() }}</p> @endif
         <form method="post" action="{{ route('user-password.update') }}" class="mt-4 max-w-md space-y-5">

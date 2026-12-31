@@ -221,6 +221,14 @@ class Access extends Component
         $this->done = __('Saved.');
     }
 
+    /** For someone who lost their phone and their recovery codes. */
+    public function stopTwoStep(int $id): void
+    {
+        $user = $this->someoneElse($id);
+        $user->stopTwoStep();
+        $this->done = __(':name can now sign in with the password alone.', ['name' => $user->name]);
+    }
+
     public function setAccess(int $id, bool $on): void
     {
         $user = $this->someoneElse($id);

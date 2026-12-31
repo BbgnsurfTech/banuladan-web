@@ -142,6 +142,8 @@ The voices of the elders (`/voices`) are `Recording` rows with a sound file in p
 
 The AI helps in the directory of skills in two ways (`SkillHelp`): it turns a need into words that the site looks up, and what a member tells into entries that the member checks. It is never told about any member.
 
+Two-step sign-in (`/two-step`, `TwoStep`) uses Fortify's codes from an app on the phone. Everybody may switch it on, and Site settings can ask it of administrators or of everybody who decides on the record (`MembersOnly` then sends them to that page). There are three ways back after a lost phone: recovery codes, another administrator under Access and custodians, and `php artisan family:two-step-off email` in the terminal. The keys are encrypted with `APP_KEY`, so after moving to a server with another key use that command.
+
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`

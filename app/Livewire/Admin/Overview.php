@@ -31,6 +31,7 @@ class Overview extends Component
                 [__('Requests waiting'), Claim::where('status', 'waiting')->count() + ChangeRequest::whereIn('status', ['waiting', 'elder'])->count(), route('requests')],
             ],
             'todo' => array_filter([
+                'two-step' => auth()->user()->hasEnabledTwoFactorAuthentication() ? null : __('Your own account opens with a password alone. Switch on two-step sign-in.'),
                 'admin.access' => Custodian::doesntExist() ? __('No house has a custodian yet. Invite the first one.') : null,
                 'admin.email' => in_array(config('mail.default'), ['log', 'array'], true) ? __('The site cannot send email yet, so invitations and lost passwords do not arrive.') : null,
                 'admin.backups' => ! $last || $last['made_at']->lessThan(now()->subDays(30)) ? __('There is no backup from the last month.') : null,

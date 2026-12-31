@@ -683,6 +683,16 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    window.Alpine.data('keeper', (text) => ({
+        copied: false,
+        async copy() {
+            try {
+                await navigator.clipboard.writeText(text);
+                this.copied = true;
+            } catch { /* the codes can still be written down */ }
+        },
+    }));
+
     // A member cuts a round picture out of a photo. Only the small square is sent, so it also works on a slow connection.
     window.Alpine.data('picture', () => ({
         photo: null,

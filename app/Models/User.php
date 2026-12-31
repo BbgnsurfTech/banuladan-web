@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Audience;
 use App\Enums\Role;
+use App\Notifications\FamilyMail;
 use App\Support\Kinship;
 use App\Support\Pictures;
 use Database\Factories\UserFactory;
@@ -18,15 +19,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Events\RecoveryCodeReplaced;
+use Laravel\Fortify\Fortify;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
 #[Fillable(['name', 'email', 'password', 'locale'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null];
+    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null];
 
     /**
      * Get the attributes that should be cast.
@@ -39,6 +43,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
             'news_seen_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
         ];
@@ -148,6 +153,40 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isAdmin(): bool
     {
         return $this->isMember() && $this->role === Role::Admin;
+    }
+
+    /** Whether the administrators ask for two-step sign-in from someone with this task. */
+    public function demandsTwoStep(): bool
+    {
+        return match (config('family.two_step')) {
+            'admins' => $this->isAdmin(),
+            'deciders' => $this->decides(),
+            default => false,
+        };
+    }
+
+    public function needsTwoStep(): bool
+    {
+        return $this->demandsTwoStep() && ! $this->hasEnabledTwoFactorAuthentication();
+    }
+
+    public function stopTwoStep(): void
+    {
+        $was = $this->hasEnabledTwoFactorAuthentication();
+        $this->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+        // If somebody else did this, the member should know.
+        if ($was) {
+            FamilyMail::deliver($this, fn () => ['subject' => __('Two-step sign-in was switched off'), 'lines' => [__('Your account now opens with the password alone. If you did not ask for this, change your password and tell an administrator.')], 'button' => __('Open my page'), 'url' => route('me')]);
+        }
+    }
+
+    /** A recovery code works once. Fortify would put a new one in its place that the member never sees. */
+    public function replaceRecoveryCode($code): void
+    {
+        $left = array_values(array_diff($this->recoveryCodes(), [$code]));
+        $this->forceFill(['two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode($left))])->save();
+        RecoveryCodeReplaced::dispatch($this, $code);
+        FamilyMail::deliver($this, fn () => ['subject' => __('A recovery code was used'), 'lines' => [__('Someone signed in to your account with one of your recovery codes. Codes left: :count.', ['count' => count($left)]), __('If this was not you, change your password and make new recovery codes.')], 'button' => __('Open two-step sign-in'), 'url' => route('two-step')]);
     }
 
     /** Custodians, elders and administrators decide on requests. */

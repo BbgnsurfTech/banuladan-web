@@ -22,6 +22,8 @@ class Site extends Component
 
     public bool $choosing = false;
 
+    public string $two_step = 'none';
+
     public bool $market = true;
 
     public bool $directory = true;
@@ -43,7 +45,7 @@ class Site extends Component
 
     public function mount(): void
     {
-        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'office' => (bool) config('family.office'), 'news' => (bool) config('family.news'), 'voices' => (bool) config('family.voices'), 'voices_size' => (string) config('family.voices_size'), 'voices_space' => (string) config('family.voices_space'), 'calling_code' => (string) config('family.calling_code')]);
+        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'two_step' => (string) config('family.two_step'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'office' => (bool) config('family.office'), 'news' => (bool) config('family.news'), 'voices' => (bool) config('family.voices'), 'voices_size' => (string) config('family.voices_size'), 'voices_space' => (string) config('family.voices_space'), 'calling_code' => (string) config('family.calling_code')]);
         foreach (self::words() as $key => $label) {
             $this->words[$key] = (string) (config('family.words')[$key] ?? '');
         }
@@ -56,6 +58,7 @@ class Site extends Component
         $this->words = array_map(fn ($word) => is_string($word) ? trim($word) : $word, array_intersect_key($this->words, self::words()));
         $this->validate([
             'words.*' => 'nullable|string|max:40',
+            'two_step' => ['required', 'in:none,admins,deciders', fn ($attribute, $value, $fail) => $value === 'none' || auth()->user()->hasEnabledTwoFactorAuthentication() ?: $fail(__('First switch on two-step sign-in for your own account, on My page.'))],
             'market' => 'boolean',
             'directory' => 'boolean',
             'office' => 'boolean',
@@ -70,7 +73,7 @@ class Site extends Component
             'joining' => 'boolean',
             'choosing' => 'boolean',
         ]);
-        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.office' => $this->office, 'family.news' => $this->news, 'family.voices' => $this->voices, 'family.voices_size' => (int) $this->voices_size, 'family.voices_space' => (int) $this->voices_space, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
+        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.two_step' => $this->two_step, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.office' => $this->office, 'family.news' => $this->news, 'family.voices' => $this->voices, 'family.voices_size' => (int) $this->voices_size, 'family.voices_space' => (int) $this->voices_space, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
     }
 
     /** @return array<string, string> */

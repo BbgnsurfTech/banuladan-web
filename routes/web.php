@@ -30,6 +30,7 @@ use App\Livewire\ShowShop;
 use App\Livewire\ShowVoice;
 use App\Livewire\Skills;
 use App\Livewire\SuggestChange;
+use App\Livewire\TwoStep;
 use App\Livewire\VoiceList;
 use App\Livewire\Waiting;
 use App\Models\Person;
@@ -74,6 +75,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::livewire('/waiting', Waiting::class)->middleware('auth')->name('waiting');
+// Outside the pages for members, because someone who has to switch it on is sent here from them.
+Route::livewire('/two-step', TwoStep::class)->middleware('auth')->name('two-step');
 
 // Names of relatives are for members only.
 Route::middleware(['auth', MembersOnly::class])->group(function () {
