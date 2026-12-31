@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\Trade;
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\InMarket;
+use App\Livewire\Concerns\Tells;
 use App\Models\Shop;
 use App\Models\Ware;
 use App\Support\Pictures;
@@ -19,7 +20,7 @@ use RuntimeException;
 /** A member writes an advert, and adds what they sell or do. */
 class EditShop extends Component
 {
-    use AsksPhone, InMarket, WithFileUploads;
+    use AsksPhone, InMarket, Tells, WithFileUploads;
 
     #[Locked]
     public ?Shop $shop = null;
@@ -43,11 +44,6 @@ class EditShop extends Component
     /** Counts what was saved, so that the picture boxes start empty again. */
     #[Locked]
     public int $round = 0;
-
-    public function boot(): void
-    {
-        $this->done = '';
-    }
 
     public function mount(): void
     {
@@ -119,6 +115,7 @@ class EditShop extends Component
     {
         Pictures::erase($this->shop->picture);
         $this->shop->update(['picture' => null]);
+        $this->done = __('The picture is removed.');
         $this->round++;
     }
 
@@ -162,6 +159,7 @@ class EditShop extends Component
     {
         $this->find($id)->delete();
         $this->clearWare();
+        $this->done = __('Deleted.');
     }
 
     public function clearWare(): void
@@ -175,11 +173,13 @@ class EditShop extends Component
     public function setOpen(bool $open): void
     {
         $this->shop->update(['open' => $open]);
+        $this->done = $open ? __('The advert is in the market again.') : __('The advert is hidden. Only you see it.');
     }
 
     public function delete()
     {
         $this->shop->delete();
+        $this->sayNext(__('Your advert is deleted.'));
 
         return $this->redirectRoute('market');
     }

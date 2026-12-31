@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\SlowsDown;
+use App\Livewire\Concerns\Tells;
 use App\Models\Claim;
 use App\Models\User;
 use App\Notifications\FamilyMail;
@@ -15,7 +16,7 @@ use Livewire\Component;
 /** For a relative without an invitation. No name in the record is shown before a custodian says yes. */
 class Join extends Component
 {
-    use AsksPhone, SlowsDown;
+    use AsksPhone, SlowsDown, Tells;
 
     public string $full_name = '';
 
@@ -67,6 +68,8 @@ class Join extends Component
         self::tellDeciders();
         Auth::login($user);
         session()->regenerate();
+
+        $this->sayNext(__('Your request is sent. Now press the link in the email that we sent you.'));
 
         return $this->redirectRoute('waiting');
     }

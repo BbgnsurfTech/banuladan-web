@@ -14,6 +14,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
+    <x-teller />
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
     <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false">
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">

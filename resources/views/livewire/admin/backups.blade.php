@@ -26,7 +26,7 @@
                 </div>
                 @if ($chosen === $backup['name'])
                     <div class="mt-5 grid items-start gap-8 border-t border-line pt-5 md:grid-cols-2">
-                        <form method="post" action="{{ route('admin.backups.download', $backup['name']) }}" class="space-y-3">
+                        <form data-quiet method="post" action="{{ route('admin.backups.download', $backup['name']) }}" class="space-y-3">
                             @csrf
                             <h3 class="font-semibold">{{ __('Download') }}</h3>
                             <x-input name="password" id="download-password" type="password" :label="__('Your password')" autocomplete="current-password" required />

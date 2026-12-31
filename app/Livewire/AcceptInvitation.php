@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Role;
+use App\Livewire\Concerns\Tells;
 use App\Models\Custodian;
 use App\Models\Invitation;
 use App\Models\User;
@@ -14,6 +15,8 @@ use Livewire\Component;
 
 class AcceptInvitation extends Component
 {
+    use Tells;
+
     #[Locked]
     public string $token = '';
 
@@ -64,6 +67,8 @@ class AcceptInvitation extends Component
         rescue(fn () => $user->sendEmailVerificationNotification());
         Auth::login($user);
         session()->regenerate();
+
+        $this->sayNext(__('Welcome. Your account is open.'));
 
         return $this->redirectRoute('me');
     }

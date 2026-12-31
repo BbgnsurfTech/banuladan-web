@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\InMarket;
 use App\Livewire\Concerns\SlowsDown;
+use App\Livewire\Concerns\Tells;
 use App\Models\Shop;
 use App\Models\ShopQuestion;
 use App\Notifications\FamilyMail;
@@ -13,7 +14,7 @@ use Livewire\Component;
 
 class ShowShop extends Component
 {
-    use InMarket, SlowsDown;
+    use InMarket, SlowsDown, Tells;
 
     #[Locked]
     public Shop $shop;
@@ -26,11 +27,6 @@ class ShowShop extends Component
     public string $reason = '';
 
     public string $done = '';
-
-    public function boot(): void
-    {
-        $this->done = '';
-    }
 
     public function hydrate(): void
     {
@@ -79,6 +75,7 @@ class ShowShop extends Component
         $question = $this->shop->questions()->with('user')->findOrFail($id);
         $question->update(['answer' => $this->answer[$id]]);
         unset($this->answer[$id]);
+        $this->done = __('Your answer is on the page.');
 
         if (config('family.notify.market') && $question->user->isMember()) {
             $shop = $this->shop;
@@ -97,6 +94,7 @@ class ShowShop extends Component
         $question = $this->shop->questions()->findOrFail($id);
         abort_unless($this->mayRemove($question), 403);
         $question->delete();
+        $this->done = __('The question is deleted.');
     }
 
     public function takeDown(): void
@@ -106,6 +104,7 @@ class ShowShop extends Component
         $this->validate(['reason' => 'required|string|max:250'], ['reason.required' => __('Write a short reason. The seller reads it.')]);
         $this->shop->update(['stopped_at' => now(), 'stopped_by_id' => auth()->id(), 'stopped_because' => $this->reason]);
         $this->reset('reason');
+        $this->done = __('The advert is taken down. The seller can read your reason.');
         $shop = $this->shop;
         FamilyMail::deliver($shop->user, fn () => [
             'subject' => __('Your advert was taken down'),
@@ -120,6 +119,7 @@ class ShowShop extends Component
     {
         abort_unless($this->shop->caredForBy(auth()->user()), 403);
         $this->shop->update(['stopped_at' => null, 'stopped_by_id' => null, 'stopped_because' => null]);
+        $this->done = __('The advert is in the market again.');
     }
 
     private function mayRemove(ShopQuestion $question): bool

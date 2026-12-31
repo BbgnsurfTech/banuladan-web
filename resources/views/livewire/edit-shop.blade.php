@@ -9,7 +9,7 @@
 <x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-8">
-    <p role="status" class="note empty:hidden">{{ $done }}</p>
+    <p class="note empty:hidden">{{ $done }}</p>
     @if ($shop?->stopped_at)
         <div class="rounded-xl border-[1.5px] border-clay p-5">
             <p class="font-semibold">{{ __('This advert was taken down. Members do not see it.') }}</p>

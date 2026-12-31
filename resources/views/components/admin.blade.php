@@ -18,8 +18,8 @@
         @if ($intro) <p class="mt-3 max-w-2xl text-lg text-soft">{{ $intro }}</p> @endif
         @php($topic = ['admin.overview' => 'start', 'admin.access' => 'custodian', 'admin.email' => 'email', 'admin.list' => 'list', 'admin.backups' => 'backup', 'admin.updates' => 'update'][array_search($title, $pages, true) ?: 'admin.overview'] ?? null)
         @if ($topic) <p class="mt-1"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#{{ $topic }}">{{ __('Read how to do this') }}</a></p> @endif
-        <div role="status">@if ($done) <p class="note mt-5 font-semibold">{{ $done }}</p> @endif</div>
-        <div role="alert">@if ($problem) <p class="mt-5 rounded-lg border-2 border-hot p-4 wrap-anywhere">{{ $problem }}</p> @endif</div>
+        <div>@if ($done) <p class="note mt-5 font-semibold">{{ $done }}</p> @endif</div>
+        <div>@if ($problem) <p class="mt-5 rounded-lg border-2 border-hot p-4 wrap-anywhere">{{ $problem }}</p> @endif</div>
         <div class="mt-8">{{ $slot }}</div>
     </div>
 </div>

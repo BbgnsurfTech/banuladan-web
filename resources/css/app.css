@@ -39,6 +39,9 @@
     h1 { @apply text-4xl sm:text-5xl; }
     h2 { @apply text-2xl; }
     :is(h1, h2):lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; }
+    .teller-done { @apply font-display text-2xl font-bold; }
+    .teller-done:lang(ha) { font-family: "Noto Sans", sans-serif; font-weight: 600; }
+    .teller-done:lang(ha-Arab) { font-family: "Alkalami", "Harmattan", sans-serif; font-weight: 400; }
     :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; }
 
     /* Ajami: right to left, in Nigerian Arabic-script typefaces that carry every Hausa letter. */
@@ -57,6 +60,22 @@
     .facts dd { @apply -mt-3 wrap-anywhere; }
     .card { @apply rounded-xl border-[1.5px] border-line bg-page p-5 sm:p-6; }
     .panel { @apply rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page p-5 sm:p-7; }
+    /* The middle of the page: the site is working, it worked, or it did not. */
+    .teller-card { @apply fixed top-1/2 right-auto bottom-auto left-1/2 flex w-[min(24rem,calc(100vw-2rem))] -translate-1/2 flex-col items-center gap-3 rounded-2xl border-t-[6px] border-clay bg-page p-6 text-center text-ink shadow-2xl; }
+    dialog.teller-card:not([open]) { display: none; }
+    .teller-ring { @apply relative grid size-28 place-items-center; }
+    .teller-ring::after { @apply absolute inset-0 rounded-full border-[5px] border-tint border-t-hot content-['']; animation: teller-turn 1s linear infinite; }
+    .teller-mark { @apply size-16 shrink-0; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .teller-mark path { stroke-dasharray: 40; animation: teller-draw .45s .1s ease-out backwards; }
+    .teller-bar { @apply fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-clay/40; }
+    .teller-bar::after { @apply absolute inset-y-0 w-1/3 bg-hot content-['']; animation: teller-slide 1.1s ease-in-out infinite alternate; }
+    @keyframes teller-turn { to { transform: rotate(1turn); } }
+    @keyframes teller-draw { from { stroke-dashoffset: 40; } }
+    @keyframes teller-slide { from { left: 0; } to { left: 66.7%; } }
+    @media (prefers-reduced-motion: reduce) {
+        .teller-ring::after { animation-duration: 4s; }
+        .teller-mark path, .teller-bar::after { animation: none; }
+    }
     .note { @apply rounded-lg bg-tint p-4; }
     .error { @apply mt-1 text-alert; }
     .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }

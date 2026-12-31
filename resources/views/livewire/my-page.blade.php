@@ -61,7 +61,6 @@
                     <button class="button disabled:opacity-60" :disabled="busy" @if (! $face) x-show="photo" x-cloak @endif><span x-show="! busy">{{ __('Save my picture') }}</span><span x-show="busy" x-cloak>{{ __('Working on it') }}</span></button>
                     <button type="button" class="link min-h-11 cursor-pointer" x-show="photo" x-cloak @click="stop()">{{ __('Cancel') }}</button>
                     @if ($face) <button type="button" class="link min-h-11 cursor-pointer" x-show="! photo" wire:click="removePicture" wire:confirm="{{ __('Remove your picture?') }}">{{ __('Remove my picture') }}</button> @endif
-                    <span role="status">{{ in_array(session('status'), [__('Your picture is saved.'), __('Your picture is removed.')], true) ? session('status') : '' }}</span>
                 </div>
             </form>
         </div>
@@ -86,7 +85,6 @@
         @endif
         <div class="flex flex-wrap items-center gap-4">
             <button class="button">{{ __('Save') }}</button>
-            <span role="status">{{ session('status') === __('Saved.') ? session('status') : '' }}</span>
         </div>
     </form>
 
@@ -109,7 +107,6 @@
 <div class="space-y-6">
     <section class="card">
         <h2>{{ __('Change my password') }}</h2>
-        @if (session('status') === 'password-updated') <p class="note mt-3" role="status">{{ __('Your password was changed.') }}</p> @endif
         @if ($errors->updatePassword->any()) <p class="error" role="alert">{{ $errors->updatePassword->first() }}</p> @endif
         <form method="post" action="{{ route('user-password.update') }}" class="mt-4 max-w-md space-y-5">
             @csrf @method('put')

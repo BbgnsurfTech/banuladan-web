@@ -26,7 +26,8 @@ class UpdateSite extends Component
     {
         $this->try(function () {
             Updates::check();
-            $this->done = Updates::available() ? '' : __('This site has the newest version.');
+            $new = Updates::available();
+            $this->done = $new ? __('Version :version is ready to install.', ['version' => $new['version']]) : __('This site has the newest version.');
         });
     }
 
@@ -35,6 +36,10 @@ class UpdateSite extends Component
     {
         return $this->try(function () {
             $this->obstacles = Updates::obstacles(request()->getSchemeAndHttpHost());
+
+            if ($this->obstacles) {
+                $this->say(__('The update cannot start:').' '.implode(' ', $this->obstacles), false);
+            }
 
             return ! $this->obstacles;
         });

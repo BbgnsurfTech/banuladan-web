@@ -87,7 +87,7 @@
                 <button class="button">{{ __('Ask') }}</button>
             </form>
         @endif
-        <p role="status" class="mt-3 empty:hidden">{{ $done }}</p>
+        <p class="mt-3 empty:hidden">{{ $done }}</p>
     </section>
 </div>
 <div class="space-y-6">

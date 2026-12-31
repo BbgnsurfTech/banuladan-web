@@ -106,6 +106,7 @@ class Access extends Component
         $this->validate(['called' => 'required|string|max:255']);
         $user->update(['name' => $this->called]);
         $this->startJoining(null);
+        $this->done = __('Saved.');
     }
 
     public function sortBy(string $column): void
@@ -144,12 +145,14 @@ class Access extends Component
             Invitation::where('person_id', $person->id)->delete();
         });
         $this->startJoining(null);
+        $this->done = __('The account is joined to :name.', ['name' => $person->displayName()]);
     }
 
     public function removeName(int $id): void
     {
         User::findOrFail($id)->forceFill(['person_id' => null])->save();
         $this->startJoining(null);
+        $this->done = __('The account is no longer joined to a name.');
     }
 
     /** Someone who has no account yet can be given a task at once. It starts when they open the link. */
@@ -172,11 +175,13 @@ class Access extends Component
         $this->messages = Invitation::messages($this->link, $person, Role::from($this->task), $head);
         $this->emailed = $this->email !== '' && Invitation::send($this->email, $this->link);
         $this->reset('guest', 'email', 'house');
+        $this->say($this->emailed ? __('The invitation was emailed. You can also send the message yourself.') : __('The invitation is ready. Now send the message to them.'));
     }
 
     public function cancelInvitation(int $id): void
     {
         Invitation::whereKey($id)->delete();
+        $this->done = __('The invitation is cancelled. Its link no longer works.');
     }
 
     public function updated(string $property): void
@@ -198,6 +203,7 @@ class Access extends Component
         $user = $this->someoneElse($id);
         $user->role = Role::from($role);
         $user->save();
+        $this->done = __('Saved.');
     }
 
     public function addHouse(int $id): void
@@ -206,11 +212,13 @@ class Access extends Component
         $person = Person::findOrFail($this->head[$id] ?? 0);
         Custodian::firstOrCreate(['user_id' => $user->id, 'head_person_id' => $person->id]);
         $this->head[$id] = null;
+        $this->done = __('Saved.');
     }
 
     public function removeHouse(int $id): void
     {
         Custodian::findOrFail($id)->delete();
+        $this->done = __('Saved.');
     }
 
     public function setAccess(int $id, bool $on): void
@@ -219,6 +227,7 @@ class Access extends Component
         // Someone who asks to join is first matched to a name, so that nobody comes in unseen.
         abort_if($on && $user->waits(), 422);
         $user->forceFill(['approved_at' => $on ? now() : null])->save();
+        $this->done = $on ? __(':name can come in now.', ['name' => $user->name]) : __(':name can no longer come in.', ['name' => $user->name]);
     }
 
     /** Nobody changes their own access, so there is always an administrator left. */

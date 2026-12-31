@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\Role;
 use App\Livewire\Concerns\SlowsDown;
+use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
 use App\Models\Person;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Livewire\Component;
 
 class SuggestChange extends Component
 {
-    use SlowsDown;
+    use SlowsDown, Tells;
 
     #[Locked]
     public Person $person;
@@ -73,6 +74,7 @@ class SuggestChange extends Component
         $this->tellCustodians();
         $this->reset('name', 'sex', 'other', 'wrong', 'note');
         $this->sent = true;
+        $this->say(__('Thank you. Your suggestion was sent. You can follow it on your page.'));
     }
 
     /** Goes to the custodians of this house. If nobody looks after it yet, to the administrators. */

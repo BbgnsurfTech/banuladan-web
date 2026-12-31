@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\LivingStatus;
+use App\Livewire\Concerns\Tells;
 use App\Models\Invitation;
 use App\Models\Person;
 use App\Models\User;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class ShowPerson extends Component
 {
+    use Tells;
+
     #[Locked]
     public Person $person;
 
@@ -34,12 +37,14 @@ class ShowPerson extends Component
         $this->link = Invitation::issue($this->person, auth()->user(), $this->email ?: null);
         $this->messages = Invitation::messages($this->link, $this->person);
         $this->emailed = $this->email !== '' && Invitation::send($this->email, $this->link);
+        $this->say($this->emailed ? __('The invitation was emailed. You can also send the message yourself.') : __('The invitation is ready. Now send the message to them.'));
     }
 
     public function setHidden(bool $hidden): void
     {
         abort_unless(auth()->user()->caresFor($this->person), 403);
         $this->person->update(['name_hidden' => $hidden]);
+        $this->say($hidden ? __('The name is hidden from other members.') : __('Members can see the name again.'));
     }
 
     /** For a picture that does not belong on a family site. Only those who can see it can take it away. */
@@ -48,6 +53,7 @@ class ShowPerson extends Component
         abort_unless(auth()->user()->caresFor($this->person) && app(Pictures::class)->of($this->person), 403);
         Pictures::remove($this->person->user);
         app()->forgetInstance(Pictures::class);
+        $this->say(__('The picture is removed.'));
     }
 
     private function canInvite(): bool

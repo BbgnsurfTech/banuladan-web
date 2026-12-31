@@ -340,7 +340,7 @@ class AdminTest extends TestCase
         Livewire::test(FrontPageEditor::class)->set('texts.title.en', 'Welcome')->set('lang', 'ha')->call('translate')
             ->assertSet('problem', '')->assertSet('texts.title.ha', 'Barka')
             ->call('addStep')->call('save')->assertSee('at least an English version')
-            ->set('story.0.title.en', 'Start')->set('story.0.text.en', 'Long ago')->call('save')->assertSee('Saved.');
+            ->set('story.0.title.en', 'Start')->set('story.0.text.en', 'Long ago')->call('save')->assertSee('Saved.')->assertDispatched('told', text: 'Saved.', good: true);
         $this->assertStringContainsString('Welcome', $sent[0]);
         $this->assertStringNotContainsString('Musa', $sent[0]);
         $this->get('/')->assertSee('Welcome')->assertSee('Long ago');

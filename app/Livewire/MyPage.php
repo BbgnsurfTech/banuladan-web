@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\Audience;
 use App\Enums\Role;
 use App\Livewire\Concerns\AsksPhone;
+use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
 use App\Models\Person;
 use App\Models\Profile;
@@ -20,7 +21,7 @@ use RuntimeException;
 /** What a member tells about themselves, and who may see it. */
 class MyPage extends Component
 {
-    use AsksPhone, WithFileUploads;
+    use AsksPhone, Tells, WithFileUploads;
 
     /** The browser sends a small square that the member cut out of their photo. */
     public $picture = null;
@@ -70,7 +71,7 @@ class MyPage extends Component
         if ($person = auth()->user()->person) {
             $person->update(['name_hidden' => $this->hidden]);
         }
-        session()->now('status', __('Saved.'));
+        $this->say(__('Saved.'));
     }
 
     /** Saves a new picture, or only who sees the one that is there. */
@@ -98,7 +99,7 @@ class MyPage extends Component
             $this->reset('picture');
         }
         $user->refresh();
-        session()->now('status', __('Your picture is saved.'));
+        $this->say(__('Your picture is saved.'));
     }
 
     public function removePicture(): void
@@ -106,7 +107,7 @@ class MyPage extends Component
         Pictures::remove(auth()->user());
         $this->reset('picture', 'picture_for');
         auth()->user()->refresh();
-        session()->now('status', __('Your picture is removed.'));
+        $this->say(__('Your picture is removed.'));
     }
 
     /** Removes the login and everything the member told about themselves. The name stays in the family record. */
@@ -116,15 +117,14 @@ class MyPage extends Component
         $user = auth()->user();
 
         if ($user->isAdmin() && User::where('role', Role::Admin)->whereNotNull('approved_at')->count() < 2) {
-            $this->addError('delete_password', __('You are the only administrator. Choose another one first.'));
-
-            return null;
+            throw ValidationException::withMessages(['delete_password' => __('You are the only administrator. Choose another one first.')]);
         }
 
         Auth::logout();
         $user->delete();
         session()->invalidate();
         session()->regenerateToken();
+        $this->sayNext(__('Your account is deleted.'));
 
         return $this->redirectRoute('home');
     }

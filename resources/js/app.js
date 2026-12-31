@@ -1,5 +1,92 @@
 // Draws the lines between a name and its children, and keeps the open part of the tree in sight.
 document.addEventListener('alpine:init', () => {
+    // The logo with a moving ring while the site works on something, then "Done" or what went wrong.
+    window.Alpine.data('teller', (words) => ({
+        busy: 0,
+        slow: false,
+        long: false,
+        quick: false,
+        good: false,
+        reload: false,
+        text: '',
+        leaving: false,
+        timers: [],
+        init() {
+            // Looking around only shows a thin line. The update page shows its own steps.
+            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'clearWare', 'addStep', 'removeStep', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
+            const silent = ['prepare', 'backup', 'fetch'];
+            window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
+                const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));
+                const heavy = names.some((name) => !name.startsWith('$') && !light.includes(name));
+                let sent = false;
+                onSend(() => {
+                    if (!names.length) return;
+                    sent = true;
+                    heavy ? this.start() : this.line();
+                });
+                onFinish(() => {
+                    if (sent) heavy ? this.stop() : this.line(false);
+                });
+            });
+            window.Livewire.interceptRequest(({ onError, onFailure, onRedirect }) => {
+                onRedirect(() => { this.leaving = true; });
+                onError(({ response, preventDefault }) => {
+                    if (words.debug && response.status >= 500 && response.status !== 503) return;
+                    preventDefault();
+                    this.reload = [403, 404, 419].includes(response.status);
+                    this.tell(words.errors[response.status] ?? words.broken, false);
+                });
+                // A request also stops when the reader goes to another page. That is not a problem.
+                onFailure(() => setTimeout(() => this.leaving || this.tell(words.offline, false), 200));
+            });
+            addEventListener('pagehide', () => { this.leaving = true; });
+            document.addEventListener('submit', (event) => {
+                if (event.defaultPrevented || event.target.matches('[data-quiet], [target=_blank]')) return;
+                this.start();
+                this.leaving = true;
+            });
+            if (words.next) this.tell(words.next, true);
+        },
+        start() {
+            this.reset();
+            this.busy++;
+            this.later(() => { this.slow = true; }, 250);
+            this.later(() => { this.long = true; }, 8000);
+        },
+        // While the next page loads, the ring keeps turning.
+        stop() {
+            this.busy = Math.max(0, this.busy - 1);
+            if (this.leaving) this.busy = 1;
+            if (!this.busy) this.slow = this.long = false;
+        },
+        line(on = true) {
+            clearTimeout(this.wait);
+            this.quick = false;
+            if (on) this.wait = setTimeout(() => { this.quick = true; }, 250);
+        },
+        tell(text, good) {
+            const reload = this.reload;
+            this.reset();
+            Object.assign(this, { text, good, reload, busy: 0, slow: false, long: false });
+            if (good) return this.later(() => { this.good = false; }, Math.max(3000, text.length * 75));
+            if (!this.$refs.bad.open) this.$refs.bad.showModal();
+        },
+        // Goes to the first part of the form that was not right.
+        after() {
+            this.reload = false;
+            const wrong = [...document.querySelectorAll('main [aria-invalid=true], main [role=alert], main .error')].find((part) => part.offsetParent && part.textContent + (part.value ?? 'x') !== '' && part.getClientRects().length);
+            wrong?.scrollIntoView({ block: 'center' });
+            if (wrong?.matches('input, select, textarea')) wrong.focus();
+        },
+        later(what, time) {
+            this.timers.push(setTimeout(what, time));
+        },
+        reset() {
+            this.timers.forEach(clearTimeout);
+            Object.assign(this, { timers: [], good: false, slow: false, long: false, reload: false, busy: 0, leaving: false });
+        },
+    }));
+
     window.Alpine.data('familyTree', () => ({
         init() {
             this.watch = new MutationObserver(() => requestAnimationFrame(() => { this.draw(); this.follow(); }));

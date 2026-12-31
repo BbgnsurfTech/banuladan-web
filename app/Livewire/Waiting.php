@@ -3,12 +3,13 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\SlowsDown;
+use App\Livewire\Concerns\Tells;
 use Livewire\Component;
 
 /** What someone sees until a custodian has confirmed who they are. */
 class Waiting extends Component
 {
-    use SlowsDown;
+    use SlowsDown, Tells;
 
     public string $full_name = '';
 
@@ -42,6 +43,7 @@ class Waiting extends Component
         $this->slowDown('join', 10, 'full_name');
         $claim->update([...$data, 'status' => 'waiting', 'answer' => null]);
         Join::tellDeciders();
+        $this->say(__('Your request is sent. A custodian will look at it.'));
     }
 
     public function confirmEmail(): void
@@ -49,6 +51,7 @@ class Waiting extends Component
         $this->slowDown('confirm', 5, 'email');
         rescue(fn () => auth()->user()->sendEmailVerificationNotification());
         $this->sent = true;
+        $this->say(__('Sent. Please look in your spam folder too.'));
     }
 
     public function render()

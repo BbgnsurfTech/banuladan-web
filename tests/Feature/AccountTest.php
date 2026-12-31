@@ -120,7 +120,7 @@ class AccountTest extends TestCase
         $custodian = $this->user(Role::Custodian, null, $this->head);
         $stranger = $this->user(Role::Custodian, null, $this->outsider);
         Livewire::test(Join::class)->set(['full_name' => 'Kande Bala', 'parents' => 'Bala, Ladi', 'email' => 'new@example.com', 'password' => 'a long secret', 'password_confirmation' => 'a long secret', 'adult' => true])
-            ->assertSet('country.phone', 'NG')->set('phone', '0800 000')->call('send')->assertHasErrors('phone')->assertSee('not a valid phone number for Nigeria')
+            ->assertSet('country.phone', 'NG')->set('phone', '0800 000')->call('send')->assertHasErrors('phone')->assertDispatched('told', good: false)->assertSee('not a valid phone number for Nigeria')
             ->set('phone', '07400 123456')->set('country.phone', 'GB')->call('send')->assertHasNoErrors()->assertRedirect('/waiting');
         $user = User::where('email', 'new@example.com')->first();
         $this->assertSame('+44 7400 123456', $user->claim->phone);
@@ -157,7 +157,7 @@ class AccountTest extends TestCase
         $this->actingAs($stranger);
         Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasErrors('claim-'.$claim->id);
         $this->actingAs($custodian);
-        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors()->assertDispatched('requests-counted', count: 0);
+        Livewire::test(Requests::class)->set('record.'.$claim->id, $this->grandchild->id)->call('admit', $claim->id)->assertHasNoErrors()->assertDispatched('requests-counted', count: 0)->assertDispatched('told', text: 'Kande can come in now.', good: true);
         $this->assertSame($this->grandchild->id, $user->fresh()->person_id);
         $this->actingAs($user->fresh())->get('/people')->assertOk()->assertSee('Musa');
     }
