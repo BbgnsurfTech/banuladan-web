@@ -87,6 +87,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
             Route::livewire('/men-and-women', Admin\MenAndWomen::class)->name('men-and-women');
+            Route::livewire('/removed', Admin\Removed::class)->name('removed');
             Route::livewire('/email', Admin\Email::class)->name('email');
             Route::livewire('/notifications', Admin\Notifications::class)->name('notifications');
             Route::livewire('/ai', Admin\Ai::class)->name('ai');

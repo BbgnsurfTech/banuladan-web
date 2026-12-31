@@ -11,6 +11,7 @@ use App\Models\Talent;
 use App\Models\User;
 use App\Support\Kinship;
 use App\Support\Pictures;
+use App\Support\Removal;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -66,6 +67,17 @@ class ShowPerson extends Component
         $this->say(__('Removed.'));
     }
 
+    /** For someone who was added by mistake. It can be undone under Administration, Removed people. */
+    public function remove()
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+        $name = $this->person->displayName();
+        Removal::remove($this->person);
+        $this->sayNext(__(':name is removed. You can put them back here.', ['name' => $name]));
+
+        return $this->redirectRoute('admin.removed');
+    }
+
     private function canInvite(): bool
     {
         return auth()->user()->caresFor($this->person) && $this->person->living_status !== LivingStatus::Late
@@ -89,6 +101,7 @@ class ShowPerson extends Component
             'talents' => config('family.directory') && ! $concealed && $this->person->user ? Talent::seenBy($viewer)->where('user_id', $this->person->user->id)->inOrder()->get()->groupBy('kind') : collect(),
             'cares' => $viewer->caresFor($this->person),
             'draft' => ! $concealed && Draft::where('user_id', $viewer->id)->where('form', 'suggest-'.$this->person->id)->exists(),
+            'hindrances' => $viewer->isAdmin() ? Removal::hindrances($this->person) : null,
             'canInvite' => $this->canInvite(),
         ])->title($this->person->displayName());
     }

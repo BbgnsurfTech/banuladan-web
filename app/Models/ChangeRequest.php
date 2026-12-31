@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LivingStatus;
 use App\Support\Kinship;
+use App\Support\Removal;
 use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -71,7 +72,7 @@ class ChangeRequest extends Model
 
     public static function nameOf(array $one): string
     {
-        return self::known($one)?->displayName() ?? $one['name'] ?? '';
+        return self::known($one)?->displayName() ?? $one['name'] ?? (isset($one['person_id']) ? Removal::nameOf((int) $one['person_id']) : '');
     }
 
     private static function list(array $people): string
@@ -109,7 +110,7 @@ class ChangeRequest extends Model
 
             return $this->kind === 'child' ? __('Add children: :names', ['names' => $names]) : __('Add husbands or wives: :names', ['names' => $names]);
         }
-        $name = $this->other()?->displayName() ?? $this->details['name'] ?? '';
+        $name = self::nameOf($this->details ?? []);
 
         return match ($this->kind) {
             'name' => __('Change the name to :name', ['name' => $name]),
@@ -194,7 +195,7 @@ class ChangeRequest extends Model
         }
 
         $person = Person::create([
-            'record_no' => max(self::FIRST_NEW_RECORD - 1, (int) Person::max('record_no')) + 1,
+            'record_no' => max(self::FIRST_NEW_RECORD - 1, (int) Person::max('record_no'), Removal::highestNumber()) + 1,
             'name' => $one['name'],
             'sex' => $one['sex'] ?? $sex,
             'position' => (int) Person::max('position') + 1,

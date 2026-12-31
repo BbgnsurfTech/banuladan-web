@@ -163,6 +163,11 @@ class HowTo
                 __('Read what the site found. Correct the file if it asks you to.'),
                 __('Press {Import it}. A backup is made first.'),
             ]],
+            'remove' => ['title' => __('Remove someone who was added by mistake'), 'page' => 'admin.removed', 'steps' => [
+                __('Open the page of the person. At the end, under {For administrators}, press {Remove this person}.'),
+                __('If the button is not there, the page says what to do first. A person with children, a marriage or an account cannot be removed.'),
+                __('If it was a mistake, open {Removed people} and press {Put back}.'),
+            ]],
             'sexes' => ['title' => __('Mark men and women from a list'), 'page' => 'admin.men-and-women', 'steps' => [
                 __('Open {Men and women}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
                 __('Read how many people will be marked, and who stays as they are.'),

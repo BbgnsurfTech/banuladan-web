@@ -14,19 +14,25 @@ use App\Livewire\Admin\FamilyList;
 use App\Livewire\Admin\FrontPageEditor;
 use App\Livewire\Admin\MenAndWomen;
 use App\Livewire\Admin\Notifications;
+use App\Livewire\Admin\Removed;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
 use App\Livewire\Join;
+use App\Livewire\ShowPerson;
+use App\Models\ChangeRequest;
+use App\Models\Citation;
 use App\Models\Claim;
 use App\Models\Invitation;
 use App\Models\Marriage;
 use App\Models\ParentLink;
 use App\Models\Person;
+use App\Models\Source;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use App\Support\Assistant;
 use App\Support\Backup;
 use App\Support\Pictures;
+use App\Support\Removal;
 use App\Support\Settings;
 use App\Support\Swap;
 use App\Support\Updates;
@@ -52,7 +58,7 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/men-and-women', '/email', '/notifications', '/ai', '/backups', '/updates'];
+    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/men-and-women', '/removed', '/email', '/notifications', '/ai', '/backups', '/updates'];
 
     private User $admin;
 
@@ -108,7 +114,7 @@ class AdminTest extends TestCase
                 $this->get('/admin'.$page)->assertForbidden();
             }
             $this->get('/people')->assertDontSee('/admin');
-            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Site::class, UpdateSite::class] as $part) {
+            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Removed::class, Site::class, UpdateSite::class] as $part) {
                 Livewire::test($part)->assertForbidden();
             }
             $this->post('/admin/updates')->assertForbidden();
@@ -359,6 +365,72 @@ class AdminTest extends TestCase
         $this->assertSame(['m', 'f', 'm'], [$wrong->fresh()->sex, $ladi->fresh()->sex, $child->fresh()->sex]);
         $page->call('takeBack', 'Something else')->assertNotFound();
         Livewire::test(MenAndWomen::class)->set('file', $file("11,Talle,x,\n12,Ladi,f,\n12,Ladi,f,\n"))->call('check')->assertSee('Please correct these first')->assertSee('Line 2')->assertSee('Line 4')->assertDontSee('Mark them');
+    }
+
+    public function test_someone_added_by_mistake_is_removed_and_put_back(): void
+    {
+        $person = Person::create(['record_no' => 100001, 'name' => 'Extra Sani', 'sex' => 'm', 'position' => 3]);
+        $twin = Person::create(['record_no' => 4, 'name' => 'Sani', 'position' => 4, 'possible_duplicate_of_id' => $person->id]);
+        ParentLink::create(['child_id' => $person->id, 'parent_id' => $this->head->id, 'role' => 'father', 'confidence' => 'confirmed']);
+        $person->names()->create(['kind' => 'nickname', 'name' => 'Dogo']);
+        $person->refreshSearchText();
+        $source = Source::create(['title' => 'Example']);
+        $person->citations()->create(['source_id' => $source->id, 'about' => 'record']);
+        $old = ChangeRequest::create(['person_id' => $person->id, 'kind' => 'sex', 'details' => ['sex' => 'm'], 'status' => 'approved', 'decided_by_id' => $this->admin->id]);
+        $about = ChangeRequest::create(['person_id' => $this->head->id, 'kind' => 'unlink', 'details' => ['person_id' => $person->id], 'status' => 'approved']);
+        $before = Person::find($person->id)->getAttributes();
+
+        $this->actingAs($this->user(Role::Custodian));
+        Livewire::test(ShowPerson::class, ['person' => $person])->assertDontSee('Remove this person')->call('remove')->assertForbidden();
+        $this->actingAs($this->admin);
+
+        $this->get(route('people.show', $person))->assertOk();
+        Livewire::test(ShowPerson::class, ['person' => $person])->assertSee('Remove this person')->call('remove')->assertRedirect(route('admin.removed'));
+        $this->assertNull(Person::find($person->id));
+        $this->assertSame([0, 0, 0], [ParentLink::count(), Citation::count(), ChangeRequest::where('person_id', $person->id)->count()]);
+        $this->assertNull($twin->fresh()->possible_duplicate_of_id);
+        $this->assertSame('Remove the link to Extra Sani', $about->fresh()->summary());
+        $this->get(route('people.show', $person))->assertNotFound();
+
+        // The number is not given to anyone else in the meantime.
+        ChangeRequest::create(['person_id' => $this->child->id, 'kind' => 'child', 'details' => ['name' => 'New One'], 'status' => 'waiting'])->approve($this->admin);
+        $this->assertSame(100002, Person::where('name', 'New One')->sole()->record_no);
+
+        $row = Removal::removed()->sole()->id;
+        Livewire::test(Removed::class)->assertSee('Extra Sani')->call('putBack', $row)->assertSee('Extra Sani is in the record again.')->assertSee('Nobody has been removed');
+        $after = Person::find($person->id);
+        $keep = fn (array $values) => array_diff_key($values, ['created_at' => 1, 'updated_at' => 1]);
+        $this->assertEquals($keep($before), $keep($after->getAttributes()));
+        $this->assertSame([$this->head->id], $after->parents->pluck('id')->all());
+        $this->assertSame(['Dogo'], $after->names->pluck('name')->all());
+        $this->assertSame(1, $after->citations()->count());
+        $this->assertEquals($old->fresh()->details, ['sex' => 'm']);
+        $this->assertSame($person->id, $twin->fresh()->possible_duplicate_of_id);
+        Livewire::test(Removed::class)->call('putBack', $row)->assertNotFound();
+
+        // It works a second time, also when the parent has gone since.
+        Removal::remove($after);
+        ParentLink::where('parent_id', $this->head->id)->delete();
+        Person::whereKey($this->head->id)->delete();
+        $this->assertSame([], Removal::putBack(Removal::removed()->sole()->id)->parents->all());
+    }
+
+    public function test_someone_with_children_a_marriage_or_an_account_is_not_removed(): void
+    {
+        $person = fn (int $no) => Person::create(['record_no' => $no, 'name' => "Person $no", 'position' => $no]);
+        [$parent, $wife, $member, $asked, $waiting, $free] = array_map($person, range(20, 25));
+        ParentLink::create(['child_id' => $this->child->id, 'parent_id' => $parent->id, 'confidence' => 'likely']);
+        Marriage::between($this->head, $wife, ['confidence' => 'likely']);
+        $this->user(Role::Member)->forceFill(['person_id' => $member->id])->save();
+        Claim::create(['user_id' => $this->user(Role::Member)->id, 'full_name' => 'A', 'parents' => 'B', 'person_id' => $asked->id]);
+        ChangeRequest::create(['person_id' => $this->head->id, 'kind' => 'child', 'details' => ['people' => [['name' => 'X'], ['person_id' => $waiting->id]]], 'status' => 'waiting']);
+
+        foreach ([$parent, $wife, $member, $asked, $waiting] as $one) {
+            Livewire::test(ShowPerson::class, ['person' => $one])->assertSee('Why can this person not be removed?')->assertDontSee('Remove this person')->call('remove')->assertHasErrors('removal');
+            $this->assertCount(1, Removal::hindrances($one));
+            $this->assertNotNull($one->fresh());
+        }
+        $this->assertSame([], Removal::hindrances($free));
     }
 
     public function test_the_front_page_is_edited_and_translated(): void

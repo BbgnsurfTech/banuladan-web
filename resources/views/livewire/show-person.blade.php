@@ -126,6 +126,21 @@
             <p class="mt-4"><button class="button-plain" wire:click="setHidden({{ $person->name_hidden ? 'false' : 'true' }})">{{ $person->name_hidden ? __('Show this name to members again') : __('Hide this name from members') }}</button></p>
         </section>
     @endif
+
+    @if ($hindrances !== null)
+        <section class="card">
+            <h2>{{ __('For administrators') }}</h2>
+            @error('removal') <p class="error mt-2" role="alert">{{ $message }}</p> @enderror
+            @if ($hindrances)
+                <details class="mt-2"><summary class="link min-h-11 cursor-pointer py-2">{{ __('Why can this person not be removed?') }}</summary>
+                    <ul class="list-disc space-y-1 ps-5">@foreach ($hindrances as $line) <li>{{ $line }}</li> @endforeach</ul>
+                </details>
+            @else
+                <p class="mt-2 text-soft">{{ __('Only for someone who was added by mistake. You can put them back later.') }}</p>
+                <p class="mt-4"><button class="button-plain text-hot!" wire:click="remove" wire:loading.attr="disabled" wire:confirm="{{ __('Remove :name, record number :number, from the family record? They disappear for everyone. You can put them back under Administration, Removed people.', ['name' => $person->displayName(), 'number' => $person->record_no]) }}">{{ __('Remove this person') }}</button></p>
+            @endif
+        </section>
+    @endif
 </div>
 </div>
 </div>
