@@ -49,7 +49,7 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['', '/access', '/site', '/front-page', '/list', '/email', '/notifications', '/ai', '/backups', '/updates'];
+    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/list', '/email', '/notifications', '/ai', '/backups', '/updates'];
 
     private User $admin;
 

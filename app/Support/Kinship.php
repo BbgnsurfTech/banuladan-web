@@ -75,6 +75,43 @@ class Kinship
         return $this->walk($id, $this->children);
     }
 
+    /** @return array<int, int> how many generations below this person each descendant stands, by the shortest line. The person is 0. */
+    public function generations(int $id): array
+    {
+        $this->load();
+        $depth = [$id => 0];
+        for ($level = [$id], $at = 1; $level; $at++) {
+            $next = [];
+            foreach ($level as $parent) {
+                foreach ($this->children[$parent] ?? [] as $child) {
+                    if (! isset($depth[$child])) {
+                        $depth[$child] = $at;
+                        $next[] = $child;
+                    }
+                }
+            }
+            $level = $next;
+        }
+
+        return $depth;
+    }
+
+    /** @return array<int, int[]> the children of each person who has any */
+    public function families(): array
+    {
+        $this->load();
+
+        return $this->children;
+    }
+
+    /** @return array<int, int[]> the parents of each person who has any */
+    public function origins(): array
+    {
+        $this->load();
+
+        return $this->parents;
+    }
+
     private function walk(int $id, array $links): array
     {
         $seen = [];

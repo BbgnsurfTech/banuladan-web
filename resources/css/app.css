@@ -76,6 +76,34 @@
         .teller-ring::after { animation-duration: 4s; }
         .teller-mark path, .teller-bar::after { animation: none; }
     }
+    /* Charts (resources/views/components/chart.blade.php). The colours are also in App\Support\Analytics. */
+    .chart { --one: light-dark(#008f85, #2aa198); --two: light-dark(#d46f36, #d07040); --none: light-dark(#9fb0ae, #5f7d7a); }
+    [data-colour='one'] { background: var(--one); }
+    [data-colour='two'] { background: var(--two); }
+    [data-colour='none'] { background: var(--none); }
+    .swatch { @apply inline-block size-3 flex-none rounded-sm; }
+    .bars { @apply space-y-2; }
+    .bar-row { @apply grid grid-cols-[minmax(6rem,32%)_minmax(0,1fr)] items-center gap-x-3; }
+    .bar-name { @apply leading-snug wrap-anywhere; }
+    .bar-track { @apply relative flex min-h-8 items-center border-s border-line; }
+    .bar { @apply flex h-5 min-w-0.5 gap-0.5 overflow-hidden rounded-e; }
+    .parts { @apply flex h-9 gap-0.5 overflow-hidden rounded; }
+    .parts i { @apply min-w-1; }
+    .columns-chart { @apply relative ms-10 h-52; }
+    .grid-line { @apply absolute inset-x-0 border-t border-line; }
+    .grid-line > span { @apply absolute end-full me-2 -translate-y-1/2 text-sm text-soft; }
+    .columns-row { @apply absolute inset-0 flex items-stretch gap-0.5; }
+    .column { @apply relative flex flex-1 items-end justify-center hover:bg-tint/60; }
+    .column i { @apply w-full max-w-6 rounded-t; }
+    .columns-names { @apply ms-10 mt-1 flex gap-0.5 text-sm text-soft; }
+    .columns-names span { @apply flex min-w-0 flex-1 justify-center whitespace-nowrap; }
+    .tip { @apply pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-60 -translate-x-1/2 flex-col rounded-lg border border-line bg-page px-3 py-2 text-sm shadow-lg; }
+    .tip > span { @apply flex items-center gap-2; }
+    :is(.bar-track, .column):is(:hover, :focus-visible) > .tip { @apply flex; }
+    .numbers { @apply w-full text-sm; font-variant-numeric: tabular-nums; }
+    .numbers :is(th, td) { @apply border-b border-line px-2 py-1.5 text-end font-normal; }
+    .numbers :is(th, td):first-child { @apply text-start; }
+    .numbers thead th { @apply font-semibold; }
     .note { @apply rounded-lg bg-tint p-4; }
     .error { @apply mt-1 text-alert; }
     .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }

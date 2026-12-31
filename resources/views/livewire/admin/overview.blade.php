@@ -15,6 +15,7 @@
     <h2 class="mt-12">{{ __('What you can do') }}</h2>
     <ul class="mt-4 grid gap-4 sm:grid-cols-2">
         @foreach ([
+            'admin.analytics' => [__('Analytics'), __('Charts of the family and of the use of the site, to save as PDF or Excel.')],
             'admin.access' => [__('Access and custodians'), __('Invite custodians, choose their house, and switch access on or off.')],
             'admin.site' => [__('Site settings'), __('The name of the site, its first language, who may join, and the family market.')],
             'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],

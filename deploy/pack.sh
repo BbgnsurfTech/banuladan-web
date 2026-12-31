@@ -19,6 +19,8 @@ cp -R database/migrations "$site/database/"
 rm -rf "$site/public/index.php" "$site/public/.htaccess" "$site/public/storage" "$site/public/hot"
 # Half of all files, and never used on a site.
 rm -rf "$site"/vendor/anthropic-ai/sdk/{tests,examples,.github,scripts}
+# The report has its own fonts, in resources/fonts. These are 90 MB.
+rm -rf "$site"/vendor/mpdf/mpdf/ttfonts
 
 # The subjects of the commits since the last version, for "What is new".
 last="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)"

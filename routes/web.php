@@ -70,6 +70,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
         Route::redirect('/access', '/admin/access');
         Route::prefix('/admin')->name('admin.')->group(function () {
             Route::livewire('/', Admin\Overview::class)->name('overview');
+            Route::livewire('/analytics', Admin\AnalyticsPage::class)->name('analytics');
             Route::livewire('/access', Admin\Access::class)->name('access');
             Route::livewire('/site', Admin\Site::class)->name('site');
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');

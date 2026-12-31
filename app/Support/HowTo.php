@@ -136,6 +136,12 @@ class HowTo
                 __('Write them on the page {Email} with the password of that mailbox, and press {Save}.'),
                 __('Press {Send me a test} and look in your mailbox.'),
             ], 'note' => __('Without this, people who ask to join cannot confirm their email, and nobody can renew a lost password. Invitation links still work.')],
+            'analytics' => ['title' => __('See the family in charts'), 'page' => 'admin.analytics', 'steps' => [
+                __('Open {Analytics}. It starts with the whole family.'),
+                __('Search a name, or press a house in the charts, to count only that part. The other filters choose sex, living or late, and generations.'),
+                __('Press {Show the numbers} under a chart to read it as a table.'),
+                __('Press {Save as PDF} or {Save as Excel}. The file holds the same charts, with the filters you chose.'),
+            ], 'note' => __('The files hold names of relatives. Share them only within the family.')],
             'backup' => ['title' => __('Make a backup or put one back'), 'page' => 'admin.backups', 'steps' => [
                 __('Open {Backups} and press {Make a backup now}.'),
                 __('Press {Open} beside it, write your password and press {Download}. Keep the file in a safe place outside the site.'),

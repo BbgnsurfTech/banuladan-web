@@ -1,6 +1,6 @@
 @props(['title', 'intro' => null, 'done' => '', 'problem' => ''])
 @php($pages = [
-    'admin.overview' => __('Overview'), 'admin.access' => __('Access and custodians'), 'admin.site' => __('Site settings'), 'admin.front-page' => __('Front page'),
+    'admin.overview' => __('Overview'), 'admin.analytics' => __('Analytics'), 'admin.access' => __('Access and custodians'), 'admin.site' => __('Site settings'), 'admin.front-page' => __('Front page'),
     'admin.email' => __('Email'), 'admin.notifications' => __('Notifications'), 'admin.ai' => __('AI help'), 'admin.list' => __('Import a family list'), 'admin.backups' => __('Backups'), 'admin.updates' => __('Updates'), 'how-to' => __('How to'),
 ])
 <div class="mx-auto grid max-w-page items-start gap-x-12 gap-y-8 px-4 py-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
