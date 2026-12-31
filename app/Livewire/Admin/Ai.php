@@ -28,9 +28,15 @@ class Ai extends Component
 
     public string $problem = '';
 
+    /** Whether members may ask about the family, and how often each of them on one day. */
+    public bool $ask = true;
+
+    public string $ask_limit = '';
+
     public function mount(): void
     {
         $this->fillIn();
+        $this->fill(['ask' => (bool) config('family.ask'), 'ask_limit' => (string) config('family.ask_limit')]);
     }
 
     public function updatedProvider(): void
@@ -62,6 +68,13 @@ class Ai extends Component
         $this->keep(['family.ai.service' => $service, 'family.ai.key' => null, 'family.ai.model' => null]);
         $this->done = __('Saved. The key works.');
         $this->key = '';
+    }
+
+    public function saveAsking(): void
+    {
+        $this->ask_limit = trim($this->ask_limit);
+        $this->validate(['ask' => 'boolean', 'ask_limit' => 'required|integer|min:1|max:500']);
+        $this->keep(['family.ask' => $this->ask, 'family.ask_limit' => (int) $this->ask_limit]);
     }
 
     public function findModels(): void

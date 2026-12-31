@@ -1,5 +1,6 @@
 <x-admin :title="__('AI help')" :intro="__('Connect the site to the AI service you use, with your own key.')" :$done :$problem>
     <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="space-y-8">
         <form wire:submit="save" class="panel space-y-5">
             <p class="wrap-anywhere">@if ($saved) <strong>{{ __('Connected') }}.</strong> <bdi>{{ $saved['name'] }}</bdi>, <bdi dir="ltr">{{ $saved['model'] }}</bdi>. {{ __('The key ends in :end.', ['end' => $saved['end']]) }} @else <strong>{{ __('Not connected') }}.</strong> @endif</p>
             <x-select name="provider" :label="__('AI service')" :options="$names" wire:model.live="provider" />
@@ -21,10 +22,20 @@
                 @if ($chosen) <button type="button" class="button-plain" wire:click="forget" wire:confirm="{{ __('Remove the key from the site?') }}">{{ __('Remove') }}</button> @endif
             </div>
         </form>
+        @if ($saved)
+            <form wire:submit="saveAsking" class="panel space-y-5">
+                <h2>{{ __('Questions from members') }}</h2>
+                <x-tick :label="__('Members can ask about the family')" :help="__('The page is called Ask. The site looks in the record and works out relationships itself. The AI only puts the answer into words.')" wire:model="ask" />
+                <x-input name="ask_limit" type="number" min="1" max="500" :label="__('Questions for each member on one day')" wire:model="ask_limit" inputmode="numeric" required />
+                <button class="button">{{ __('Save') }}</button>
+            </form>
+        @endif
+        </div>
         <section class="card space-y-3">
             <h2>{{ __('Good to know') }}</h2>
             @if ($keys) <p>{{ __('You make the key on') }} <a class="link" href="{{ $keys }}" rel="noopener" target="_blank" dir="ltr">{{ parse_url($keys, PHP_URL_HOST) }}</a>. {{ __('The service charges that account for each use, also for the short test.') }}</p> @endif
-            <p>{{ __('For now the AI only translates your words on the front page, when you press the button there. It gets nothing from the family record.') }}</p>
+            <p>{{ __('The AI translates your words on the front page when you press the button there, and answers members on the page Ask.') }}</p>
+            <p>{{ __('For a question it gets the question, and the names and family links that the site looked up for it. It never gets contact details, dates, who is living, or a hidden name.') }}</p>
             <p>{{ __('The key is stored encrypted and is never shown again. It is only sent to the service you chose.') }}</p>
         </section>
     </div>

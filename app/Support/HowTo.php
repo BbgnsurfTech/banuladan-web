@@ -37,6 +37,10 @@ class HowTo
             }
         }
 
+        if (! Answerer::open()) {
+            unset($parts['members']['topics']['ask']);
+        }
+
         return $parts;
     }
 
@@ -250,6 +254,11 @@ class HowTo
                 __('Choose what should change, and write how you know it.'),
                 __('Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.'),
             ], 'note' => __('What you write is saved as a draft by itself. If you leave the page or press {Keep as a draft}, you can go on later from {My page}.')],
+            'ask' => ['title' => __('Ask a question about the family'), 'page' => 'ask', 'steps' => [
+                __('Open {Ask} and write your question in Hausa, English or Ajami. Write the name of the father too, so that the right person is found.'),
+                __('Press {Ask} and wait. It can take up to a minute.'),
+                __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
+            ], 'note' => __('You can go on asking about the same people. An AI writes the answer and can be wrong, so ask an elder about anything important.')],
             'answer' => ['title' => __('Answer a question about the history'), 'page' => 'records', 'steps' => [
                 __('Open {Records office}. Write a name to see only the questions about that person.'),
                 __('Press the answer that is right. It is saved at once.'),

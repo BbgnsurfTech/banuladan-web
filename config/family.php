@@ -37,6 +37,10 @@ return [
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 
+    // Whether members can ask the AI about the family, once a service is connected, and how often each of them on one day.
+    'ask' => true,
+    'ask_limit' => 20,
+
     // What the family calls its relatives, in its own language. The page shows it next to the English word. Empty means English only.
     'words' => [
         'father' => 'uba', 'mother' => 'uwa',

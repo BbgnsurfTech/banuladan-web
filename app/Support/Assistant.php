@@ -81,7 +81,6 @@ class Assistant
             return [];
         }
         @set_time_limit(300);
-        $service = self::service();
         $names = array_map('strval', array_keys($texts));
         $rules = 'You translate the front page of a family website from '.self::LANGUAGES[$from].' to '.self::LANGUAGES[$to].'. '
             .'Write as a respectful native speaker would, in plain words. Keep every name of a person or place, every number and every placeholder. Add nothing and leave nothing out. '
@@ -94,16 +93,31 @@ class Assistant
             'additionalProperties' => false,
         ];
 
-        $text = $service['provider'] === 'anthropic'
-            ? self::claude($service, $rules, $sent, $schema)
-            : self::chat($service, $rules.' Answer with only a JSON object that has the same keys, and the translations as values.', $sent, 16000, $schema);
-        // Some models put the object between other words.
-        $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
-        if (! is_array($found) || array_diff_key($texts, $found) || array_filter(array_intersect_key($found, $texts), fn ($value) => ! is_string($value))) {
+        $found = self::json($rules, $sent, $schema);
+        if (array_diff_key($texts, $found) || array_filter(array_intersect_key($found, $texts), fn ($value) => ! is_string($value))) {
             throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
         }
 
         return array_intersect_key($found, $texts);
+    }
+
+    /**
+     * One question to the chosen service, answered in a fixed form.
+     *
+     * @return array<string, mixed>
+     */
+    public static function json(string $rules, string $message, array $schema): array
+    {
+        if (! $service = self::service()) {
+            throw new RuntimeException(__('The site is not connected to an AI service.'));
+        }
+        $text = $service['provider'] === 'anthropic'
+            ? self::claude($service, $rules, $message, $schema)
+            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema);
+        // Some models put the object between other words.
+        $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
+
+        return is_array($found) ? $found : throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
     }
 
     private static function claude(array $service, string $rules, string $message, array $schema): string

@@ -80,6 +80,7 @@ class SiteTest extends TestCase
     public function test_every_page_opens_in_every_language(): void
     {
         $this->seed();
+        config(['family.ai.key' => 'k']);
         $user = User::first();
 
         foreach (['en' => 'ltr', 'ha' => 'ltr', 'ha-Arab' => 'rtl'] as $locale => $dir) {
@@ -89,7 +90,7 @@ class SiteTest extends TestCase
             }
             $this->actingAs($user)->post('/language/'.$locale)->assertRedirect();
             $this->assertSame($locale, $user->fresh()->locale);
-            foreach (['/people', '/people/1', '/people/67', '/people/7/suggest', '/tree', '/tree?show=60', '/related?second='.Person::where('record_no', 40)->value('id'), '/me', '/requests', '/records', '/how-to', '/admin', '/admin/access', '/admin/site', '/admin/front-page', '/admin/list', '/admin/questions', '/admin/men-and-women', '/admin/removed', '/admin/email', '/admin/notifications', '/admin/ai', '/admin/backups', '/admin/updates'] as $url) {
+            foreach (['/people', '/people/1', '/people/67', '/people/7/suggest', '/tree', '/tree?show=60', '/related?second='.Person::where('record_no', 40)->value('id'), '/me', '/requests', '/records', '/ask', '/how-to', '/admin', '/admin/access', '/admin/site', '/admin/front-page', '/admin/list', '/admin/questions', '/admin/men-and-women', '/admin/removed', '/admin/email', '/admin/notifications', '/admin/ai', '/admin/backups', '/admin/updates'] as $url) {
                 $this->actingAs($user->fresh())->get($url)->assertOk()->assertSee('lang="'.$locale.'" dir="'.$dir.'"', false);
             }
             auth()->logout();

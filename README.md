@@ -130,6 +130,8 @@ Members write their own work, education and skills on My page (`MyWork`, `Talent
 
 The records office (`/records`) holds the questions that the record cannot answer itself: `RecordQuestion` and `RecordAnswer`. Members answer, and those who decide on the record read the answers and settle the question. A list of questions comes in as a private CSV under Administration (`QuestionList`), with record numbers in braces in place of names, so no names are in the code and hidden names stay hidden.
 
+Members ask about the family in their own words at `/ask`, once an administrator has connected an AI service. The AI only says what it wants to look up (`Answerer`). The site looks it up (`Lookup`) and works out every relationship itself, so any service will do and a hidden name never leaves the site. Keep contact details, dates and who is living out of `Lookup`.
+
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`

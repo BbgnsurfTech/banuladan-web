@@ -32,7 +32,7 @@
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
-                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')]
+                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')] + (App\Support\Answerer::open() ? ['ask' => __('Ask')] : [])
                             + array_filter(['more' => (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
                         @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page))

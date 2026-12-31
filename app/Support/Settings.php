@@ -19,7 +19,7 @@ class Settings
         'family.name', 'family.timezone', 'family.joining', 'family.choosing', 'family.market', 'family.directory', 'family.office', 'family.calling_code', 'family.words', 'app.locale',
         'family.notify.join', 'family.notify.join_roles', 'family.notify.suggestion', 'family.notify.decision', 'family.notify.market', 'family.notify.backup_failed', 'family.notify.update',
         'family.backups.every', 'family.backups.keep',
-        'family.ai.service', 'family.ai.key', 'family.ai.model',
+        'family.ai.service', 'family.ai.key', 'family.ai.model', 'family.ask', 'family.ask_limit',
         'mail.default', 'mail.from.address', 'mail.from.name',
         'mail.mailers.smtp.host', 'mail.mailers.smtp.port', 'mail.mailers.smtp.scheme', 'mail.mailers.smtp.username', 'mail.mailers.smtp.password',
     ];

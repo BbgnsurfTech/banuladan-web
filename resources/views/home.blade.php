@@ -12,6 +12,7 @@
                             <a href="{{ route('tree') }}" class="button">{{ __('Open the family tree') }}</a>
                             <a href="{{ route('people') }}" class="{{ $light }}">{{ __('Find a name') }}</a>
                             <a href="{{ route('related') }}" class="{{ $light }}">{{ __('Compare two relatives') }}</a>
+                            @if (App\Support\Answerer::open()) <a href="{{ route('ask') }}" class="{{ $light }}">{{ __('Ask a question') }}</a> @endif
                         @elseif (auth()->check())
                             <a href="{{ route('waiting') }}" class="button">{{ __('See your request') }}</a>
                         @else
