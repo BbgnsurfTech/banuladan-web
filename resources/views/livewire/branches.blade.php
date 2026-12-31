@@ -19,6 +19,7 @@
             </li>
         @endforeach
     </ul>
+    @if ($root) <x-book :person="$root" class="mt-8 max-w-2xl" :title="__('Family book')" :text="__('The whole family in one book, to print. For one branch or house, open its page.')" /> @endif
     <p class="mt-8 max-w-2xl text-soft">{{ __('The numbers only say how much is written down so far. A branch with few names has not sent its list yet.') }}</p>
 </div>
 </div>

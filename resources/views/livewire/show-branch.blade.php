@@ -55,6 +55,7 @@
         <dt class="text-soft">{{ __('Generations') }}</dt><dd>{{ $generations }}</dd>
         <dt class="text-soft">{{ __('With an account here') }}</dt><dd>{{ number_format($members) }}</dd>
     </dl>
+    <x-book :$person :title="__('Family book')" :text="__('All names of this house on paper, for elders who do not use a phone and for gatherings. The last page has room for what is missing.')" />
     <section class="card">
         <h2>{{ __('Custodians of this house') }}</h2>
         @if ($custodians->isNotEmpty())

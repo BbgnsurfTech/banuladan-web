@@ -142,6 +142,8 @@ The voices of the elders (`/voices`) are `Recording` rows with a sound file in p
 
 The AI helps in the directory of skills in two ways (`SkillHelp`): it turns a need into words that the site looks up, and what a member tells into entries that the member checks. It is never told about any member.
 
+A house can be downloaded as a book to print (`/branches/{record}/book`, `App\Support\Report\Book`). It numbers everyone from the head of the house down. It holds names only, and a hidden name stays hidden in it for every reader, because paper gets passed on.
+
 The privacy page (`/privacy`, `Privacy`) is open to everybody. It says what is kept, so change its text when the site starts to keep something new or sends it elsewhere. A question from it is a `PrivacyRequest`, which stands on Requests until someone answers. A name that was removed can be erased for good under Administration, Removed people: `Removal::erase()` is the only place that takes something out of the change log.
 
 Two-step sign-in (`/two-step`, `TwoStep`) uses Fortify's codes from an app on the phone. Everybody may switch it on, and Site settings can ask it of administrators or of everybody who decides on the record (`MembersOnly` then sends them to that page). There are three ways back after a lost phone: recovery codes, another administrator under Access and custodians, and `php artisan family:two-step-off email` in the terminal. The keys are encrypted with `APP_KEY`, so after moving to a server with another key use that command.

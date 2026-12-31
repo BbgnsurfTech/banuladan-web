@@ -289,6 +289,11 @@ class HowTo
                 __('Press a child to open the page of that house. The way back up is at the top.'),
                 __('On the page of your own house, press {Share news with this house} to write to its people only.'),
             ]],
+            'book' => ['title' => __('Print a family book'), 'page' => 'branches', 'steps' => [
+                __('Open the branch or house. The whole family in one book is at the bottom of {Branches}.'),
+                __('Under {Family book}, press {Download the PDF}, or {In large letters} for an elder.'),
+                __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
+            ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [
                 __('Ask the elder first. Tell them who will hear it, and that it can be deleted whenever they want.'),
                 __('Open {Voices} and press {Add a recording}. Press {Record now} and allow the microphone, or press {Choose a sound file}.'),

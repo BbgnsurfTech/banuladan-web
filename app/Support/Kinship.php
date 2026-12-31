@@ -104,6 +104,14 @@ class Kinship
         return $this->children;
     }
 
+    /** @return array<int, int[]> the husband or wives of each person who has any */
+    public function couples(): array
+    {
+        $this->load();
+
+        return $this->spouses;
+    }
+
     /** @return array<int, int[]> the parents of each person who has any */
     public function origins(): array
     {

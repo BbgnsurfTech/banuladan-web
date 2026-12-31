@@ -16,6 +16,7 @@ class Branches extends Component
 
         return view('livewire.branches', [
             'branches' => $branches,
+            'root' => ($root = Person::has('children')->find($kinship->root())) && ! $root->concealed() ? $root : null,
             'names' => $branches->mapWithKeys(fn (Person $branch) => [$branch->id => count($kinship->descendants($branch->id)) + 1]),
         ])->title(__('Branches of the family'));
     }

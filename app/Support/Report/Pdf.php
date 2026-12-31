@@ -9,7 +9,8 @@ use Mpdf\Mpdf;
 /** The analytics as an A4 report. */
 class Pdf
 {
-    public static function make(Analytics $analytics): string
+    /** An empty A4 document in the fonts and the direction of the reader's language. */
+    public static function paper(string $title): Mpdf
     {
         $locale = app()->getLocale();
         $rtl = config("family.locales.$locale.dir") === 'rtl';
@@ -26,9 +27,16 @@ class Pdf
             'default_font' => $rtl ? 'familyajami' : 'notosans', 'backupSubsFont' => ['notosans'], 'useSubstitutions' => true,
         ]);
         $pdf->SetDirectionality($rtl ? 'rtl' : 'ltr');
-        $pdf->SetTitle(__('Analytics').' - '.config('family.name'));
+        $pdf->SetTitle($title.' - '.config('family.name'));
+
+        return $pdf;
+    }
+
+    public static function make(Analytics $analytics): string
+    {
+        $pdf = self::paper(__('Analytics'));
         $pdf->WriteHTML(view('report.pdf', [
-            'analytics' => $analytics, 'sections' => $analytics->report()['sections'], 'rtl' => $rtl,
+            'analytics' => $analytics, 'sections' => $analytics->report()['sections'], 'rtl' => $pdf->directionality === 'rtl',
             'date' => now()->timezone(config('family.timezone'))->format('d/m/Y H:i'),
         ])->render());
 

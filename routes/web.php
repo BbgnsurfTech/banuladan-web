@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\PhoneController;
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\VoiceController;
@@ -90,6 +91,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/branches', Branches::class)->name('branches');
     Route::livewire('/branches/{person:record_no}', ShowBranch::class)->name('branches.show');
+    Route::get('/branches/{person:record_no}/book', BookController::class)->middleware('throttle:10,60')->name('branches.book');
     Route::livewire('/related', Related::class)->name('related');
     Route::livewire('/ask', Ask::class)->name('ask');
     Route::livewire('/records', RecordsOffice::class)->name('records');
