@@ -88,6 +88,8 @@
         </div>
     </form>
 
+    @if (config('family.directory')) <livewire:my-work /> @endif
+
     @if ($suggestions->isNotEmpty())
         <section class="card">
             <h2>{{ __('Corrections I suggested') }}</h2>

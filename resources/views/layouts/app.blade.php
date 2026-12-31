@@ -27,7 +27,7 @@
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
-                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('How are we related?')] + (config('family.market') ? ['market' => __('Market')] : []) + ['me' => __('My page')]
+                        @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')] + (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + ['me' => __('My page')]
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
                         @foreach ($pages as $page => $text)
                             <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*'][$page] ?? $page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif @if ($page === 'requests')<x-count :count="$waiting" class="ms-2 nav:absolute nav:-end-1.5 nav:-top-1 nav:ms-0" />@endif</a>

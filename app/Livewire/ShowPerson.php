@@ -6,6 +6,7 @@ use App\Enums\LivingStatus;
 use App\Livewire\Concerns\Tells;
 use App\Models\Invitation;
 use App\Models\Person;
+use App\Models\Talent;
 use App\Models\User;
 use App\Support\Kinship;
 use App\Support\Pictures;
@@ -56,6 +57,14 @@ class ShowPerson extends Component
         $this->say(__('The picture is removed.'));
     }
 
+    /** For something that does not belong on a family site. */
+    public function removeTalent(int $id): void
+    {
+        abort_unless(auth()->user()->caresFor($this->person) && $this->person->user, 403);
+        Talent::seenBy(auth()->user())->where('user_id', $this->person->user->id)->findOrFail($id)->delete();
+        $this->say(__('Removed.'));
+    }
+
     private function canInvite(): bool
     {
         return auth()->user()->caresFor($this->person) && $this->person->living_status !== LivingStatus::Late
@@ -76,6 +85,7 @@ class ShowPerson extends Component
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
             'picture' => app(Pictures::class)->of($this->person),
             'shops' => config('family.market') && ! $concealed && $this->person->user ? $this->person->user->shops()->shown()->latest('id')->get() : collect(),
+            'talents' => config('family.directory') && ! $concealed && $this->person->user ? Talent::seenBy($viewer)->where('user_id', $this->person->user->id)->inOrder()->get()->groupBy('kind') : collect(),
             'cares' => $viewer->caresFor($this->person),
             'canInvite' => $this->canInvite(),
         ])->title($this->person->displayName());

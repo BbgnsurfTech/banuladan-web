@@ -16,6 +16,7 @@ use App\Livewire\Related;
 use App\Livewire\Requests;
 use App\Livewire\ShowPerson;
 use App\Livewire\ShowShop;
+use App\Livewire\Skills;
 use App\Livewire\SuggestChange;
 use App\Livewire\Waiting;
 use App\Models\Person;
@@ -57,6 +58,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/related', Related::class)->name('related');
+    Route::livewire('/skills', Skills::class)->name('skills');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
     Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
     Route::livewire('/market', Market::class)->name('market');

@@ -145,6 +145,22 @@ const [, , site, language, folder] = process.argv;
     await page.selectOption('#picture_for', 'members');
     await shot(page, 'picture-3', [[2, mine.locator('canvas'), '#zoom'], [3, 'label[for=picture_for]', '#picture_for', mine.locator('form .button')]], [mine]);
 
+    await go(page, '/me');
+    const work = page.locator('#work');
+    await work.locator('button[wire\\:click*=skill]').click();
+    await work.locator('form input').first().waitFor();
+    await work.locator('button[wire\\:click=addName]').click();
+    await work.locator('form input').nth(1).waitFor();
+    await still(page);
+    await work.locator('form input').nth(0).fill('Arabic');
+    await work.locator('form input').nth(1).fill('Hausa');
+    await page.selectOption('[id="entry.field"]', 'languages');
+    await shot(page, 'work-2', [[2, work.locator('form input').first(), work.locator('button[wire\\:click=addName]')], [3, 'label[for="entry.audience"]', '[id="entry.audience"]', work.locator('form .button').first()]]);
+    await go(page, '/skills');
+    await page.fill('#search', 'Katsina');
+    await still(page);
+    await shot(page, 'helper-1', [[1, 'label[for=search]', '#search', '#field'], [2, 'main [role=group]']], ['h1', 'main ul li']);
+
     await go(page, '/market');
     await shot(page, 'sell-1', [[1, 'main a[href$="/market/new"]']], ['h1']);
     await page.fill('#search', 'Kaftan');

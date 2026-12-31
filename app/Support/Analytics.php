@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
+use App\Enums\Audience;
+use App\Enums\Field;
+use App\Enums\Level;
 use App\Enums\LivingStatus;
+use App\Enums\Trade;
 use App\Models\ChangeRequest;
 use App\Models\Citation;
 use App\Models\Claim;
@@ -11,7 +15,10 @@ use App\Models\Marriage;
 use App\Models\NameSpelling;
 use App\Models\Person;
 use App\Models\Shop;
+use App\Models\ShopQuestion;
+use App\Models\Talent;
 use App\Models\User;
+use App\Models\Ware;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -98,11 +105,13 @@ class Analytics
     /** @return array{sections: array<int, array{title: string, note: ?string, tiles: array, charts: array}>} */
     public function report(): array
     {
-        return ['sections' => [
+        return ['sections' => array_values(array_filter([
             ['title' => __('The family'), 'note' => null, 'tiles' => $this->familyTiles(), 'charts' => array_filter([$this->byGeneration(), $this->bySex(), $this->byLife(), $this->houses(), $this->children(), $this->names('m'), $this->names('f')])],
             ['title' => __('How complete the record is'), 'note' => __('What is still missing, so that you know where to ask.'), 'tiles' => [], 'charts' => [$this->complete()]],
             ['title' => __('Use of the site'), 'note' => $this->filtered ? __('Accounts are counted for the people chosen above. Requests and corrections are for the whole site.') : null, 'tiles' => $this->siteTiles(), 'charts' => array_filter([$this->joined(), $this->accounts(), $this->requests(), $this->corrections(), $this->languages()])],
-        ]];
+            config('family.directory') ? ['title' => __('Skills and workplaces'), 'note' => __('Only what people show to all members is counted.'), 'tiles' => $this->talentTiles(), 'charts' => array_filter([$this->fields(), $this->levels(), $this->top('name', __('Most common skills and professions')), $this->top('place', __('Workplaces with the most relatives'))])] : null,
+            config('family.market') ? ['title' => __('Family market'), 'note' => $this->filtered ? __('Adverts are counted for the people chosen above.') : null, 'tiles' => $this->marketTiles(), 'charts' => array_filter([$this->trades(), $this->adverts()])] : null,
+        ]))];
     }
 
     private function count(callable $fits): int
@@ -287,15 +296,22 @@ class Analytics
             [__('Members with an account'), number_format($this->members()->count())],
             [__('Share of the names not recorded as late'), ($possible ? number_format(100 * $joined / $possible, 1) : '0').'%'],
             [__('Custodians'), number_format(Custodian::distinct()->count('user_id'))],
-            [__('Adverts in the market'), number_format(Shop::count())],
         ];
     }
 
     private function joined(): ?array
     {
+        $days = $this->period === '30';
+
+        return $this->over($this->members()->pluck('approved_at'), $days ? __('New members each day') : __('New members each month'), __('New members'));
+    }
+
+    /** One column for each month, or for each day when the last 30 days are chosen. */
+    private function over(Collection $dates, string $title, string $label): ?array
+    {
         $zone = config('family.timezone');
         $days = $this->period === '30';
-        $dates = $this->members()->map(fn ($user) => Carbon::parse($user->approved_at, 'UTC')->timezone($zone))->sort();
+        $dates = $dates->map(fn ($date) => Carbon::parse($date, 'UTC')->timezone($zone))->sort();
         $from = ($this->since() ?? $dates->first())?->copy()->timezone($zone);
         if (! $from || $dates->isEmpty()) {
             return null;
@@ -308,7 +324,7 @@ class Analytics
             $rows[] = ['label' => $at->format($days ? 'j/n' : 'n/y'), 'values' => [$count[$at->format($key)] ?? 0]];
         }
 
-        return ['kind' => 'columns', 'wide' => true, 'title' => $days ? __('New members each day') : __('New members each month'), 'note' => null, 'series' => [['label' => __('New members'), 'colour' => 'one']], 'axis' => $days ? __('Day and month') : __('Month and year'), 'rows' => array_slice($rows, -60)];
+        return ['kind' => 'columns', 'wide' => true, 'title' => $title, 'note' => null, 'series' => [['label' => $label, 'colour' => 'one']], 'axis' => $days ? __('Day and month') : __('Month and year'), 'rows' => array_slice($rows, -60)];
     }
 
     private function accounts(): ?array
@@ -348,5 +364,88 @@ class Analytics
         $count = $this->members()->countBy(fn ($user) => $user->locale ?? config('family.locale'));
 
         return $count->isEmpty() ? null : $this->bars(__('Language that members use'), array_map(fn (string $locale) => ['label' => config("family.locales.$locale.label"), 'values' => [$count[$locale] ?? 0]], array_keys(config('family.locales'))));
+    }
+
+    /** What people wrote for all members, while their access is on and their name is not hidden. */
+    private function talents(): Collection
+    {
+        return once(fn () => Talent::where('audience', Audience::Members)->join('users', 'users.id', '=', 'talents.user_id')->join('people', 'people.id', '=', 'users.person_id')
+            ->whereNotNull('users.approved_at')->where('people.name_hidden', false)->toBase()
+            ->get(['talents.user_id', 'users.person_id', 'talents.kind', 'talents.name', 'talents.name_key', 'talents.place', 'talents.place_key', 'talents.field', 'talents.level'])
+            ->when($this->filtered, fn (Collection $talents) => $talents->filter(fn ($talent) => isset($this->set[$talent->person_id]))->values()));
+    }
+
+    private function talentTiles(): array
+    {
+        $all = $this->talents();
+
+        return [
+            [__('People who wrote something'), number_format($all->unique('user_id')->count())],
+            [__('Workplaces'), number_format($all->where('kind', 'work')->pluck('place_key')->filter()->unique()->count())],
+            [__('Skills and professions'), number_format($all->where('kind', '!=', 'education')->unique('name_key')->count())],
+            [__('Open to giving advice'), number_format(User::whereIn('id', $all->pluck('user_id')->unique())->whereHas('profile', fn ($q) => $q->where('advises', true))->count())],
+        ];
+    }
+
+    /** How many different people there are for each value. */
+    private function people(Collection $talents, string $column): Collection
+    {
+        return $talents->groupBy($column)->map(fn (Collection $same) => $same->unique('user_id')->count());
+    }
+
+    private function fields(): ?array
+    {
+        $count = $this->people($this->talents(), 'field');
+
+        return $this->bars(__('People in each field'), collect(Field::cases())->filter(fn (Field $field) => isset($count[$field->value]))->map(fn (Field $field) => ['label' => $field->label(), 'values' => [$count[$field->value]]])->sortByDesc(fn ($row) => $row['values'][0])->values()->all(), __('Someone with work and skills in two fields is counted in both.'));
+    }
+
+    private function levels(): ?array
+    {
+        $count = $this->people($this->talents()->where('kind', 'education'), 'level');
+
+        return $this->bars(__('Education'), collect(Level::cases())->filter(fn (Level $level) => isset($count[$level->value]))->map(fn (Level $level) => ['label' => $level->label(), 'values' => [$count[$level->value]]])->values()->all(), __('Someone who wrote two levels is counted in both.'));
+    }
+
+    private function top(string $column, string $title): ?array
+    {
+        $rows = $this->talents()->filter(fn ($talent) => $talent->{$column.'_key'} !== null && ($column === 'place' ? $talent->kind === 'work' : $talent->kind !== 'education'))->groupBy($column.'_key')
+            ->map(fn (Collection $same) => ['label' => $same->countBy($column)->sortDesc()->keys()->first(), 'values' => [$same->unique('user_id')->count()]])
+            ->sort(fn ($a, $b) => $b['values'][0] <=> $a['values'][0] ?: strcmp($a['label'], $b['label']))->take(10)->values()->all();
+
+        return $this->bars($title, $rows);
+    }
+
+    private function shops(): Collection
+    {
+        return once(fn () => Shop::join('users', 'users.id', '=', 'shops.user_id')->toBase()->get(['shops.id', 'shops.trade', 'shops.open', 'shops.stopped_at', 'shops.created_at', 'users.person_id', 'users.approved_at'])
+            ->when($this->filtered, fn (Collection $shops) => $shops->filter(fn ($shop) => isset($this->set[$shop->person_id ?? 0]))->values()));
+    }
+
+    private function marketTiles(): array
+    {
+        $ids = $this->shops()->pluck('id');
+        $wares = Ware::whereIn('shop_id', $ids)->toBase()->pluck('kind')->countBy();
+
+        return [
+            [__('Adverts in the market'), number_format($ids->count())],
+            [__('Adverts that members see now'), number_format($this->shops()->filter(fn ($shop) => $shop->open && ! $shop->stopped_at && $shop->approved_at)->count())],
+            [__('Products'), number_format($wares['product'] ?? 0)],
+            [__('Services'), number_format($wares['service'] ?? 0)],
+            [__('Questions to sellers'), number_format(ShopQuestion::whereIn('shop_id', $ids)->count())],
+            [__('Questions answered'), number_format(ShopQuestion::whereIn('shop_id', $ids)->whereNotNull('answer')->count())],
+        ];
+    }
+
+    private function trades(): ?array
+    {
+        $count = $this->shops()->countBy('trade');
+
+        return $this->bars(__('Adverts for each kind of business'), collect(Trade::cases())->filter(fn (Trade $trade) => isset($count[$trade->value]))->map(fn (Trade $trade) => ['label' => $trade->label(), 'values' => [$count[$trade->value]]])->sortByDesc(fn ($row) => $row['values'][0])->values()->all());
+    }
+
+    private function adverts(): ?array
+    {
+        return $this->over($this->shops()->pluck('created_at'), $this->period === '30' ? __('New adverts each day') : __('New adverts each month'), __('New adverts'));
     }
 }

@@ -31,6 +31,9 @@ return [
     // Whether members can advertise what they sell or do.
     'market' => true,
 
+    // Whether members can write about their work, education and skills, and find each other by them.
+    'directory' => true,
+
     // Put before a local phone number that starts with 0, so that it also works in WhatsApp.
     'calling_code' => env('FAMILY_CALLING_CODE', '234'),
 

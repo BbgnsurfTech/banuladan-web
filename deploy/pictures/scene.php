@@ -50,6 +50,9 @@ $cloth = function (array $colours): string {
 $shop = Shop::create(['user_id' => $tailor->id, 'name' => 'Example Tailoring', 'trade' => 'clothes', 'town' => 'Katsina', 'about' => 'Kaftans and babban riga, sewn to your measure.', 'whatsapp' => '0800 000 0000', 'phone' => '0800 000 0000',
     'picture' => $cloth([[0x0A, 0x67, 0x66], [0xD9, 0x8A, 0x5F], [0xC4, 0x20, 0x4B], [0x3C, 0x4F, 0x76]])]);
 $shop->wares()->create(['kind' => 'product', 'name' => 'Kaftan', 'price' => '25,000', 'picture' => $cloth([[0x3C, 0x4F, 0x76], [0x0A, 0x67, 0x66], [0xE8, 0xC8, 0x6A]])]);
+foreach ([['work', 'Tailor', 'crafts', 'Example Tailoring'], ['skill', 'Embroidery', 'crafts', null]] as [$kind, $name, $field, $place]) {
+    $tailor->talents()->create(['kind' => $kind, 'name' => $name, 'field' => $field, 'place' => $place, 'town' => $place ? 'Katsina' : null, 'current' => $kind === 'work', 'audience' => 'members']);
+}
 $account('Asmau', null, Role::Member)->forceFill(['approved_at' => now()])->save();
 
 Claim::create(['user_id' => $account('Khalifa', null, Role::Member)->id, 'full_name' => 'Aliyu Khalifa', 'parents' => 'Idris, Talatu', 'grandparents' => 'Ishaq, Nasir']);

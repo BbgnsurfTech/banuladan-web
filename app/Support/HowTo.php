@@ -25,6 +25,12 @@ class HowTo
             }
         }
 
+        if (! config('family.directory')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['work', 'helper']));
+            }
+        }
+
         return $parts;
     }
 
@@ -178,6 +184,17 @@ class HowTo
                 __('Drag the picture until your face is in the middle. You can make it larger or smaller.'),
                 __('Choose who may see it, and press {Save my picture}.'),
             ], 'note' => __('Visitors without an account never see it. You can change or remove it at any time.')],
+            'work' => ['title' => __('Add your work, education and skills'), 'page' => 'me', 'steps' => [
+                __('Open {My page} and go to {Work, education and skills}.'),
+                __('Press {Add work}, {Add education} or {Add skills}, and fill in what you want to share. For more skills, press {Add another skill}.'),
+                __('Choose who sees it, and press {Save}.'),
+                __('To let relatives ask you for advice, tick {Relatives may ask me for advice}, write what about, and press {Save}.'),
+            ], 'note' => __('Only signed-in members can search it. You can change or remove everything at any time.')],
+            'helper' => ['title' => __('Find a relative by skill or workplace'), 'page' => 'skills', 'steps' => [
+                __('Open {Skills} and write a profession, a skill, a workplace or a town. You can also choose a field.'),
+                __('Press {Workplaces} or {Skills and professions} to see the whole list, and choose one to see the people.'),
+                __('Open the page of the person. If they share a phone number or email with you, you see it there.'),
+            ]],
             'buy' => ['title' => __('Buy from a relative'), 'page' => 'market', 'steps' => [
                 __('Open {Market}. Write what you are looking for, or choose a kind of business.'),
                 __('Open an advert, and press {Write on WhatsApp} or call the seller. You can also ask a question that every member can read.'),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Audience;
 use App\Enums\Role;
 use App\Support\Kinship;
 use App\Support\Pictures;
@@ -65,6 +66,25 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function shops(): HasMany
     {
         return $this->hasMany(Shop::class);
+    }
+
+    /** Their work, education and skills. */
+    public function talents(): HasMany
+    {
+        return $this->hasMany(Talent::class);
+    }
+
+    /** Members of their close family who wrote something for close family only. @return int[] */
+    public function closeWriters(): array
+    {
+        return once(function () {
+            if (! $this->person_id) {
+                return [];
+            }
+            $writers = self::whereNotNull('person_id')->whereIn('id', Talent::where('audience', Audience::Close)->select('user_id'))->pluck('person_id', 'id');
+
+            return $writers->filter(fn (int $person) => app(Kinship::class)->close($this->person_id, $person))->keys()->all();
+        });
     }
 
     /** What other members read. Needs the person to be loaded. */

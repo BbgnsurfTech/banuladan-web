@@ -16,7 +16,7 @@ class Profile extends Model
 
     protected function casts(): array
     {
-        return ['birth_date' => 'date', 'audiences' => 'array'];
+        return ['birth_date' => 'date', 'audiences' => 'array', 'advises' => 'boolean'];
     }
 
     public function user(): BelongsTo

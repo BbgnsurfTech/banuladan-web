@@ -67,6 +67,23 @@
         </dl>
     @endif
 
+    @if ($talents->isNotEmpty())
+        <section class="panel">
+            <h2>{{ __('Work, education and skills') }}</h2>
+            @if ($person->user->profile?->advises) <p class="mt-3"><x-advises /> @if ($person->user->profile->advice)<span class="mt-2 block"><bdi>{{ $person->user->profile->advice }}</bdi></span>@endif</p> @endif
+            @foreach ($talents as $kind => $all)
+                <h3 class="mt-5 font-semibold">{{ ['work' => __('Work'), 'education' => __('Education'), 'skill' => __('Skills')][$kind] }}</h3>
+                <ul class="mt-2 space-y-3">
+                    @foreach ($all as $talent)
+                        <li class="flex items-start gap-4" wire:key="talent-{{ $talent->id }}"><x-talent class="flex-1" :$talent :link="true" />
+                            @if ($cares && $person->user->id !== auth()->id()) <button class="link -my-2 min-h-11 cursor-pointer text-sm" wire:click="removeTalent({{ $talent->id }})" wire:confirm="{{ __('Remove “:name” from this page?', ['name' => $talent->name]) }}">{{ __('Remove') }}<span class="sr-only"> {{ $talent->name }}</span></button> @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endforeach
+        </section>
+    @endif
+
     @if ($shops->isNotEmpty())
         <section class="panel">
             <h2>{{ __('In the family market') }}</h2>
