@@ -1,6 +1,9 @@
 <x-admin :title="__('Backups')" :intro="__('A backup holds every name, account and setting. Keep a copy outside the site, and never share it.')" :$done :problem="$chosen ? '' : $problem">
     <section class="panel">
         <button class="button" wire:click="make" wire:loading.attr="disabled" wire:target="make"><span wire:loading.remove wire:target="make">{{ __('Make a backup now') }}</span><span wire:loading wire:target="make">{{ __('Working on it') }}</span></button>
+ @if ($recordings)
+            <x-tick :label="__('With the voice recordings').' ('.$recordings.')'" :help="__('Automatic backups leave the recordings out, because they are large. Make a backup with them from time to time, download it, and delete it here to free the space.')" wire:model="voices" class="mt-1" />
+        @endif
         <form wire:submit="save" class="mt-6 grid items-end gap-5 border-t border-line pt-6 sm:grid-cols-[1fr_1fr_auto]">
             <x-select name="every" :label="__('Automatic backup')" :options="['day' => __('Every day'), 'week' => __('Every week'), 'never' => __('Never')]" wire:model="every" />
             <x-input name="keep" type="number" min="2" max="60" :label="__('How many to keep')" wire:model="keep" />

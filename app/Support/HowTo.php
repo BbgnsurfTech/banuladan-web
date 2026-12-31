@@ -43,8 +43,14 @@ class HowTo
             }
         }
 
+        if (! config('family.voices')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['voices', 'voices-care']));
+            }
+        }
+
         if (! Answerer::open()) {
-            unset($parts['members']['topics']['ask'], $parts['members']['topics']['paper']);
+            unset($parts['members']['topics']['ask'], $parts['members']['topics']['paper'], $parts['members']['topics']['tell'], $parts['members']['topics']['need']);
         }
 
         return $parts;
@@ -108,6 +114,11 @@ class HowTo
             'hide' => ['title' => __('Hide a name when a relative asks'), 'page' => 'people', 'steps' => [
                 __('Open their page. Under {For custodians}, press {Hide this name from members}.'),
                 __('Custodians of that house, elders and administrators still see the name. You can show it again in the same place.'),
+            ]],
+            'voices-care' => ['title' => __('Look after the recordings of the elders'), 'page' => 'voices', 'steps' => [
+                __('Open a recording in {Voices}. You can change those of the houses you look after.'),
+                __('When an elder no longer agrees, press {Delete}. The sound is then gone from the site.'),
+                __('Press {Keep a copy} to save the sound outside the site too.'),
             ]],
             'news-down' => ['title' => __('Take an announcement down'), 'page' => 'news', 'steps' => [
                 __('Open the announcement in {Family life}. You can do this for writers of the houses you look after.'),
@@ -178,6 +189,7 @@ class HowTo
                 __('Open {Backups} and press {Make a backup now}.'),
                 __('Press {Open} beside it, write your password and press {Download}. Keep the file in a safe place outside the site.'),
                 __('To go back to an older copy, open it, write your password and press {Put it back}. Everyone then signs in again.'),
+                __('Automatic backups leave the voice recordings out, because they are large. To copy them too, mark {With the voice recordings} before you make the backup.'),
             ]],
             'update' => ['title' => __('Install a new version'), 'page' => 'admin.updates', 'steps' => [
                 __('Open {Updates} and press {Check for a new version}.'),
@@ -250,6 +262,26 @@ class HowTo
                 __('Press {Workplaces} or {Skills and professions} to see the whole list, and choose one to see the people.'),
                 __('Open the page of the person. If they share a phone number or email with you, you see it there.'),
             ]],
+            'tell' => ['title' => __('Let the AI fill in your work and skills'), 'page' => 'me', 'steps' => [
+                __('Open {My page} and go to {Tell it in your own words}. Write what you do, studied and can do, in any language.'),
+                __('Press {Put it in the right places}. Take the mark away from a line that is not right, or press {Change} to correct it.'),
+                __('Choose who sees it, and press {Save what is marked}.'),
+            ], 'note' => __('Only your words go to the AI service, without your name.')],
+            'need' => ['title' => __('Describe the help you need'), 'page' => 'skills', 'steps' => [
+                __('Open {Skills}. Under {Describe the help you need}, write it in your own words, and press {Find who can help}.'),
+                __('The relatives who fit best come first. Open the page of one of them to see how to reach them.'),
+            ]],
+            'branches' => ['title' => __('Open the page of a branch or house'), 'page' => 'branches', 'steps' => [
+                __('Open {Branches} and choose one. You see its children, its custodians and its news.'),
+                __('Press a child to open the page of that house. The way back up is at the top.'),
+                __('On the page of your own house, press {Share news with this house} to write to its people only.'),
+            ]],
+            'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [
+                __('Ask the elder first. Tell them who will hear it, and that it can be deleted whenever they want.'),
+                __('Open {Voices} and press {Add a recording}. Press {Record now} and allow the microphone, or press {Choose a sound file}.'),
+                __('Press {Finish} at the end, and listen to it.'),
+                __('Choose who speaks, write a title, and say who agreed and who may listen. Then press {Save the recording}.'),
+            ], 'note' => __('It is saved while the elder speaks. If the phone stops, open the page again and your draft has what was said until then.')],
             'buy' => ['title' => __('Buy from a relative'), 'page' => 'market', 'steps' => [
                 __('Open {Market}. Write what you are looking for, or choose a kind of business.'),
                 __('Open an advert, and press {Write on WhatsApp} or call the seller. You can also ask a question that every member can read.'),

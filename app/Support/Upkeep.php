@@ -27,6 +27,7 @@ class Upkeep
             }
         }
 
+        Voices::tidy();
         Draft::where('updated_at', '<', now()->subDays(Draft::DAYS))->delete();
 
         if (Updates::installed()['build'] && Updates::checkedLongAgo() && Cache::add('upkeep.asked', true, 21600)) {

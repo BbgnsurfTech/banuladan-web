@@ -20,6 +20,7 @@
         <div class="mt-6 flex flex-wrap gap-3">
             <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show in the tree') }}</a>
             <a class="button-light" href="{{ route('related', ['second' => $person->id]) }}">{{ __('How are we related?') }}</a>
+            @if (! $concealed && $person->children->isNotEmpty()) <a class="button-light" href="{{ route('branches.show', $person) }}">{{ __('The page of this house') }}</a> @endif
             @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ $draft ? __('Go on with my draft') : __('Suggest a correction') }}</a> @endunless
         </div>
     </div>
@@ -81,6 +82,13 @@
                     @endforeach
                 </ul>
             @endforeach
+        </section>
+    @endif
+
+    @if ($voices->isNotEmpty())
+        <section class="panel">
+            <h2>{{ __('In their own voice') }}</h2>
+            <ul class="mt-3 space-y-3">@foreach ($voices as $voice) <li><a class="link font-semibold wrap-anywhere" href="{{ route('voices.show', $voice) }}" dir="auto">{{ $voice->title }}</a> @if ($voice->length()) <span class="block text-soft">{{ __('Length: :time', ['time' => $voice->length()]) }}</span> @endif</li> @endforeach</ul>
         </section>
     @endif
 

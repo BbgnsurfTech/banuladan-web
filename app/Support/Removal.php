@@ -12,6 +12,7 @@ use App\Models\Marriage;
 use App\Models\ParentLink;
 use App\Models\Person;
 use App\Models\PersonName;
+use App\Models\Recording;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -40,6 +41,7 @@ class Removal
             __('An account is joined to this name. Take the name off the account first.') => User::where('person_id', $id)->exists(),
             __('A custodian looks after the house of this person.') => Custodian::where('head_person_id', $id)->exists() || Invitation::where('head_person_id', $id)->where('expires_at', '>', now())->exists(),
             __('Someone who asks to join chose this name. Answer that first.') => Claim::where('person_id', $id)->where('status', 'waiting')->exists(),
+            __('A voice recording belongs to this person. Delete it or change who speaks first.') => Recording::where('person_id', $id)->exists(),
             __('A correction about this person is still waiting. Decide on it first.') => $waiting,
         ]));
     }

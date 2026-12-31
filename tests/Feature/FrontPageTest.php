@@ -44,7 +44,8 @@ class FrontPageTest extends TestCase
 
         $this->actingAs(User::first())->get('/')->assertOk()->assertSee('Choose your family')
             ->assertSee('<span>'.e($branch->name).'</span>', false)
-            ->assertSee(route('tree', ['show' => $branch->children()->first()->record_no]));
+            ->assertSee(route('branches.show', $branch))
+            ->assertSee(route('branches.show', $branch->children()->whereHas('children')->first()));
     }
 
     public function test_someone_waiting_sees_no_names(): void

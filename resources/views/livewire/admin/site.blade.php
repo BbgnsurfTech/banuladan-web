@@ -9,6 +9,14 @@
         <x-tick :label="__('Family market')" :help="__('Members can advertise what they sell or do, and only members see it. When this is off, the adverts are kept but nobody sees them.')" wire:model="market" />
         <x-tick :label="__('Skills and workplaces')" :help="__('Members can write about their work, education and skills, and find each other by them. When this is off, what they wrote is kept but nobody sees it.')" wire:model="directory" />
         <x-tick :label="__('Records office')" :help="__('Members see the open questions about the record and write what they know. When this is off, the questions and answers are kept but nobody sees them.')" wire:model="office" />
+        <x-tick :label="__('Voices of the elders')" :help="__('Members can record what an elder tells, with who agreed and who may listen. When this is off, the recordings are kept but nobody hears them.')" wire:model="voices" />
+        <div wire:show="voices" class="ps-8">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-input name="voices_size" type="number" min="1" max="200" :label="__('Largest recording, in MB')" wire:model="voices_size" />
+                <x-input name="voices_space" type="number" min="10" :label="__('Space for all recordings, in MB')" wire:model="voices_space" />
+            </div>
+            <p class="mt-2 text-soft">{{ __('Used now: :size. An hour that is recorded on the site takes about 15 MB.', ['size' => $used]) }}</p>
+        </div>
         <x-input name="calling_code" :label="__('Country code for phone numbers')" wire:model="calling_code" inputmode="numeric" required />
         <fieldset class="border-t border-line pt-5">
             <legend class="font-display text-xl font-bold">{{ __('What the family calls its relatives') }}</legend>

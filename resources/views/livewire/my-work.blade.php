@@ -11,6 +11,8 @@
         <p class="mt-3 text-soft">{{ __('Relatives can find you by what you write here. Nobody is listed until they write something, and you can change or remove it at any time.') }} <a class="link" href="{{ route('skills') }}">{{ __('Open the directory') }}</a></p>
         @if ($person->name_hidden) <p class="note mt-4">{{ __('Your name is hidden, so other members do not find you in the directory.') }}</p> @endif
 
+        @if ($ai) <livewire:tell-skills key="tell" /> @endif
+
         @foreach ($texts as $which => [$title, $add, $example, $ask, $where])
             <div class="mt-7 border-t border-line pt-5" wire:key="{{ $which }}">
                 <h3 class="text-xl font-semibold">{{ $title }}</h3>

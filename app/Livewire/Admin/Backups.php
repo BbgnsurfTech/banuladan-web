@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Recording;
 use App\Support\Backup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Number;
 use Livewire\Component;
 use RuntimeException;
 use Throwable;
@@ -20,6 +22,9 @@ class Backups extends Component
 
     /** The backup to put back, once the administrator has typed their password. */
     public ?string $chosen = null;
+
+    /** Whether the backup made by hand also holds the voice recordings. */
+    public bool $voices = false;
 
     public string $password = '';
 
@@ -43,7 +48,7 @@ class Backups extends Component
         $this->problem = '';
 
         try {
-            Backup::make('manual');
+            Backup::make('manual', $this->voices);
             $this->done = __('The backup is ready. Download it and keep it somewhere safe.');
         } catch (Throwable $e) {
             report($e);
@@ -89,6 +94,7 @@ class Backups extends Component
     {
         return view('livewire.admin.backups', [
             'backups' => Backup::all(),
+            'recordings' => ($size = (int) Recording::sum('size')) ? Number::fileSize($size, 1) : null,
             'cron' => Cache::get('upkeep.cron'),
             'reasons' => ['manual' => __('Made by hand'), 'auto' => __('Automatic'), 'update' => __('Before an update'), 'restore' => __('Before an older backup was put back')],
         ])->title(__('Backups'));

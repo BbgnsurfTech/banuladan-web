@@ -40,6 +40,11 @@ return [
     // Whether members can share news, gatherings and old photographs.
     'news' => true,
 
+    // Whether members can keep what the elders tell in their own voice. In MB: one recording, and all of them together.
+    'voices' => true,
+    'voices_size' => 30,
+    'voices_space' => 1000,
+
     // Whether members can ask the AI about the family, once a service is connected, and how often each of them on one day.
     'ask' => true,
     'ask_limit' => 20,

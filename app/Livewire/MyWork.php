@@ -11,9 +11,11 @@ use App\Livewire\Concerns\Tells;
 use App\Models\Draft;
 use App\Models\Profile;
 use App\Models\Talent;
+use App\Support\Answerer;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /** The part of My page where a member writes about their work, education and skills. */
@@ -90,6 +92,27 @@ class MyWork extends Component
         $this->blank($kind);
         $this->openDraft();
     }
+
+    /** From the box where a member tells it in their own words: one line of it, to be corrected in the form. */
+    #[On('open-entry')]
+    public function openEntry(array $entry): void
+    {
+        $kind = (string) ($entry['kind'] ?? '');
+        abort_unless(in_array($kind, Talent::KINDS, true), 404);
+        $this->blank($kind);
+        $text = fn ($value) => is_scalar($value) ? (string) $value : '';
+        foreach (array_intersect_key($entry, $this->entry) as $part => $value) {
+            $this->entry[$part] = $part === 'current' ? $value === true : $text($value);
+        }
+        if ($kind === 'skill') {
+            $this->names = [array_key_first($this->names) => $this->entry['name']];
+            $this->entry['name'] = '';
+        }
+        $this->storeDraft();
+    }
+
+    #[On('talents-added')]
+    public function showAdded(): void {}
 
     /** Opens an empty form. What is half written in another one is kept first. */
     private function blank(string $kind): void
@@ -223,6 +246,7 @@ class MyWork extends Component
     {
         return view('livewire.my-work', [
             'person' => auth()->user()->person,
+            'ai' => Answerer::open(),
             'talents' => $this->mine()->inOrder()->get()->groupBy('kind'),
             'drafts' => Draft::where('user_id', auth()->id())->where('form', 'like', 'work-%')->pluck('form')->map(fn ($form) => substr($form, 5))->all(),
             'knownNames' => $this->kind ? $this->known('name') : [],

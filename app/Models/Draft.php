@@ -35,6 +35,7 @@ class Draft extends Model
                 $kind === 'shop' && $id === 'new' && config('family.market') => [__('New advert'), route('market.new'), [$data['about']['name'] ?? '']],
                 $kind === 'shop' && isset($shops[$id]) && config('family.market') => [__('Changes to my advert :name', ['name' => $shops[$id]->name]), route('market.edit', $shops[$id]), [$data['ware']['name'] ?? '']],
                 $kind === 'post' && $id === 'new' && config('family.news') => [__('New announcement'), route('news.new'), [...array_column($data['texts'] ?? [], 'title'), $data['facts'] ?? '']],
+                $kind === 'voice' && $id === 'new' && config('family.voices') => [__('New recording'), route('voices.new'), [$data['title'] ?? '', $data['about'] ?? '']],
                 $kind === 'answer' && isset($questions[$id]) && config('family.office') => [__('My answer to a question about the record'), route('records', ['open' => $id]), [$data['note'] ?? '']],
                 default => [null, null, []],
             };

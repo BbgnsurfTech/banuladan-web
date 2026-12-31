@@ -35,9 +35,9 @@
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
                         @php($pages = ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')] + (App\Support\Answerer::open() ? ['ask' => __('Ask')] : [])
-                            + array_filter(['more' => (config('family.news') ? ['news' => __('Family life')] : []) + (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
+                            + array_filter(['more' => ['branches' => __('Branches')] + (config('family.news') ? ['news' => __('Family life')] : []) + (config('family.voices') ? ['voices' => __('Voices')] : []) + (config('family.market') ? ['market' => __('Market')] : []) + (config('family.directory') ? ['skills' => __('Skills')] : []) + (config('family.office') ? ['records' => __('Records office')] : [])])
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
-                        @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*', 'news' => 'news*'][$page] ?? $page))
+                        @php($now = fn (string $page) => request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*', 'news' => 'news*', 'voices' => 'voices*', 'branches' => 'branches*'][$page] ?? $page))
                         @foreach ($pages as $page => $text)
                             @if (is_array($text))
                                 <x-menu-group name="more" :text="__('More')" :count="$fresh" :$here :open="(bool) array_filter(array_keys($text), $now)">

@@ -62,6 +62,8 @@ class EditPost extends Component
             $this->post = null;
             $kind = Occasion::tryFrom((string) request()->query('kind'));
             $this->kind = $kind->value ?? '';
+            $house = (string) request()->query('house');
+            $this->house = isset(Post::housesFor(auth()->user())[(int) $house]) ? $house : '';
             $this->openDraft();
 
             return;

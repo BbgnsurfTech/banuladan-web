@@ -10,6 +10,14 @@
 </section>
 <x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
+    @if ($ai)
+        <form wire:submit="help" class="panel mb-8 max-w-3xl space-y-4">
+            <h2>{{ __('Describe the help you need') }}</h2>
+            <x-textarea name="need" :label="__('What do you need?')" rows="2" wire:model="need" maxlength="500" :placeholder="__('For example: my daughter wants to study medicine and needs someone to talk to')" />
+            <button class="button">{{ __('Find who can help') }}</button>
+            <p class="text-sm text-soft">{{ $service ? __('Only these words are sent to :service, an AI service outside this site. It says what to look for, and the site itself finds the relatives.', ['service' => $service]) : __('Only these words are sent to an AI service outside this site. It says what to look for, and the site itself finds the relatives.') }}</p>
+        </form>
+    @endif
     <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
             <label for="search" class="mb-1 block font-semibold">{{ __('Who are you looking for?') }}</label>
@@ -26,12 +34,18 @@
     </div>
 
     @if ($people)
+        @if ($wanted)
+            <div class="note mt-6 max-w-3xl">
+                <p>{{ __('The AI looked for:') }} <bdi>{{ collect($wanted['fields'])->map(fn ($field) => App\Enums\Field::from($field)->label())->merge($wanted['words'])->implode(', ') }}</bdi></p>
+                <button type="button" class="link min-h-11 cursor-pointer" wire:click="everything">{{ __('Show everyone') }}</button>
+            </div>
+        @endif
         @if ($chosen)
             <p class="mt-6 flex flex-wrap items-center gap-x-4"><span class="text-xl font-semibold"><bdi>{{ $chosen }}</bdi></span> <button type="button" class="link min-h-11 cursor-pointer" wire:click="everything">{{ __('Show everyone') }}</button></p>
         @endif
         <p class="mt-5 text-soft" role="status">{{ __('People: :count', ['count' => number_format($people->total())]) }}</p>
         @if ($people->isEmpty())
-            <p class="note mt-4 max-w-xl">{{ $filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.') }}</p>
+            <p class="note mt-4 max-w-xl">{{ $wanted ? __('Nobody who fits has written about it yet. Describe it in other words, or ask in Family life.') : ($filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.')) }}</p>
         @endif
         <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($people as $user)

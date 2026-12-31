@@ -62,8 +62,12 @@ class Backup
         return $path;
     }
 
-    /** @param string $why manual, auto, update or restore. Returns the name of the new file. */
-    public static function make(string $why): string
+    /**
+     * @param  string  $why  manual, auto, update or restore
+     * @param  bool  $voices  also the voice recordings. They are large, so automatic backups leave them out, or the disk would soon be full
+     * @return string the name of the new file
+     */
+    public static function make(string $why, bool $voices = false): string
     {
         self::needsZip();
         @set_time_limit(300);
@@ -90,7 +94,7 @@ class Backup
             foreach (array_keys($tables) as $table) {
                 $zip->addFile("$work/$table.jsonl", "tables/$table.jsonl");
             }
-            foreach (self::familyFiles() as $inside => $file) {
+            foreach (self::familyFiles($voices) as $inside => $file) {
                 $zip->addFile($file, $inside);
             }
             if (! $zip->close()) {
@@ -226,9 +230,10 @@ class Backup
     }
 
     /** @return array<string, string> the name in the backup, and where the file is */
-    private static function familyFiles(): array
+    private static function familyFiles(bool $voices): array
     {
         $files = [];
+        $left = ['backups', 'updates', 'livewire-tmp', ...($voices ? [] : ['voices'])];
         foreach (['private', 'public'] as $part) {
             $root = storage_path("app/$part");
             if (! is_dir($root)) {
@@ -236,7 +241,7 @@ class Backup
             }
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
                 $inside = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
-                if ($file->isFile() && $file->getFilename() !== '.gitignore' && ! ($part === 'private' && in_array(explode('/', $inside)[0], ['backups', 'updates', 'livewire-tmp'], true))) {
+                if ($file->isFile() && $file->getFilename() !== '.gitignore' && ! str_starts_with($inside, 'voices/parts/') && ! ($part === 'private' && in_array(explode('/', $inside)[0], $left, true))) {
                     $files["files/$part/$inside"] = $file->getPathname();
                 }
             }

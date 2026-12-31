@@ -76,6 +76,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(Post::class);
     }
 
+    /** The voice recordings they added. */
+    public function recordings(): HasMany
+    {
+        return $this->hasMany(Recording::class);
+    }
+
     /** Their work, education and skills. */
     public function talents(): HasMany
     {

@@ -207,6 +207,29 @@ const [, , site, language, folder] = process.argv;
     await find(page, page.locator('main input[type=search]'), 'Ladi');
     await shot(page, 'photograph-2', [[2, page.locator('main input[type=search]'), 'main ul.absolute']], ['main section img']);
 
+    const told = (en, ha) => (language === 'en' ? en : ha);
+    await go(page, '/me');
+    const tell = has(page, 'main form', '#words');
+    await tell.locator('#words').fill(told('I am a nurse in Katsina since 2015, and I speak Arabic.', 'Ni ma\'aikaciyar jinya ce a Katsina tun 2015, kuma ina jin Larabci.'));
+    await shot(page, 'tell-1', [[1, tell.locator('label'), '#words'], [2, tell.locator('button.button')]], [tell.locator('h3')]);
+    await go(page, '/skills');
+    await page.fill('#need', told('My daughter wants to learn sewing', '\'Yata tana son koyon ɗinki'));
+    await shot(page, 'need-1', [[1, 'label[for=need]', '#need', has(page, 'main form', '#need').locator('button.button')]], ['h1']);
+    await go(page, '/branches');
+    await shot(page, 'branches-1', [[1, page.locator('main ul a[href*="/branches/"]').first()]], ['h1']);
+    await go(page, '/branches/2');
+    await shot(page, 'branches-3', [[2, page.locator('main ul a[href*="/branches/"]').first()], [3, 'main a[href*="/news/new"]']], ['h1']);
+    await go(page, '/voices/new');
+    await shot(page, 'voices-2', [[2, 'main button[x-on\\:click=record]', has(page, 'main label', 'input[type=file]')]], ['h1']);
+    const tone = Buffer.alloc(16044, 128); // two silent seconds
+    tone.write('RIFF', 0); tone.writeUInt32LE(16036, 4); tone.write('WAVEfmt ', 8); tone.writeUInt32LE(16, 16); tone.writeUInt16LE(1, 20); tone.writeUInt16LE(1, 22);
+    tone.writeUInt32LE(8000, 24); tone.writeUInt32LE(8000, 28); tone.writeUInt16LE(1, 32); tone.writeUInt16LE(8, 34); tone.write('data', 36); tone.writeUInt32LE(16000, 40);
+    await page.setInputFiles('main input[type=file]', { name: 'elder.wav', mimeType: 'audio/wav', buffer: tone });
+    await page.locator('main audio').waitFor();
+    await page.fill('#consent_on', '2026-12-30');
+    await page.locator('main input[wire\\:model=agreed]').check();
+    await shot(page, 'voices-4', [[4, 'label[for=consent]', '#audience', has(page, 'main label', '[wire\\:model=agreed]')], [4, page.locator('main form button.button').last()]]);
+
     page = await open('admin@example.com');
     await go(page, '/market');
     await page.click('main li a[href*="/market/"]');

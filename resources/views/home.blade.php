@@ -28,7 +28,7 @@
             <div class="wall mx-auto mt-8 max-w-page md:px-4">
                 @foreach ($branches as $branch)
                     @if ($member)
-                        <a href="{{ route('tree', ['show' => $branch->record_no]) }}" class="tower"><i></i><span>{{ $branch->displayName() }}</span></a>
+                        <a href="{{ route($branch->children_count ? 'branches.show' : 'people.show', $branch) }}" class="tower"><i></i><span>{{ $branch->displayName() }}</span></a>
                     @else
                         <div class="tower"><i></i><span>{{ $front->names($branch) ? $branch->displayName() : '' }}</span></div>
                     @endif
@@ -63,9 +63,9 @@
         @endif
 
         @if ($member && $branches->isNotEmpty())
-            @php($branches->load('children'))
+            @php($branches->load(['children' => fn ($q) => $q->withCount('children')]))
             <section>
-                <h2 class="display">{{ __('Choose your family') }}</h2>
+                <div class="flex flex-wrap items-center justify-between gap-x-6"><h2 class="display">{{ __('Choose your family') }}</h2><a class="link inline-flex min-h-11 items-center" href="{{ route('branches') }}">{{ __('A page for each branch') }}</a></div>
                 <p class="mt-3 max-w-2xl">{{ $front->text('choose_intro') ?? __('Start from one of the branches, then pick the house you come from.') }}</p>
                 <div class="mt-5 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($branches as $branch)
@@ -74,7 +74,7 @@
                                 <summary class="min-h-11 cursor-pointer px-4 py-2.5 font-semibold">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('children recorded: :count', ['count' => $branch->children_count]) }}</span></summary>
                                 <div class="flex flex-wrap gap-2 px-4 pb-4">
                                     @foreach ($branch->children as $house)
-                                        <a href="{{ route('tree', ['show' => $house->record_no]) }}" class="inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-1.5 hover:bg-tint">{{ $house->displayName() }}</a>
+                                        <a href="{{ route($house->children_count ? 'branches.show' : 'people.show', $house) }}" class="inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-1.5 hover:bg-tint">{{ $house->displayName() }}</a>
                                     @endforeach
                                 </div>
                             </details>

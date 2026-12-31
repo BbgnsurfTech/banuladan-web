@@ -117,7 +117,7 @@ document.addEventListener('alpine:init', () => {
         },
         watch() {
             // Looking around only shows a thin line. The update page shows its own steps.
-            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
+            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', 'dropUpload', 'correct', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             // The page Ask says itself what it is doing.
             const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
@@ -459,6 +459,205 @@ document.addEventListener('alpine:init', () => {
             }
             this.busy = false;
             this.$dispatch('photo-end');
+        },
+    }));
+
+    // Records an elder, or takes a sound file. It is sent in small parts, already while someone speaks,
+    // so that a phone that dies or loses its connection costs a few seconds and not the whole story.
+    window.Alpine.data('recorder', (to, largest, words) => ({
+        state: 'empty', // empty, recording, paused, sending or ready
+        can: Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder),
+        time: 0,
+        sent: 0,
+        size: 0,
+        waiting: false,
+        wrong: '',
+        sound: null,
+        init() {
+            if (this.$wire.token) this.state = 'ready';
+            this.off = new AbortController();
+            addEventListener('beforeunload', (event) => this.busy && event.preventDefault(), { signal: this.off.signal });
+            addEventListener('online', () => this.waiting && this.send(), { signal: this.off.signal });
+        },
+        destroy() {
+            this.gone = true;
+            this.off.abort();
+            clearTimeout(this.again);
+            this.quiet();
+            if (this.sound) URL.revokeObjectURL(this.sound);
+        },
+        get busy() {
+            return ['recording', 'paused', 'sending'].includes(this.state);
+        },
+        get clock() {
+            const two = (n) => String(n).padStart(2, '0'), all = Math.round(this.time);
+            return (all >= 3600 ? Math.floor(all / 3600) + ':' : '') + two(Math.floor(all / 60) % 60) + ':' + two(all % 60);
+        },
+        get part() {
+            return this.size ? Math.floor((this.sent / this.size) * 100) : 0;
+        },
+        fresh() {
+            clearTimeout(this.again);
+            this.token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+            this.parts = [];
+            this.done = false;
+            Object.assign(this, { time: 0, sent: 0, size: 0, waiting: false, wrong: '' });
+            if (this.sound) URL.revokeObjectURL(this.sound);
+            this.sound = null;
+        },
+        async record() {
+            this.wrong = '';
+            try {
+                this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+            } catch (error) {
+                this.wrong = error.name === 'NotFoundError' ? words.none : words.refused;
+                return;
+            }
+            if (this.gone) return this.quiet();
+            this.fresh();
+            // The first kind plays on every phone. Not every browser can record it.
+            const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((one) => MediaRecorder.isTypeSupported(one));
+            this.recorder = new MediaRecorder(this.stream, { ...(type && { mimeType: type }), audioBitsPerSecond: 32000 });
+            this.recorder.ondataavailable = ({ data }) => {
+                if (!data.size || this.wrong) return;
+                this.parts.push(data);
+                this.size += data.size;
+                if (this.size > largest) this.stop(); // The rest would be refused, so what was said until now is kept.
+                this.send();
+            };
+            this.recorder.onstop = () => {
+                this.quiet();
+                if (this.wrong) return;
+                this.done = true;
+                this.state = 'sending';
+                this.send();
+            };
+            this.stream.getAudioTracks()[0].onended = () => this.stop();
+            this.recorder.start(5000);
+            this.state = 'recording';
+            this.tick();
+            this.awake();
+        },
+        tick() {
+            let last = performance.now();
+            clearInterval(this.ticking);
+            this.ticking = setInterval(() => {
+                const now = performance.now();
+                if (this.state === 'recording') this.time += (now - last) / 1000;
+                last = now;
+            }, 250);
+        },
+        // A phone that goes to sleep stops the recording.
+        async awake() {
+            try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* it stays as it was */ }
+        },
+        pause() {
+            this.recorder.pause();
+            this.state = 'paused';
+        },
+        resume() {
+            this.recorder.resume();
+            this.state = 'recording';
+            this.awake();
+        },
+        stop() {
+            if (this.recorder?.state !== 'inactive') this.recorder?.stop();
+        },
+        quiet() {
+            clearInterval(this.ticking);
+            if (this.recorder && this.recorder.state !== 'inactive') {
+                this.recorder.ondataavailable = this.recorder.onstop = null;
+                this.recorder.stop();
+            }
+            this.stream?.getTracks().forEach((track) => track.stop());
+            this.lock?.release().catch(() => {});
+            this.lock = null;
+        },
+        async choose(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            this.fresh();
+            if (file.size > largest) {
+                this.wrong = words.large;
+                return;
+            }
+            this.parts = [file];
+            this.size = file.size;
+            this.done = true;
+            this.state = 'sending';
+            const probe = new Audio(this.sound = URL.createObjectURL(file));
+            probe.onloadedmetadata = () => { if (Number.isFinite(probe.duration)) this.time = probe.duration; if (this.state === 'ready') this.$wire.seconds = Math.round(this.time); };
+            this.send();
+        },
+        async send() {
+            if (this.sending) return;
+            this.sending = true;
+            clearTimeout(this.again);
+            const token = this.token;
+            try {
+                while (this.sent < this.size && !this.gone && token === this.token) {
+                    const form = new FormData();
+                    form.append('at', this.sent);
+                    form.append('piece', new Blob(this.parts).slice(this.sent, this.sent + 524288), 'piece');
+                    const answer = await fetch(to.replace('TOKEN', token), { method: 'POST', body: form, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': words.csrf } });
+                    if (token !== this.token) break;
+                    if (answer.status === 422) {
+                        this.wrong = (await answer.json()).problem ?? words.broken;
+                        this.quiet();
+                        this.state = 'empty';
+                        break;
+                    }
+                    if ([401, 403, 404, 419].includes(answer.status)) {
+                        this.wrong = words.expired;
+                        this.waiting = false;
+                        this.quiet();
+                        this.state = 'empty';
+                        break;
+                    }
+                    if (!answer.ok) throw new Error(answer.status);
+                    this.sent = (await answer.json()).at;
+                    this.waiting = false;
+                    // From here on a draft remembers it. The length is told now and then.
+                    if (this.$wire.token !== token || this.time - this.$wire.seconds > 30) Object.assign(this.$wire, { token, seconds: Math.round(this.time) });
+                }
+            } catch {
+                this.waiting = true;
+                this.again = setTimeout(() => this.send(), 5000);
+            }
+            this.sending = false;
+            if (this.gone) return;
+            if (token !== this.token) return this.send();
+            if (this.done && this.sent >= this.size && !this.wrong) {
+                this.sound ??= URL.createObjectURL(new Blob(this.parts, { type: this.recorder?.mimeType }));
+                this.$wire.token = token;
+                this.$wire.seconds = Math.round(this.time);
+                this.state = 'ready';
+            }
+        },
+        async over() {
+            this.fresh();
+            this.state = 'empty';
+            await this.$wire.dropUpload();
+        },
+    }));
+
+    // A sound that was recorded in a browser does not say how long it is, so the player cannot move in it. The site knows the length.
+    window.Alpine.data('player', () => ({
+        endless: false,
+        at: 0,
+        look() {
+            this.endless = this.$refs.sound.duration === Infinity;
+        },
+        init() {
+            if (this.$refs.sound.readyState) this.look();
+        },
+        move(seconds) {
+            this.$refs.sound.currentTime = this.at = Number(seconds);
+        },
+        time(seconds) {
+            const all = Math.floor(seconds), two = (n) => String(n).padStart(2, '0');
+            return (all >= 3600 ? Math.floor(all / 3600) + ':' + two(Math.floor(all / 60) % 60) : Math.floor(all / 60)) + ':' + two(all % 60);
         },
     }));
 

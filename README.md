@@ -136,6 +136,12 @@ A member can add a whole family list from a paper or a message (`/list`, `ReadLi
 
 Family life (`/news`) holds announcements, gatherings and old photographs: `Post`, `PostComment` and `PostReply`. A member writes for the whole family or for one house of their own line, and only that house reads the second kind. The AI can write a first version from the facts (`Announcer`), which the member corrects before sharing. Custodians can take something down, and an administrator can switch the whole part off under Site settings.
 
+Every branch and every house inside it has the same page (`/branches`, `Branches` and `ShowBranch`): its children, its custodians, its news and its recordings. The branches are listed by name, and nothing marks the one of the reader.
+
+The voices of the elders (`/voices`) are `Recording` rows with a sound file in private storage. A recording says who agreed and who may listen, and `Recording::heardBy()` is the one place that decides who hears it. The sound arrives in parts of 512 KB through `VoiceController::part()`, already while someone records, because shared hosting refuses large uploads. The largest size and the space for all recordings are under Site settings. Automatic backups leave the sound files out.
+
+The AI helps in the directory of skills in two ways (`SkillHelp`): it turns a need into words that the site looks up, and what a member tells into entries that the member checks. It is never told about any member.
+
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 
 Automatic backups and the daily look for a new version run when an administrator opens a page. To run them without a visit, add this cron job in cPanel, every five minutes: `cd ~/the-site-folder && php artisan schedule:run >/dev/null 2>&1`

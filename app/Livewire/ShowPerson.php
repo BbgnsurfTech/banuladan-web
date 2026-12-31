@@ -7,6 +7,7 @@ use App\Livewire\Concerns\Tells;
 use App\Models\Draft;
 use App\Models\Invitation;
 use App\Models\Person;
+use App\Models\Recording;
 use App\Models\Talent;
 use App\Models\User;
 use App\Support\Kinship;
@@ -98,6 +99,7 @@ class ShowPerson extends Component
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
             'picture' => app(Pictures::class)->of($this->person),
             'shops' => config('family.market') && ! $concealed && $this->person->user ? $this->person->user->shops()->shown()->latest('id')->get() : collect(),
+            'voices' => config('family.voices') && ! $concealed ? Recording::query()->heardBy($viewer)->where('person_id', $this->person->id)->latest('id')->get() : collect(),
             'talents' => config('family.directory') && ! $concealed && $this->person->user ? Talent::seenBy($viewer)->where('user_id', $this->person->user->id)->inOrder()->get()->groupBy('kind') : collect(),
             'cares' => $viewer->caresFor($this->person),
             'draft' => ! $concealed && Draft::where('user_id', $viewer->id)->where('form', 'suggest-'.$this->person->id)->exists(),

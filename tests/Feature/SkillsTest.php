@@ -6,12 +6,15 @@ use App\Enums\Role;
 use App\Livewire\MyWork;
 use App\Livewire\ShowPerson;
 use App\Livewire\Skills;
+use App\Livewire\TellSkills;
 use App\Models\Person;
 use App\Models\Talent;
 use App\Models\User;
 use App\Support\Analytics;
 use App\Support\Kinship;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -177,5 +180,76 @@ class SkillsTest extends TestCase
         $this->assertSame([['label' => 'Example Hospital', 'values' => [1]]], $charts['Workplaces with the most relatives']['rows']);
         config(['family.directory' => false, 'family.market' => false]);
         $this->assertCount(3, (new Analytics(app(Kinship::class)))->report()['sections']);
+    }
+
+    /** An AI service that always answers this. */
+    private function aiSays(array $answer): void
+    {
+        config(['family.ai.service' => ['provider' => 'openrouter', 'url' => 'https://openrouter.ai/api/v1', 'key' => 'or-example', 'model' => 'openrouter/auto']]);
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => json_encode($answer)]]]])]);
+    }
+
+    public function test_the_ai_turns_a_need_into_words_and_the_site_finds_the_relatives(): void
+    {
+        $this->actingAs($this->reader);
+        Livewire::test(Skills::class)->assertDontSee('Describe the help you need')->set('need', 'medicine')->call('help')->assertNotFound();
+
+        $cook = $this->member(30);
+        $this->talent($cook, ['name' => 'Pharmacy owner', 'field' => 'health', 'current' => true]);
+        $other = $this->member(31);
+        $this->talent($other, ['name' => 'Tailor', 'field' => 'crafts']);
+        $shy = $this->member(32);
+        $this->talent($shy, ['name' => 'Nurse', 'field' => 'health', 'audience' => 'me']);
+
+        $this->aiSays(['fields' => ['health', 'other', 'nonsense'], 'words' => ['Nurse', 'ma’aikaciyar jinya', 'it', 7]]);
+        $page = Livewire::test(Skills::class)->assertSee('Describe the help you need')->call('help')->assertHasErrors('need')
+            ->set('need', 'My mother needs an injection')->call('help')->assertHasNoErrors();
+        $this->assertSame(['health'], $page->get('wanted')['fields']);
+        $this->assertNotContains('it', $page->get('wanted')['words']);
+        // Who wrote the word comes first, then who works in the same field.
+        $this->assertSame([$this->nurse->id, $cook->id], $page->viewData('people')->pluck('id')->all());
+        Http::assertSent(fn ($request) => str_contains($request->body(), 'My mother needs an injection') && ! str_contains($request->body(), $this->nurse->person->name) && ! str_contains($request->body(), 'Example Hospital'));
+
+        $page->set('search', 'tailor');
+        $this->assertSame([$other->id], $page->viewData('people')->pluck('id')->all());
+        $this->assertSame([], $page->get('wanted'));
+
+        Http::swap(new Factory);
+        $this->aiSays(['fields' => [], 'words' => []]);
+        $page->set('need', 'hm')->call('help')->assertHasErrors('need');
+    }
+
+    public function test_the_ai_reads_what_a_member_tells_and_only_what_they_mark_is_saved(): void
+    {
+        $this->talent($this->reader, ['kind' => 'skill', 'name' => 'Arabic', 'field' => 'languages']);
+        $entry = fn (array $more) => $more + ['kind' => 'work', 'name' => 'Nurse', 'field' => 'health', 'level' => 'none', 'place' => '', 'town' => '', 'from_year' => 0, 'to_year' => 0, 'current' => false];
+        $this->aiSays(['entries' => [
+            $entry(['place' => 'Example Hospital', 'from_year' => 2015, 'current' => true]),
+            $entry(['kind' => 'education', 'name' => 'Nursing', 'to_year' => 2014]),
+            $entry(['kind' => 'skill', 'name' => 'ARABIC', 'field' => 'languages']),
+            $entry(['kind' => 'skill', 'name' => 'First aid', 'place' => 'Nowhere', 'from_year' => 1200]),
+            $entry(['kind' => 'king', 'name' => 'Wrong']),
+        ]]);
+        $this->actingAs($this->reader);
+        Livewire::test(MyWork::class)->assertSee('Tell it in your own words');
+        $page = Livewire::test(TellSkills::class)->call('read')->assertHasErrors('words')
+            ->set('words', 'I am a nurse since 2015')->call('read')->assertHasNoErrors();
+        [$work, $study, $skill] = array_keys($page->get('entries'));
+        $this->assertCount(3, $page->get('entries'));
+        $this->assertSame([true, false, true], array_values($page->get('keep')));
+        $this->assertSame(1, $this->reader->talents()->count());
+
+        // It is still there after leaving the page.
+        $page = Livewire::test(TellSkills::class)->assertSet('words', 'I am a nurse since 2015')->assertCount('entries', 3)
+            ->set("keep.$skill", false)->set("keep.$study", true)->set('audience', 'close')->call('add')->assertHasNoErrors()->assertDispatched('talents-added')->assertCount('entries', 1);
+        $saved = $this->reader->talents()->where('kind', 'work')->sole();
+        $this->assertSame(['Nurse', 'Example Hospital', 'since 2015', 'close'], [$saved->name, $saved->place, $saved->years(), $saved->audience->value]);
+        $this->assertSame(2, $this->reader->talents()->count());
+
+        $page->call('correct', $study)->assertDispatched('open-entry')->assertCount('entries', 0);
+        Livewire::test(MyWork::class)->dispatch('open-entry', entry: ['kind' => 'education', 'name' => 'Nursing', 'field' => 'health', 'level' => null, 'to_year' => 2014, 'audience' => 'close'])
+            ->assertSet('kind', 'education')->assertSet('entry.name', 'Nursing')->assertSet('entry.to_year', '2014')->call('save')->assertHasErrors('entry.level')
+            ->set('entry.level', 'diploma')->call('save')->assertHasNoErrors();
+        $this->assertSame(3, $this->reader->talents()->count());
     }
 }
