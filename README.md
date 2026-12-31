@@ -120,6 +120,8 @@ An administrator finds everything under **Administration** (`/admin`): access an
 
 Members can advertise what they sell or do in the family market (`/market`): `Shop`, `Ware` and `ShopQuestion`. Only members see it, nothing is ordered or paid there, and an administrator can switch it off under Site settings. Local phone numbers get the country code from the same page.
 
+The site can be installed on a phone like an app (`PhoneController`, `<x-install>`). The phone stores only the page that says there is no internet, never a page with names. Its pictures are `public/brand/app-*.png`.
+
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.

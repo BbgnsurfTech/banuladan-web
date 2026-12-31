@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PhoneController;
 use App\Http\Controllers\PictureController;
 use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
@@ -30,6 +31,14 @@ Route::get('/', function () {
 
     return view('home', ['front' => $front, 'branches' => $front->branches(), 'names' => Person::count(), 'member' => (bool) auth()->user()?->isMember()]);
 })->name('home');
+
+// Lets a phone install the site like an app. No session, so nothing about the reader is in them.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/phone/manifest', [PhoneController::class, 'manifest'])->name('phone.manifest');
+    Route::get('/phone/offline', [PhoneController::class, 'offline'])->name('phone.offline');
+    // At the top of the site, because a worker only looks after the addresses below its own.
+    Route::get('/phone-worker', [PhoneController::class, 'worker'])->name('phone.worker');
+});
 
 // The deployment asks which version is answering. It is the name of the release folder.
 Route::get('/up/version', fn () => response(basename(base_path()))->header('Content-Type', 'text/plain')->header('Cache-Control', 'no-store'));

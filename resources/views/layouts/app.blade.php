@@ -9,6 +9,11 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
     <link rel="icon" href="{{ asset('brand/icon.png') }}" type="image/png" sizes="64x64">
     <link rel="apple-touch-icon" href="{{ asset('brand/touch-icon.png') }}">
+    <link rel="manifest" href="{{ route('phone.manifest') }}">
+    <meta name="theme-color" content="#084f4f" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#073939" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-title" content="{{ config('family.name') }}">
+    <meta name="phone-worker" content="{{ route('phone.worker', absolute: false) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -44,6 +49,7 @@
                             <button class="{{ $here }} w-full cursor-pointer">{{ __('Sign out') }}</button>
                         </form>
                     @endauth
+                    <button type="button" class="{{ $here }} w-full cursor-pointer nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')">{{ __('Install the app') }}</button>
                 </nav>
                 <div class="flex gap-0.5 border-t border-white/25 pt-2 nav:ms-2 nav:border-0 nav:pt-0" role="group" aria-label="{{ __('Language') }}">
                     @foreach ($locales as $code => $locale)
@@ -57,6 +63,7 @@
             </div>
         </div>
     </header>
+    <x-install />
     <main id="page" class="flex flex-1 flex-col *:w-full">{{ $slot }}</main>
     <footer class="bg-deep text-white"><p class="mx-auto max-w-page px-4 py-6 text-sm">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p></footer>
     @livewireScripts

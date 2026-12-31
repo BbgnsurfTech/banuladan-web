@@ -169,6 +169,18 @@ class HowTo
     private static function members(): array
     {
         return [
+            'android' => ['title' => __('Put the site on an Android phone'), 'steps' => [
+                __('Open the site in Chrome and press {Install the app}. If you do not see it, open {Menu} and press it there.'),
+                __('The phone asks if you are sure. Press "Install".'),
+                __('If the phone does not ask, press the three dots at the top of Chrome. Choose "Add to Home screen" or "Install app", then press "Install".'),
+                __('Look for the picture of the family on your screen and open it. Sign in, and choose {Remember me} if nobody else uses your phone.'),
+            ], 'note' => __('It is the same site, so there is nothing to update. It needs internet, and it keeps no names of the family on your phone.')],
+            'iphone' => ['title' => __('Put the site on an iPhone'), 'steps' => [
+                __('Open the site in Safari.'),
+                __('Press the share button, the square with an arrow that points up. On a newer iPhone, press the three dots first.'),
+                __('Choose "Add to Home Screen", then press "Add".'),
+                __('Look for the picture of the family on your screen and open it. Sign in, and choose {Remember me} if nobody else uses your phone.'),
+            ], 'note' => __('It is the same site, so there is nothing to update. It needs internet, and it keeps no names of the family on your phone.')],
             'find' => ['title' => __('Find someone, and see how you are related'), 'page' => 'related', 'steps' => [
                 __('Open {Names} and write a name. Add a parent\'s name to find the right person.'),
                 __('Press {Show in the tree} on their page to see the family around them.'),

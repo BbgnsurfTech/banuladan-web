@@ -1,5 +1,52 @@
 // Draws the lines between a name and its children, and keeps the open part of the tree in sight.
+// Android says early that it can install the site, before the page is ready to offer it.
+let offer = null;
+addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    offer = event;
+});
+const worker = document.querySelector('meta[name=phone-worker]')?.content;
+if (worker) navigator.serviceWorker?.register(worker).catch(() => {});
+
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('installer', () => ({
+        open: false,
+        steps: false,
+        apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+        phone: false,
+        init() {
+            const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+            this.phone = !installed && (this.apple || /Android/.test(navigator.userAgent));
+            // Someone who said "Not now" is asked again after a month.
+            let asked = 0;
+            try { asked = Number(localStorage.getItem('install-asked')); } catch { /* storage is switched off */ }
+            this.open = this.phone && Date.now() - asked > 30 * 86400000;
+            addEventListener('appinstalled', () => { this.open = this.phone = false; });
+        },
+        // Android shows its own question. An iPhone has none, so the page shows the steps.
+        async install() {
+            if (!offer) {
+                this.steps = true;
+                return;
+            }
+            const now = offer;
+            offer = null;
+            now.prompt();
+            const { outcome } = await now.userChoice;
+            outcome === 'accepted' ? this.open = false : this.later();
+        },
+        ask() {
+            this.open = true;
+            this.$nextTick(() => this.$root.scrollIntoView({ block: 'center' }));
+            this.install();
+        },
+        later() {
+            this.open = this.steps = false;
+            try { localStorage.setItem('install-asked', Date.now()); } catch { /* asked again on the next page */ }
+        },
+    }));
+
+
     // The logo with a moving ring while the site works on something, then "Done" or what went wrong.
     window.Alpine.data('teller', (words) => ({
         busy: 0,
