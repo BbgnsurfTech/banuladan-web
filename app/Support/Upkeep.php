@@ -28,6 +28,7 @@ class Upkeep
             }
         }
 
+        rescue(fn () => Weekly::send());
         Voices::tidy();
         PrivacyRequest::where('status', 'done')->where('updated_at', '<', now()->subMonths(PrivacyRequest::MONTHS))->delete();
         Draft::where('updated_at', '<', now()->subDays(Draft::DAYS))->delete();

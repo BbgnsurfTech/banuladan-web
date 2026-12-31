@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Notification as Notifications;
 /** Every email of the site, in one design (resources/views/mail). The text is built when it is sent, in the language of the person who receives it. */
 class FamilyMail extends Notification
 {
-    /** @param Closure(object): array{subject: string, lines: string[], quote?: string, button?: string, url?: string} $text */
+    /** @param Closure(object): array{subject: string, lines: string[], quote?: string, sections?: array, stop?: string, button?: string, url?: string} $text */
     public function __construct(private Closure $text) {}
 
     public function via(object $notifiable): array
@@ -25,7 +25,13 @@ class FamilyMail extends Notification
 
     public static function message(object $to, array $text): MailMessage
     {
-        return (new MailMessage)->subject($text['subject'])->view(['mail.family', 'mail.family-text'], $text + ['name' => $to->name ?? null, 'quote' => null, 'button' => null, 'url' => null]);
+        $mail = (new MailMessage)->subject($text['subject'])->view(['mail.family', 'mail.family-text'], $text + ['name' => $to->name ?? null, 'quote' => null, 'sections' => [], 'button' => null, 'url' => null, 'stop' => null]);
+
+        // Mail programs show their own button for this, and trust the site more.
+        return empty($text['stop']) ? $mail : $mail->withSymfonyMessage(function ($message) use ($text) {
+            $message->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$text['stop'].'>');
+            $message->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        });
     }
 
     /** A mail server that is down must not undo the work that the email tells about. */

@@ -30,7 +30,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null];
+    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'weekly_email' => true, 'weekly_sent_at' => null];
 
     /**
      * Get the attributes that should be cast.
@@ -44,6 +44,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'approved_at' => 'datetime',
             'news_seen_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'weekly_email' => 'boolean',
+            'weekly_sent_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
         ];

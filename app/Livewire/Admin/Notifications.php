@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Admin;
 
+use App\Notifications\FamilyMail;
+use App\Support\Weekly;
 use Livewire\Component;
 
 class Notifications extends Component
@@ -14,6 +16,14 @@ class Notifications extends Component
     /** @var string[] */
     public array $roles = [];
 
+    public bool $weekly = true;
+
+    public string $weekly_day = '5';
+
+    public string $weekly_hourly = '';
+
+    public string $problem = '';
+
     private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'backup_failed', 'update'];
 
     public function mount(): void
@@ -22,16 +32,30 @@ class Notifications extends Component
             $this->events[$event] = (bool) config("family.notify.$event");
         }
         $this->roles = config('family.notify.join_roles');
+        $this->fill(['weekly' => (bool) config('family.weekly'), 'weekly_day' => (string) config('family.weekly_day'), 'weekly_hourly' => (string) config('family.weekly_hourly')]);
     }
 
     public function save(): void
     {
-        $this->validate(['events.*' => 'boolean', 'roles' => ($this->events['join'] ?? false) ? 'required|array' : 'array', 'roles.*' => 'in:custodian,elder,admin']);
-        $values = ['family.notify.join_roles' => array_values($this->roles)];
+        $this->validate(['events.*' => 'boolean', 'roles' => ($this->events['join'] ?? false) ? 'required|array' : 'array', 'roles.*' => 'in:custodian,elder,admin',
+            'weekly' => 'boolean', 'weekly_day' => 'required|integer|between:0,6', 'weekly_hourly' => 'required|integer|between:4,1000']);
+        $values = ['family.notify.join_roles' => array_values($this->roles), 'family.weekly' => $this->weekly, 'family.weekly_day' => (int) $this->weekly_day, 'family.weekly_hourly' => (int) $this->weekly_hourly];
         foreach (self::EVENTS as $event) {
             $values["family.notify.$event"] = (bool) ($this->events[$event] ?? false);
         }
         $this->keep($values);
+    }
+
+    /** The last seven days, to the administrator alone. It does not count as their email of this week. */
+    public function tryWeekly(): void
+    {
+        if (! $news = Weekly::for(auth()->user(), now()->subWeek())) {
+            $this->done = __('Nothing is new in the last seven days, so there is no email to send.');
+        } elseif (FamilyMail::deliver(auth()->user(), $news)) {
+            $this->done = __('Sent to :email.', ['email' => auth()->user()->email]);
+        } else {
+            $this->problem = __('The email could not be sent. Look at the page Email.');
+        }
     }
 
     public function render()

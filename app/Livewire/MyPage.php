@@ -160,6 +160,14 @@ class MyPage extends Component
         $this->say(__('Your picture is removed.'));
     }
 
+    /** The summary of the week by email, on or off. */
+    public function switchWeekly(): void
+    {
+        $user = auth()->user();
+        $user->forceFill(['weekly_email' => ! $user->weekly_email])->save();
+        $this->say($user->weekly_email ? __('You get the weekly email.') : __('You get no weekly email any more.'));
+    }
+
     /** Removes the login and everything the member told about themselves. The name stays in the family record. */
     public function deleteAccount()
     {

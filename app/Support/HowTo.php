@@ -347,6 +347,10 @@ class HowTo
                 __('Type the six numbers that the app shows, and press {Switch it on}.'),
                 __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
             ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
+            ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => 'me', 'steps' => [
+                __('Once a week the site writes what is new: names, news and adverts. When nothing is new, no email comes.'),
+                __('To stop it, open {My page}, look for {Weekly email} and press {Stop the weekly email}. The same link is at the end of the email.'),
+            ]]] : [],
             'privacy' => ['title' => __('Ask for a name to be hidden or taken out'), 'page' => 'privacy', 'steps' => [
                 __('Press {Your privacy} at the bottom of any page. It says what is kept and who sees it.'),
                 __('Under {Ask for something}, choose what you would like and who it is about, and press {Send}.'),

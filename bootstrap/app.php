@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The new version answers here while visitors see that the site is being updated.
         $middleware->preventRequestsDuringMaintenance(except: ['up/update']);
+        // Pressed from an email, where there is no session. The address is signed.
+        $middleware->preventRequestForgery(except: ['weekly/*/stop']);
         $middleware->web(append: [SetLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

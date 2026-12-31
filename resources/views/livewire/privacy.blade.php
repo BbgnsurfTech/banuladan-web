@@ -34,6 +34,7 @@
             <ul>
                 <li>{{ __('Nothing is sold. There are no advertisements from outside, and nobody follows what you read.') }}</li>
                 <li>{{ __('Emails go through a mail service, and a WhatsApp button opens WhatsApp. Both see only what is sent through them.') }}</li>
+                @if (config('family.weekly')) <li>{{ __('The weekly email holds names that were added and the titles of news. Hidden names are never in it. You can stop it on My page.') }}</li> @endif
                 @if ($ai) <li>{{ __('When you use the AI help, what you write or photograph there is sent to the company that runs the AI. So are the names it needs to answer you. Hidden names and contact details are not looked up for it.') }}</li> @endif
                 <li>{{ __('The site keeps a small note (cookie) on your phone or computer, to know that you are signed in and which language you read.') }}</li>
             </ul>

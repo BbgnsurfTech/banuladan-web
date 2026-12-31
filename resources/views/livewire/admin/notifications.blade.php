@@ -12,6 +12,15 @@
         <h2 class="mt-6">{{ __('To members') }}</h2>
         <x-tick :label="__('Their correction was decided')" wire:model="events.decision" />
         <x-tick :label="__('Questions and answers in the family market')" wire:model="events.market" />
+        <x-tick :label="__('Weekly email with what is new')" :help="__('New names, family life and new adverts, once a week. Each member gets only what they may read, and can switch it off on My page or in the email itself.')" wire:model.live="weekly" />
+        @if ($weekly)
+            <div class="ms-8 mb-3 space-y-4 border-s-2 border-clay ps-4">
+                <x-select name="weekly_day" :label="__('Day it goes out, from 8 in the morning')" :options="[__('Sunday'), __('Monday'), __('Tuesday'), __('Wednesday'), __('Thursday'), __('Friday'), __('Saturday')]" wire:model="weekly_day" />
+                <x-input name="weekly_hourly" type="number" min="4" max="1000" :label="__('At most this many in one hour')" wire:model="weekly_hourly" />
+                <p class="text-soft">{{ __('A shared server refuses emails above its limit. So a large family gets them spread over the day.') }}</p>
+                <button type="button" class="button-plain" wire:click="tryWeekly" wire:loading.attr="disabled">{{ __('Send it to me now, as a test') }}</button>
+            </div>
+        @endif
         <p class="text-soft">{{ __('Invitations, lost passwords and the answer to a request to join are always sent.') }}</p>
         <h2 class="mt-6">{{ __('To administrators') }}</h2>
         <x-tick :label="__('The automatic backup failed')" wire:model="events.backup_failed" />

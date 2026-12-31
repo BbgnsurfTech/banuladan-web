@@ -5,6 +5,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\PhoneController;
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\VoiceController;
+use App\Http\Controllers\WeeklyController;
 use App\Http\Middleware\AdminsOnly;
 use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
@@ -77,6 +78,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::livewire('/privacy', Privacy::class)->name('privacy');
+Route::middleware(['signed', 'throttle:30,1'])->group(function () {
+    Route::get('/weekly/{user}/stop', [WeeklyController::class, 'ask'])->name('weekly.stop');
+    Route::post('/weekly/{user}/stop', [WeeklyController::class, 'stop']);
+});
 Route::livewire('/waiting', Waiting::class)->middleware('auth')->name('waiting');
 // Outside the pages for members, because someone who has to switch it on is sent here from them.
 Route::livewire('/two-step', TwoStep::class)->middleware('auth')->name('two-step');

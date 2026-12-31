@@ -82,6 +82,12 @@ return [
         'update' => true,
     ],
 
+    // One email a week with what is new, for every member who did not switch it off. The day: 0 is Sunday, 5 is Friday.
+    'weekly' => true,
+    'weekly_day' => 5,
+    // How many of these emails at most in one hour, because a shared server refuses more.
+    'weekly_hourly' => 40,
+
     'backups' => [
         'every' => 'week', // never, day or week
         'keep' => 8,

@@ -31,6 +31,17 @@
             @if ($quote)
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px"><tr><td align="{{ $start }}" bgcolor="#e3f1ef" style="padding:14px 18px;background:#e3f1ef;border-{{ $start }}:4px solid #d98a5f;font-family:{{ $font }};font-size:{{ $size }}px;line-height:1.65;color:#102b2b"><bdi>{!! nl2br(e($quote)) !!}</bdi></td></tr></table>
             @endif
+            @foreach ($sections as $section)
+                <h2 style="margin:24px 0 6px;font-size:{{ $size + 2 }}px;line-height:1.4;font-weight:bold;color:#0a6766">{{ $section['title'] }}</h2>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    @foreach ($section['rows'] as [$what, $about, $link])
+                        <tr><td align="{{ $start }}" style="padding:10px 0;border-bottom:1px solid #bfd3d1;font-family:{{ $font }};font-size:{{ $size }}px;line-height:1.5;color:#102b2b">
+                            <a href="{{ $link }}" style="font-weight:bold;color:#0a6766"><bdi>{{ $what }}</bdi></a>@if ($about)<br><span style="font-size:{{ $size - 2 }}px;color:#4b6463"><bdi>{{ $about }}</bdi></span>@endif
+                        </td></tr>
+                    @endforeach
+                </table>
+                @if ($section['more']) <p style="margin:10px 0 0"><a href="{{ $section['url'] }}" style="color:#0a6766">{{ __('And :count more', ['count' => $section['more']]) }}</a></p> @endif
+            @endforeach
             @if ($url)
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td align="center" bgcolor="#c4204b" style="background:#c4204b;border-radius:9px">
                     <a href="{{ $url }}" style="display:inline-block;padding:13px 26px;font-family:{{ $font }};font-size:{{ $size }}px;line-height:1.4;font-weight:bold;color:#ffffff;text-decoration:none">{{ $button }}</a>
@@ -40,7 +51,8 @@
             @endif
         </td></tr>
         <tr><td align="center" style="padding:20px 24px 0;font-family:{{ $font }};font-size:{{ $size - 3 }}px;line-height:1.6;color:#4b6463">{{ __('This email comes from the website of the :family family.', ['family' => config('family.name')]) }}<br>
-            <a href="{{ route('home') }}" dir="ltr" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#0a6766">{{ parse_url(route('home'), PHP_URL_HOST) }}</a></td></tr>
+            <a href="{{ route('home') }}" dir="ltr" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#0a6766">{{ parse_url(route('home'), PHP_URL_HOST) }}</a>
+            @if ($stop) <br>{{ __('You get this once a week.') }} <a href="{{ $stop }}" style="color:#0a6766">{{ __('Stop the weekly email') }}</a> @endif</td></tr>
     </table>
 </td></tr>
 </table>
