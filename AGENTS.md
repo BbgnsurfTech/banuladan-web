@@ -11,3 +11,4 @@
 - Anything an administrator may want to change belongs on a page under `/admin`, through `App\Support\Settings`, not only in a config file.
 - Migrations only add. The update page can go back to the version before, and that version must still work.
 - `App\Support\Swap` runs while the code on the disk changes, so it may use nothing but PHP's own functions.
+- Links open the next page without loading the whole site (`resources/js/app.js`), so they need nothing special. Clean up in `destroy()` what an Alpine part starts, write `x-on:livewire:...` in views, and put `data-whole` on a page that must not be left that way.

@@ -39,6 +39,12 @@ class SiteTest extends TestCase
         $this->assertFalse(Route::has('register'));
     }
 
+    public function test_every_page_says_which_version_it_belongs_to(): void
+    {
+        // Pages open one into the other, so the browser has to notice when the site was updated in between.
+        $this->get('/login')->assertSee('<meta name="site-version" content="', false);
+    }
+
     public function test_the_practice_family_and_login_cannot_reach_a_live_site(): void
     {
         $this->app['env'] = 'production';

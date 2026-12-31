@@ -94,7 +94,7 @@ class SuggestChange extends Component
     {
         $this->sayNext($this->keptWords());
 
-        return $this->redirectRoute('people.show', $this->person);
+        return $this->redirectRoute('people.show', $this->person, navigate: true);
     }
 
     private function startLines(): void

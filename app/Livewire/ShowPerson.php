@@ -75,7 +75,7 @@ class ShowPerson extends Component
         Removal::remove($this->person);
         $this->sayNext(__(':name is removed. You can put them back here.', ['name' => $name]));
 
-        return $this->redirectRoute('admin.removed');
+        return $this->redirectRoute('admin.removed', navigate: true);
     }
 
     private function canInvite(): bool

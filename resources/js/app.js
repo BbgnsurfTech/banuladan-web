@@ -1,4 +1,3 @@
-// Draws the lines between a name and its children, and keeps the open part of the tree in sight.
 // Android says early that it can install the site, before the page is ready to offer it.
 let offer = null;
 addEventListener('beforeinstallprompt', (event) => {
@@ -7,6 +6,54 @@ addEventListener('beforeinstallprompt', (event) => {
 });
 const worker = document.querySelector('meta[name=phone-worker]')?.content;
 if (worker) navigator.serviceWorker?.register(worker).catch(() => {});
+
+// Opens the next page without loading the whole site again. Links need nothing special in the views.
+// Files, other sites, new tabs and places on the same page are left to the browser, and so is a page marked data-whole.
+const whole = () => document.querySelector('[data-whole]');
+document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const to = new URL(link.href);
+    const here = to.hash && to.pathname + to.search === location.pathname + location.search;
+    if (to.origin !== location.origin || link.target || link.hasAttribute('download') || here || whole() || !window.Livewire) return;
+    event.preventDefault();
+    window.Livewire.navigate(to.href);
+});
+
+// Livewire says nothing when the next page cannot be fetched. Then the browser goes there itself, and shows what is wrong.
+const get = window.fetch;
+window.fetch = (address, options) => {
+    const answer = get(address, options);
+    if (options?.headers?.['X-Livewire-Navigate']) answer.catch((error) => error.name === 'AbortError' || location.assign(address));
+    return answer;
+};
+
+// "Back" shows a page as it was left. A page with a saved draft is fetched again, because the draft is newer than that copy.
+const withDrafts = new Set();
+document.addEventListener('livewire:navigating', () => {
+    if (document.querySelector('[data-draft]')) withDrafts.add(location.pathname + location.search);
+});
+let back = false;
+document.addEventListener('livewire:navigate', (event) => {
+    back = event.detail.history;
+    if (!event.detail.history || !(whole() || withDrafts.has(event.detail.url.pathname + event.detail.url.search))) return;
+    event.preventDefault();
+    location.reload();
+});
+
+// After an update of the site, the pages belong to a newer version of this file.
+const version = () => document.querySelector('meta[name=site-version]')?.content;
+const started = version();
+let first = true;
+document.addEventListener('livewire:navigated', () => {
+    if (version() && version() !== started) return location.reload();
+    // Someone who listens to the page or uses the keyboard starts at the new page, not at the end of the old one.
+    if (!first && !location.hash && document.activeElement === document.body) document.getElementById('page')?.focus({ preventScroll: true });
+    first = false;
+});
+
+// The part of the page that shows what the site is doing. Every page has its own, but the site is watched only once.
+let teller = null;
 
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('installer', () => ({
@@ -21,7 +68,11 @@ document.addEventListener('alpine:init', () => {
             let asked = 0;
             try { asked = Number(localStorage.getItem('install-asked')); } catch { /* storage is switched off */ }
             this.open = this.phone && Date.now() - asked > 30 * 86400000;
-            addEventListener('appinstalled', () => { this.open = this.phone = false; });
+            this.done = () => { this.open = this.phone = false; };
+            addEventListener('appinstalled', this.done);
+        },
+        destroy() {
+            removeEventListener('appinstalled', this.done);
         },
         // Android shows its own question. An iPhone has none, so the page shows the steps.
         async install() {
@@ -59,6 +110,12 @@ document.addEventListener('alpine:init', () => {
         leaving: false,
         timers: [],
         init() {
+            const watching = teller;
+            teller = this;
+            if (words.next && !back) this.tell(words.next, true);
+            if (!watching) this.watch();
+        },
+        watch() {
             // Looking around only shows a thin line. The update page shows its own steps.
             const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             const silent = ['prepare', 'backup', 'fetch', 'keepDraft'];
@@ -69,10 +126,10 @@ document.addEventListener('alpine:init', () => {
                 onSend(() => {
                     if (!names.length) return;
                     sent = true;
-                    heavy ? this.start() : this.line();
+                    heavy ? teller.start() : teller.line();
                 });
                 onFinish(() => {
-                    if (sent) heavy ? this.stop() : this.line(false);
+                    if (sent) heavy ? teller.stop() : teller.line(false);
                 });
             });
             window.Livewire.interceptRequest(({ request, onError, onFailure, onRedirect }) => {
@@ -81,24 +138,23 @@ document.addEventListener('alpine:init', () => {
                 const draft = names.length > 0 && names.every((name) => name === 'keepDraft');
                 // Browsers refuse this for more than 64 KB.
                 if (draft && new Blob([request.options.body]).size < 60000) request.options.keepalive = true;
-                onRedirect(() => { this.leaving = true; });
+                onRedirect(() => { teller.leaving = true; });
                 onError(({ response, preventDefault }) => {
                     if (words.debug && response.status >= 500 && response.status !== 503) return;
                     preventDefault();
                     if (draft && ![403, 404, 419].includes(response.status)) return;
-                    this.reload = [403, 404, 419].includes(response.status);
-                    this.tell(words.errors[response.status] ?? words.broken, false);
+                    teller.reload = [403, 404, 419].includes(response.status);
+                    teller.tell(words.errors[response.status] ?? words.broken, false);
                 });
                 // A request also stops when the reader goes to another page. That is not a problem.
-                onFailure(() => draft || setTimeout(() => this.leaving || this.tell(words.offline, false), 200));
+                onFailure(() => draft || setTimeout(() => teller.leaving || teller.tell(words.offline, false), 200));
             });
-            addEventListener('pagehide', () => { this.leaving = true; });
+            addEventListener('pagehide', () => { teller.leaving = true; });
             document.addEventListener('submit', (event) => {
                 if (event.defaultPrevented || event.target.matches('[data-quiet], [target=_blank]')) return;
-                this.start();
-                this.leaving = true;
+                teller.start();
+                teller.leaving = true;
             });
-            if (words.next) this.tell(words.next, true);
         },
         start() {
             this.reset();
@@ -156,6 +212,7 @@ document.addEventListener('alpine:init', () => {
             addEventListener('online', () => this.failed && this.later(0), { signal: off.signal });
             document.addEventListener('visibilitychange', () => document.hidden && this.leave(), { signal: off.signal });
             addEventListener('pagehide', () => this.leave(), { signal: off.signal });
+            for (const event of ['livewire:navigate', 'livewire:navigating']) document.addEventListener(event, () => this.leave(), { signal: off.signal });
             this.watch = window.Alpine.effect(() => {
                 const now = JSON.stringify(parts.map((part) => this.$wire.$get(part)));
                 const changed = this.before !== undefined && this.before !== now;
@@ -203,6 +260,7 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Draws the lines between a name and its children, and keeps the open part of the tree in sight.
     window.Alpine.data('familyTree', () => ({
         init() {
             this.watch = new MutationObserver(() => requestAnimationFrame(() => { this.draw(); this.follow(); }));

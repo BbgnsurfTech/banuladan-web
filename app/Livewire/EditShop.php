@@ -114,7 +114,7 @@ class EditShop extends Component
     {
         $this->sayNext($this->keptWords());
 
-        return $this->shop ? $this->redirectRoute('market.show', $this->shop) : $this->redirectRoute('market');
+        return $this->shop ? $this->redirectRoute('market.show', $this->shop, navigate: true) : $this->redirectRoute('market', navigate: true);
     }
 
     public function save()
@@ -251,7 +251,7 @@ class EditShop extends Component
         $this->shop->delete();
         $this->sayNext(__('Your advert is deleted.'));
 
-        return $this->redirectRoute('market');
+        return $this->redirectRoute('market', navigate: true);
     }
 
     private function find(int $id): Ware

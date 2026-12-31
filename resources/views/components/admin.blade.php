@@ -4,10 +4,10 @@
     'admin.email' => __('Email'), 'admin.notifications' => __('Notifications'), 'admin.ai' => __('AI help'), 'admin.list' => __('Import a family list'), 'admin.questions' => __('Questions about the record'), 'admin.men-and-women' => __('Men and women'), 'admin.removed' => __('Removed people'), 'admin.backups' => __('Backups'), 'admin.updates' => __('Updates'), 'how-to' => __('How to'),
 ])
 <div class="mx-auto grid max-w-page items-start gap-x-12 gap-y-8 px-4 py-8 md:py-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
-    <nav aria-label="{{ __('Administration') }}" class="lg:sticky lg:top-24" x-data="{ all: false }">
+    <nav aria-label="{{ __('Administration') }}" class="lg:sticky lg:top-24" x-data="{ all: false }" x-on:livewire:navigate.document="all = false">
         <button type="button" class="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-[1.5px] border-line px-4 font-semibold lg:hidden" @click="all = ! all" :aria-expanded="all">{{ __('Administration pages') }}
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <ul class="mt-2 hidden rounded-xl border-t-[6px] border-clay bg-tint p-2 lg:mt-0 lg:block" :class="all && 'max-lg:block!'">
+        <ul class="mt-2 hidden rounded-xl border-t-[6px] border-clay bg-tint p-2 max-lg:data-[open=true]:block lg:mt-0 lg:block" :data-open="all">
             @foreach ($pages as $page => $text)
                 <li><a href="{{ route($page) }}" @if (request()->routeIs($page) || $title === $text) aria-current="page" @endif class="flex min-h-11 items-center rounded-lg px-3 hover:bg-page aria-[current=page]:bg-teal aria-[current=page]:font-semibold aria-[current=page]:text-white">{{ $text }}</a></li>
             @endforeach

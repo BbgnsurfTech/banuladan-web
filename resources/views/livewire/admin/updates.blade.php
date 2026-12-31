@@ -4,7 +4,7 @@
         <div class="mb-6 rounded-lg border-2 border-hot p-4"><p class="font-semibold">{{ __('Version :version could not be installed. The site is back on the version before, and the record is safe.', ['version' => $last['version']]) }}</p>
             <p class="mt-1 text-sm text-soft"><bdi lang="en">{{ $last['reason'] ?? '' }}</bdi></p></div>
     @endif
-    <section class="panel" x-data="{ step: 0, async go() {
+    <section class="panel" data-whole x-data="{ step: 0, async go() {
         for (const [i, name] of ['prepare', 'backup', 'fetch'].entries()) { this.step = i + 1; if (! await $wire[name]()) { this.step = 0; return } }
         this.step = 4; this.$refs.install.submit()
     } }" x-on:beforeunload.window="step && step < 4 && $event.preventDefault()">

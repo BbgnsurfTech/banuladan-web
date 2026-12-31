@@ -13,6 +13,7 @@
     <meta name="theme-color" content="#084f4f" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#073939" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-title" content="{{ config('family.name') }}">
+    <meta name="site-version" content="{{ substr(md5(App\Support\Updates::installed()['version'].Illuminate\Support\Facades\Vite::manifestHash()), 0, 10) }}">
     <meta name="phone-worker" content="{{ route('phone.worker', absolute: false) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -21,14 +22,14 @@
     <a href="#page" class="sr-only focus:not-sr-only focus:p-3">{{ __('Skip to the page') }}</a>
     <x-teller />
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
-    <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false">
+    <header class="sticky top-0 z-30 bg-deep text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false" x-on:livewire:navigate.document="menu = false">
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-display text-xl font-bold min-[24rem]:gap-2.5 min-[24rem]:text-2xl whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
             <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
                 <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{ __('Menu') }}
                 @if (auth()->user()?->decides()) <x-count :count="$waiting" /> @endif
             </button>
-            <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0" :class="menu && 'max-nav:flex!'">
+            <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0 max-nav:data-[open=true]:flex" :data-open="menu">
                 <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
                     @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
                     @if (auth()->user()?->isMember())
@@ -82,7 +83,7 @@
         </div>
     </header>
     <x-install />
-    <main id="page" class="flex flex-1 flex-col *:w-full">{{ $slot }}</main>
+    <main id="page" tabindex="-1" class="outline-none flex flex-1 flex-col *:w-full">{{ $slot }}</main>
     <footer class="bg-deep text-white"><p class="mx-auto max-w-page px-4 py-6 text-sm">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p></footer>
     @livewireScripts
 </body>
