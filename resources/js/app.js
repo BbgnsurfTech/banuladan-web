@@ -118,7 +118,8 @@ document.addEventListener('alpine:init', () => {
         watch() {
             // Looking around only shows a thin line. The update page shows its own steps.
             const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
-            const silent = ['prepare', 'backup', 'fetch', 'keepDraft'];
+            // The page Ask says itself what it is doing.
+            const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
                 const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));
                 const heavy = names.some((name) => !name.startsWith('$') && !light.includes(name));
@@ -311,6 +312,91 @@ document.addEventListener('alpine:init', () => {
             setTimeout(() => (this.hold = false), 700);
             const view = this.$root.getBoundingClientRect(), box = name.getBoundingClientRect();
             this.$root.scrollBy({ left: box.left + box.width / 2 - view.left - view.width / 2, top: box.top - view.top - view.height / 2, behavior: behavior ?? this.calm() });
+        },
+    }));
+
+    // A question on the page Ask. The words change while the site works, and the answer then appears word by word.
+    window.Alpine.data('chat', (words) => ({
+        waiting: false,
+        asked: '',
+        seen: [],
+        word: words[0],
+        fading: false,
+        init() {
+            this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        },
+        destroy() {
+            this.gone = true;
+            this.quiet();
+            clearInterval(this.writing);
+        },
+        enter(event) {
+            // On a phone the key makes a new line, because there is a button right beside it.
+            if (event.shiftKey || event.isComposing || matchMedia('(pointer: coarse)').matches) return;
+            event.preventDefault();
+            this.send();
+        },
+        async send() {
+            const question = this.$wire.question.trim();
+            if (this.waiting) return;
+            if (!question) return this.$wire.ask();
+            this.finish?.();
+            Object.assign(this, { waiting: true, asked: question, seen: [] });
+            this.talk();
+            this.$nextTick(() => this.$refs.waiting.scrollIntoView({ block: 'center', behavior: this.calm ? 'auto' : 'smooth' }));
+            let answered = false;
+            try {
+                let more = await this.$wire.ask();
+                this.$wire.question = '';
+                while (more && !this.gone) {
+                    const step = await this.$wire.step();
+                    this.seen = [...new Set([...this.seen, ...step.seen])];
+                    more = step.more;
+                    answered = step.answered;
+                }
+            } catch { /* What went wrong opens in the middle of the page. */ }
+            if (this.gone) return;
+            this.quiet();
+            this.waiting = false;
+            const last = [...this.$refs.talk.querySelectorAll('[data-answer]')].pop();
+            answered && last ? this.write(last) : this.$wire.question = question;
+        },
+        talk() {
+            let at = 0;
+            this.word = words[0];
+            this.turning = setInterval(() => {
+                this.fading = true;
+                setTimeout(() => { at = at < words.length - 1 ? at + 1 : 1; this.word = words[at]; this.fading = false; }, 200);
+            }, 2400);
+        },
+        quiet() {
+            clearInterval(this.turning);
+        },
+        write(answer) {
+            const place = answer.querySelector('[data-words]'), after = answer.querySelector('[data-after]');
+            const parts = place.textContent.match(/\s*\S+/g) ?? [];
+            const follow = () => { if (place.getBoundingClientRect().bottom > innerHeight - 160) scrollBy({ top: place.getBoundingClientRect().bottom - innerHeight + 220 }); };
+            if (this.calm) return answer.scrollIntoView({ block: 'center' });
+            let at = 0;
+            place.setAttribute('aria-busy', 'true');
+            place.textContent = '';
+            after.hidden = true;
+            answer.scrollIntoView({ block: 'center' });
+            this.finish = () => {
+                clearInterval(this.writing);
+                place.textContent = parts.join('');
+                place.removeAttribute('aria-busy');
+                after.hidden = false;
+                this.finish = null;
+                if (answer.offsetHeight < innerHeight - 220) answer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            };
+            // Long answers go faster, so that nobody waits for words that are already here.
+            const pace = Math.max(12, Math.min(45, 4000 / parts.length));
+            this.writing = setInterval(() => {
+                place.textContent += parts[at++] ?? '';
+                follow();
+                if (at >= parts.length) this.finish();
+            }, pace);
         },
     }));
 

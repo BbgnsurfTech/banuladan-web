@@ -102,32 +102,33 @@ class Assistant
     }
 
     /**
-     * One question to the chosen service, answered in a fixed form.
+     * One question to the chosen service, answered in a fixed form. With "quick" the model thinks less before it
+     * answers, for when someone is waiting and the site does the hard part.
      *
      * @return array<string, mixed>
      */
-    public static function json(string $rules, string $message, array $schema): array
+    public static function json(string $rules, string $message, array $schema, bool $quick = false): array
     {
         if (! $service = self::service()) {
             throw new RuntimeException(__('The site is not connected to an AI service.'));
         }
         $text = $service['provider'] === 'anthropic'
-            ? self::claude($service, $rules, $message, $schema)
-            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema);
+            ? self::claude($service, $rules, $message, $schema, $quick)
+            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema, $quick);
         // Some models put the object between other words.
         $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
 
         return is_array($found) ? $found : throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
     }
 
-    private static function claude(array $service, string $rules, string $message, array $schema): string
+    private static function claude(array $service, string $rules, string $message, array $schema, bool $quick): string
     {
         $answer = self::ask(fn () => self::client($service['key'])->beta->messages->create(
             model: $service['model'],
             maxTokens: 16000,
             system: $rules,
             messages: [['role' => 'user', 'content' => $message]],
-            outputConfig: ['effort' => 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
+            outputConfig: ['effort' => $quick ? 'low' : 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
             // If a safety check declines by mistake, another model answers instead.
             fallbacks: 'default',
             betas: ['server-side-fallback-2026-07-01'],
@@ -144,7 +145,7 @@ class Assistant
     }
 
     /** The way of asking that OpenAI began and nearly every other service understands. */
-    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null): string
+    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null, bool $quick = false): string
     {
         $body = [
             'model' => $service['model'],
@@ -155,11 +156,21 @@ class Assistant
             $body['max_completion_tokens'] = $longest;
         }
         $format = $schema ? ['response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => 'texts', 'strict' => true, 'schema' => $schema]]] : [];
-        $answer = self::send(function (PendingRequest $http) use ($service, $body, $format) {
-            $reply = $http->post($service['url'].'/chat/completions', $body + $format);
+        $less = match ($quick ? $service['provider'] : null) {
+            'gemini', 'openai' => ['reasoning_effort' => 'low'],
+            'openrouter' => ['reasoning' => ['effort' => 'low']],
+            default => [],
+        };
+        $answer = self::send(function (PendingRequest $http) use ($service, $body, $format, $less) {
+            // Not every model can think less, or promise the form of its answer. The words already ask for the form.
+            foreach (array_unique([$less + $format, $format, []], SORT_REGULAR) as $extra) {
+                $reply = $http->post($service['url'].'/chat/completions', $body + $extra);
+                if (! in_array($reply->status(), [400, 422], true)) {
+                    break;
+                }
+            }
 
-            // Not every model can promise the form of its answer. The words already ask for it.
-            return $format && in_array($reply->status(), [400, 422], true) ? $http->post($service['url'].'/chat/completions', $body) : $reply;
+            return $reply;
         }, $service);
 
         $choice = $answer['choices'][0] ?? null;

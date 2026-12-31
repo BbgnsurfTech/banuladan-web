@@ -12,6 +12,7 @@ use App\Support\Kinship;
 use App\Support\Lookup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -20,6 +21,9 @@ class AskTest extends TestCase
     use RefreshDatabase;
 
     private User $member;
+
+    /** @var list<string> what the page said while it worked */
+    private array $seen = [];
 
     protected function setUp(): void
     {
@@ -50,6 +54,19 @@ class AskTest extends TestCase
         return ['do' => $do, 'words' => $words, 'a' => $a, 'b' => $b];
     }
 
+    /** Does what the page does: asks, and goes on until there is an answer. */
+    private function ask(Testable $page, string $question): Testable
+    {
+        $page->set('question', $question)->call('ask')->assertReturned(true);
+        do {
+            $page->call('step');
+            $step = $page->effects['returns'][0];
+            array_push($this->seen, ...$step['seen']);
+        } while ($step['more']);
+
+        return $page;
+    }
+
     private function sent(int $at): array
     {
         return json_decode(Http::recorded()[$at][0]['messages'][1]['content'], true);
@@ -64,8 +81,13 @@ class AskTest extends TestCase
             ['answer' => 'It was the same Idris.'],
         );
         $term = app(Kinship::class)->term($this->id(41), $this->id(7));
-        $page = Livewire::actingAs($this->member)->test(Ask::class)->set('question', 'How is Idris related to me?')->call('ask')
+        $page = $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'How is Idris related to me?')
             ->assertSet('question', '')->assertSee('Idris is an elder of yours. <b>Truly</b>')->assertSee('Worked out by the site')->assertSee("Idris is Halima's $term");
+
+        $this->assertSame(['Found in the record: Idris', 'Worked out how they are related', 'Found in the record: Halima'], $this->seen);
+        $this->assertSame(['effort' => 'low'], Http::recorded()[0][0]['reasoning']);
+        // A step cannot be paid for twice.
+        $page->call('step')->assertReturned(['more' => false, 'answered' => false, 'seen' => []])->assertDispatched('told', good: false);
 
         $this->assertSame([], $this->sent(0)['found_in_the_record']);
         $this->assertStringNotContainsString('Halima', json_encode($this->sent(0)));
@@ -74,7 +96,7 @@ class AskTest extends TestCase
         $this->assertStringNotContainsString($this->member->email, Http::recorded()->map(fn ($pair) => $pair[0]->body())->implode(''));
 
         // A second question carries the first one with it.
-        $page->set('question', 'And who was that?')->call('ask')->assertSee('It was the same Idris.');
+        $this->ask($page, 'And who was that?')->assertSee('It was the same Idris.');
         $this->assertSame('Idris', $this->sent(3)['earlier_in_this_conversation'][0]['people'][7]);
         $page->call('clear')->assertSet('turns', [])->assertDontSee('It was the same Idris.');
     }
@@ -102,22 +124,31 @@ class AskTest extends TestCase
     {
         // It asks for things that do not exist, then for the same again, and then answers.
         $this->says(['look_ups' => [$this->look('delete'), $this->look('person', '', 999999), 'x']], ['look_ups' => [$this->look('delete')]], ['answer' => 'The record does not say.']);
-        Livewire::actingAs($this->member)->test(Ask::class)->set('question', 'Hm?')->call('ask')->assertSee('The record does not say.');
+        $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'Hm?')->assertSee('The record does not say.');
         $this->assertSame('none, so answer now', $this->sent(2)['look_ups_left']);
+    }
+
+    public function test_models_that_cannot_think_less_or_promise_a_form_still_answer(): void
+    {
+        config(['family.ai.service' => ['provider' => 'gemini', 'url' => 'https://gemini.example/v1', 'key' => 'k', 'model' => 'm']]);
+        $good = Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => '{"look_ups":[],"answer":"Here."}']]]]);
+        Http::fake(fn ($request) => isset($request['reasoning_effort']) || isset($request['response_format']) ? Http::response(['error' => ['message' => 'No']], 400) : $good);
+        $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'Who?')->assertSee('Here.');
+        $this->assertSame([[true, true], [false, true], [false, false]], Http::recorded()->map(fn ($pair) => [isset($pair[0]['reasoning_effort']), isset($pair[0]['response_format'])])->all());
     }
 
     public function test_a_member_does_not_read_what_is_wrong_with_the_account(): void
     {
         Http::fake(['*' => Http::response(['error' => ['code' => 402, 'message' => 'Buy more']], 402)]);
-        Livewire::actingAs($this->member)->test(Ask::class)->set('question', 'Who?')->call('ask')->assertSet('turns', [])
-            ->assertDispatched('told', text: 'The question could not be answered now. Please try again later.', good: false);
+        $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'Who?')->assertSet('turns', [])
+            ->assertDispatched('told', text: 'The AI could not answer now. Please try again later.', good: false);
     }
 
     public function test_each_member_has_a_number_of_questions_a_day_and_the_page_can_be_switched_off(): void
     {
         config(['family.ask_limit' => 1]);
         $this->says(['answer' => 'One.'], ['answer' => 'Two.']);
-        Livewire::actingAs($this->member)->test(Ask::class)->set('question', 'First?')->call('ask')->assertSee('One.')
+        $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'First?')->assertSee('One.')
             ->set('question', 'Second?')->call('ask')->assertHasErrors('question')->assertSet('question', 'Second?');
 
         $this->get('/')->assertSee('Ask a question');

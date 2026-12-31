@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 
 /**
@@ -21,44 +22,80 @@ class Answerer
         return config('family.ask') && Assistant::ready();
     }
 
+    /** Counts one use of the AI by this member. False when it was the last one for today already. */
+    public static function spend(User $user): bool
+    {
+        if (RateLimiter::tooManyAttempts('ask|'.$user->id, (int) config('family.ask_limit'))) {
+            return false;
+        }
+        RateLimiter::hit('ask|'.$user->id, 86400);
+
+        return true;
+    }
+
+    /** What is wrong with the key or the account is for an administrator. A failed try does not count. */
+    public static function failed(User $user, RuntimeException $e): string
+    {
+        RateLimiter::decrement('ask|'.$user->id, 86400);
+        report($e);
+
+        return $user->isAdmin() ? $e->getMessage() : __('The AI could not answer now. Please try again later.');
+    }
+
     /**
+     * What is known about a question before the first step.
+     *
      * @param  list<array{question: string, answer: string, people: array<int, string>}>  $before  the last questions and answers, with the names by record number
-     * @return array{answer: string, people: int[], pairs: list<array{int, int}>}
      */
-    public static function answer(User $user, string $question, array $before = []): array
+    public static function start(string $question, array $before = []): array
+    {
+        return ['question' => $question, 'before' => $before, 'round' => 0, 'found' => [], 'people' => [], 'pairs' => []];
+    }
+
+    /**
+     * One message to the AI, and the look-ups it asks for. Each step is a request of its own, so that the page can say
+     * what is happening and no request takes long.
+     *
+     * @return array the same with what was found, and with "answer" when it is finished. "now" and "met" are the look-ups and the people of this step
+     */
+    public static function step(User $user, array $state): array
     {
         @set_time_limit(300);
+        $state['round']++;
+        $last = $state['round'] >= self::ROUNDS;
         $lookup = new Lookup($user, app(Kinship::class));
-        $found = [];
+        [$lookup->people, $lookup->pairs] = [$state['people'], $state['pairs']];
+        $reply = Assistant::json(self::rules(), json_encode([
+            'earlier_in_this_conversation' => $state['before'],
+            'question' => $state['question'],
+            'found_in_the_record' => array_values($state['found']),
+            'look_ups_left' => $last ? 'none, so answer now' : self::ROUNDS - $state['round'],
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), self::schema(), quick: true);
 
-        for ($round = 1; $round <= self::ROUNDS; $round++) {
-            $last = $round === self::ROUNDS;
-            $reply = Assistant::json(self::rules(), json_encode([
-                'earlier_in_this_conversation' => $before,
-                'question' => $question,
-                'found_in_the_record' => array_values($found),
-                'look_ups_left' => $last ? 'none, so answer now' : self::ROUNDS - $round,
-            ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), self::schema());
-
-            $wanted = array_slice(array_filter(is_array($reply['look_ups'] ?? null) ? $reply['look_ups'] : [], is_array(...)), 0, self::AT_ONCE);
-            $answer = is_string($reply['answer'] ?? null) ? trim($reply['answer']) : '';
-            $new = [];
-            foreach ($wanted as $one) {
-                $one = array_intersect_key($one, ['do' => 0, 'words' => 0, 'a' => 0, 'b' => 0]);
-                $new[json_encode($one)] ??= $one;
-            }
-            $new = array_diff_key($new, $found);
-            if ($answer !== '' && ($last || ! $new)) {
-                return ['answer' => $answer, 'people' => array_values(array_unique($lookup->people)), 'pairs' => array_values($lookup->pairs)];
-            }
-            // Asking for the same again leads nowhere, so the next message is the last.
-            $round = $new ? $round : max($round, self::ROUNDS - 1);
-            foreach ($last ? [] : $new as $key => $one) {
-                $found[$key] = ['look_up' => $one, 'result' => $lookup->run($one)];
-            }
+        $wanted = array_slice(array_filter(is_array($reply['look_ups'] ?? null) ? $reply['look_ups'] : [], is_array(...)), 0, self::AT_ONCE);
+        $answer = is_string($reply['answer'] ?? null) ? trim($reply['answer']) : '';
+        $new = [];
+        foreach ($wanted as $one) {
+            $one = array_intersect_key($one, ['do' => 0, 'words' => 0, 'a' => 0, 'b' => 0]);
+            $new[json_encode($one)] ??= $one;
         }
+        $new = array_diff_key($new, $state['found']);
+        if ($answer !== '' && ($last || ! $new)) {
+            return ['answer' => $answer] + $state;
+        }
+        if ($last) {
+            throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+        }
+        // Asking for the same again leads nowhere, so the next message is the last.
+        $state['round'] = $new ? $state['round'] : self::ROUNDS - 1;
+        foreach ($new as $key => $one) {
+            $state['found'][$key] = ['look_up' => $one, 'result' => $lookup->run($one)];
+        }
+        $met = array_values(array_diff(array_unique($lookup->people), $state['people']));
+        $state['people'] = array_values(array_unique($lookup->people));
+        $state['pairs'] = $lookup->pairs;
 
-        throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+        return ['now' => array_values(array_unique(array_filter(array_column($new, 'do'), is_string(...)))), 'met' => $met] + $state;
     }
 
     private static function rules(): string

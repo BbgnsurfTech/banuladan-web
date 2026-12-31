@@ -7,7 +7,7 @@ use App\Models\Person;
 use App\Support\Answerer;
 use App\Support\Assistant;
 use App\Support\Kinship;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use RuntimeException;
@@ -35,36 +35,80 @@ class Ask extends Component
         abort_unless(Answerer::open(), 404);
     }
 
-    public function ask(): void
+    /** The page shows the question at once, and then calls step() until there is an answer. */
+    public function ask(): bool
     {
         $this->question = trim($this->question);
         $this->validate(['question' => 'required|string|max:1000'], ['question.required' => __('Write your question first.')]);
-        $key = 'ask|'.auth()->id();
-        if (RateLimiter::tooManyAttempts($key, (int) config('family.ask_limit'))) {
+        if (! Answerer::spend(auth()->user())) {
             $this->addError('question', __('You have asked as many questions as you can for one day. Please come back tomorrow.'));
 
-            return;
+            return false;
         }
-        RateLimiter::hit($key, 86400);
+        // What was found stays on the server.
+        Cache::put($this->place(), Answerer::start($this->question, $this->before()), 900);
+
+        return true;
+    }
+
+    /** @return array{more: bool, answered: bool, seen: list<string>} "seen" is what was just found, in words for the member */
+    public function step(): array
+    {
+        // Taken out, so that a second click cannot pay for the same step twice.
+        $state = Cache::pull($this->place());
+        if (! $state) {
+            $this->problem = __('This took too long. Please ask again.');
+
+            return ['more' => false, 'answered' => false, 'seen' => []];
+        }
 
         try {
-            $answer = Answerer::answer(auth()->user(), $this->question, $this->before());
+            $state = Answerer::step(auth()->user(), $state);
         } catch (RuntimeException $e) {
-            RateLimiter::decrement($key, 86400);
-            report($e);
-            // What is wrong with the key or the account is for the administrator.
-            $this->problem = auth()->user()->isAdmin() ? $e->getMessage() : __('The question could not be answered now. Please try again later.');
+            $this->problem = Answerer::failed(auth()->user(), $e);
 
-            return;
+            return ['more' => false, 'answered' => false, 'seen' => []];
         }
-        $this->turns = array_slice([...$this->turns, ['question' => $this->question] + $answer], -self::KEPT);
+        if (! isset($state['answer'])) {
+            Cache::put($this->place(), $state, 900);
+
+            return ['more' => true, 'answered' => false, 'seen' => $this->seen($state)];
+        }
+        $this->turns = array_slice([...$this->turns, [
+            'question' => $state['question'], 'answer' => $state['answer'], 'people' => $state['people'], 'pairs' => array_values($state['pairs']),
+        ]], -self::KEPT);
         $this->question = '';
-        $this->dispatch('answered');
+
+        return ['more' => false, 'answered' => true, 'seen' => []];
+    }
+
+    private function place(): string
+    {
+        return 'asked|'.auth()->id().'|'.$this->getId();
+    }
+
+    /** @return list<string> */
+    private function seen(array $state): array
+    {
+        $names = Person::findMany($state['met'])->reject->concealed()->map->displayName()->unique()->take(4)->implode(', ');
+        $seen = [];
+        foreach ($state['now'] as $kind) {
+            $seen[] = match ($kind) {
+                'find', 'person', 'me' => $names !== '' ? __('Found in the record: :names', ['names' => $names]) : ($kind === 'find' ? __('Looked up the names in the record') : null),
+                'relationship' => __('Worked out how they are related'),
+                'history' => __('Read the history of the family'),
+                'questions' => __('Looked at what is not settled yet'),
+                default => null,
+            };
+        }
+
+        return array_values(array_unique(array_filter($seen)));
     }
 
     public function clear(): void
     {
         $this->reset('turns', 'question');
+        Cache::forget($this->place());
         $this->resetValidation();
     }
 
