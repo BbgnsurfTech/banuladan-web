@@ -9,6 +9,7 @@
     <h1 class="mt-4">{{ __('Suggest a correction') }}</h1>
     <p class="mt-3">{{ __('A custodian of this house reads it first. Nothing changes until they agree.') }}</p>
     @if ($sent) <p class="note mt-4" role="status">{{ __('Thank you. Your suggestion was sent. You can follow it on your page.') }}</p> @endif
+    <x-draft-note :from="$draftFrom" class="mt-4" />
     <form wire:submit="send" class="panel mt-6 space-y-5">
         <div>
             <label for="kind" class="mb-1 block font-semibold">{{ __('What should change?') }}</label>
@@ -34,7 +35,7 @@
                     <li class="rounded-lg bg-tint p-4" wire:key="{{ $line }}" @if ($loop->last && ! $loop->first) x-data x-init="$el.querySelector('input')?.focus()" @endif>
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="text-base font-semibold">{{ $kind === 'child' ? __('Child :number', ['number' => $loop->iteration]) : __('Husband or wife :number', ['number' => $loop->iteration]) }}</h2>
-                            @if (count($people) > 1) <button type="button" class="link min-h-11 cursor-pointer" wire:click="removeLine('{{ $line }}')" aria-label="{{ __('Remove number :number', ['number' => $loop->iteration]) }}">{{ __('Remove') }}</button> @endif
+                            @if (count($people) > 1) <button type="button" class="link min-h-11 cursor-pointer" x-on:click="([...$el.closest('li').querySelectorAll('input')].every((box) => ! box.value) || confirm(@js(__('Remove this one? What you wrote in it is lost.')))) && $wire.removeLine(@js($line))" aria-label="{{ __('Remove number :number', ['number' => $loop->iteration]) }}">{{ __('Remove') }}</button> @endif
                         </div>
                         @if ($one['known'])
                             <livewire:person-picker wire:model="people.{{ $line }}.other" :label="__('Find them in the record')" :key="'known-'.$line" />
@@ -72,5 +73,6 @@
         @endif
         <x-textarea name="note" :label="__('How do you know? Who told you?')" wire:model="note" />
         <button class="button">{{ __('Send the suggestion') }}</button>
+        <x-draft :parts="['kind', 'name', 'sex', 'role', 'other', 'people', 'wrong', 'note']" :kept="$draftFrom" />
     </form>
 </div>

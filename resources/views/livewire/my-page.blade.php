@@ -28,6 +28,24 @@
 <x-relief />
 <div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="space-y-8">
+    @if ($drafts->isNotEmpty())
+        <section class="panel" id="drafts">
+            <h2>{{ __('My drafts') }}</h2>
+            <p class="mt-1 text-soft">{{ __('You have not sent these yet. Only you see them. A draft that is not touched for :days days is deleted.', ['days' => App\Models\Draft::DAYS]) }}</p>
+            <ul class="mt-3 divide-y divide-line">
+                @foreach ($drafts as $draft)
+                    <li class="flex flex-wrap items-center gap-x-5 gap-y-1 py-3" wire:key="draft-{{ $draft['id'] }}">
+                        <div class="min-w-52 flex-1 wrap-anywhere"><span class="font-semibold"><bdi>{{ $draft['title'] }}</bdi></span>
+                            @if ($draft['words'] !== '') <span class="block"><bdi>{{ $draft['words'] }}</bdi></span> @endif
+                            <span class="block text-sm text-soft"><bdi>{{ $draft['at']->timezone(config('family.timezone'))->format('d/m/Y H:i') }}</bdi></span></div>
+                        <a class="button-plain" href="{{ $draft['url'] }}">{{ __('Go on') }}<span class="sr-only"> {{ $draft['title'] }}</span></a>
+                        <button type="button" class="link min-h-11 cursor-pointer" wire:click="removeDraft({{ $draft['id'] }})" wire:confirm="{{ __('Discard this draft? What you wrote here is lost.') }}">{{ __('Discard') }}<span class="sr-only"> {{ $draft['title'] }}</span></button>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="panel" id="picture" x-data="picture" x-on:keydown.escape="stop()">
         <h2>{{ __('My picture') }}</h2>
         <div class="mt-4 grid items-start gap-6 sm:grid-cols-[13rem_minmax(0,1fr)]">
@@ -68,6 +86,7 @@
 
     <form wire:submit="save" class="panel space-y-5">
         <h2>{{ __('About me') }}</h2>
+        <x-draft-note :from="$draftFrom" />
         <p class="text-soft">{{ __('All of this is optional. Only you see it until you choose someone else.') }} {{ __('Close family means parents, grandparents, children, grandchildren, brothers and sisters, husband or wife, aunts and uncles, nieces and nephews, and first cousins.') }}</p>
         @foreach ($parts as $part => [$label, $type])
             <div class="grid gap-x-4 gap-y-2 sm:grid-cols-[1fr_12rem]">
@@ -85,6 +104,7 @@
         @endif
         <div class="flex flex-wrap items-center gap-4">
             <button class="button">{{ __('Save') }}</button>
+            <x-draft :parts="['profile', 'visible', 'country', 'hidden']" :kept="$draftFrom" />
         </div>
     </form>
 

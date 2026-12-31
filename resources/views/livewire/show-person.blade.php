@@ -20,7 +20,7 @@
         <div class="mt-6 flex flex-wrap gap-3">
             <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show in the tree') }}</a>
             <a class="button-light" href="{{ route('related', ['second' => $person->id]) }}">{{ __('How are we related?') }}</a>
-            @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ __('Suggest a correction') }}</a> @endunless
+            @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ $draft ? __('Go on with my draft') : __('Suggest a correction') }}</a> @endunless
         </div>
     </div>
 </section>

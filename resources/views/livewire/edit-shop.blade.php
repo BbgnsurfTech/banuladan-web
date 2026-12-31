@@ -10,6 +10,7 @@
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-8">
     <p class="note empty:hidden">{{ $done }}</p>
+    <x-draft-note :from="$draftFrom" />
     @if ($shop?->stopped_at)
         <div class="rounded-xl border-[1.5px] border-clay p-5">
             <p class="font-semibold">{{ __('This advert was taken down. Members do not see it.') }}</p>
@@ -34,6 +35,8 @@
             </x-photo>
         </div>
         <button class="button disabled:opacity-60" :disabled="sending > 0">{{ $shop ? __('Save') : __('Put it in the market') }}</button>
+        <x-draft :parts="$shop ? ['about', 'country', 'ware'] : ['about', 'country']" :kept="$draftFrom" />
+        <p class="text-soft">{{ __('A draft keeps your words, but not a picture that you have not saved yet.') }}</p>
     </form>
 
     @if ($shop)

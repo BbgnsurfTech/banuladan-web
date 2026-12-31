@@ -13,8 +13,8 @@ document.addEventListener('alpine:init', () => {
         timers: [],
         init() {
             // Looking around only shows a thin line. The update page shows its own steps.
-            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
-            const silent = ['prepare', 'backup', 'fetch'];
+            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
+            const silent = ['prepare', 'backup', 'fetch', 'keepDraft'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
                 const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));
                 const heavy = names.some((name) => !name.startsWith('$') && !light.includes(name));
@@ -28,16 +28,22 @@ document.addEventListener('alpine:init', () => {
                     if (sent) heavy ? this.stop() : this.line(false);
                 });
             });
-            window.Livewire.interceptRequest(({ onError, onFailure, onRedirect }) => {
+            window.Livewire.interceptRequest(({ request, onError, onFailure, onRedirect }) => {
+                // Saving a draft goes on when the reader leaves the page, and says by itself that it failed.
+                const names = [...request.messages].flatMap((message) => [...message.actions].map((action) => action.name));
+                const draft = names.length > 0 && names.every((name) => name === 'keepDraft');
+                // Browsers refuse this for more than 64 KB.
+                if (draft && new Blob([request.options.body]).size < 60000) request.options.keepalive = true;
                 onRedirect(() => { this.leaving = true; });
                 onError(({ response, preventDefault }) => {
                     if (words.debug && response.status >= 500 && response.status !== 503) return;
                     preventDefault();
+                    if (draft && ![403, 404, 419].includes(response.status)) return;
                     this.reload = [403, 404, 419].includes(response.status);
                     this.tell(words.errors[response.status] ?? words.broken, false);
                 });
                 // A request also stops when the reader goes to another page. That is not a problem.
-                onFailure(() => setTimeout(() => this.leaving || this.tell(words.offline, false), 200));
+                onFailure(() => draft || setTimeout(() => this.leaving || this.tell(words.offline, false), 200));
             });
             addEventListener('pagehide', () => { this.leaving = true; });
             document.addEventListener('submit', (event) => {
@@ -84,6 +90,69 @@ document.addEventListener('alpine:init', () => {
         reset() {
             this.timers.forEach(clearTimeout);
             Object.assign(this, { timers: [], good: false, slow: false, long: false, reload: false, busy: 0, leaving: false });
+        },
+    }));
+
+    // Saves a form a moment after someone stops typing, and at once when they leave a box. See the trait KeepsDraft.
+    window.Alpine.data('draft', (parts, kept) => ({
+        kept,
+        failed: false,
+        sent: false,
+        init() {
+            const form = this.$root.closest('form');
+            const off = new AbortController();
+            this.off = off;
+            for (const event of ['input', 'change', 'pointerdown', 'keydown']) form.addEventListener(event, () => { this.sent = false; }, { capture: true, signal: off.signal });
+            form.addEventListener('focusout', () => this.save(), { signal: off.signal });
+            // What is sent is no draft any more. When something in it was wrong, the server keeps it.
+            form.addEventListener('submit', () => { this.sent = true; this.stop(); }, { capture: true, signal: off.signal });
+            addEventListener('online', () => this.failed && this.later(0), { signal: off.signal });
+            document.addEventListener('visibilitychange', () => document.hidden && this.leave(), { signal: off.signal });
+            addEventListener('pagehide', () => this.leave(), { signal: off.signal });
+            this.watch = window.Alpine.effect(() => {
+                const now = JSON.stringify(parts.map((part) => this.$wire.$get(part)));
+                const changed = this.before !== undefined && this.before !== now;
+                this.before = now;
+                if (changed && !this.sent) this.later(500);
+            });
+        },
+        destroy() {
+            this.stop();
+            this.off.abort();
+            window.Alpine.release(this.watch);
+        },
+        later(time) {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.save(), time);
+        },
+        stop() {
+            clearTimeout(this.timer);
+            this.timer = null;
+        },
+        save() {
+            if (!this.timer) return;
+            this.stop();
+            if (!this.$root?.isConnected) return; // The server closed the form, and kept what was in it.
+            this.$wire.keepDraft().then(() => { this.failed = false; }, () => {
+                this.failed = true;
+                this.later(8000);
+            });
+        },
+        // Livewire waits a moment before it sends, and then the page is already gone. So this sends the same request at once.
+        leave() {
+            const uri = window.livewireScriptConfig?.uri ?? document.querySelector('[data-update-uri]')?.dataset.updateUri;
+            if (!this.timer || !uri || this.last === this.before) return;
+            this.last = this.before;
+            const component = this.$wire.__instance;
+            const body = JSON.stringify({
+                _token: document.querySelector('[data-csrf]')?.dataset.csrf ?? window.livewireScriptConfig?.csrf,
+                components: [{ snapshot: component.getEncodedSnapshotWithLatestChildrenMergedIn(), updates: component.getUpdates(), calls: [{ method: 'keepDraft', params: [], metadata: {} }] }],
+            });
+            fetch(uri, { method: 'POST', body, headers: { 'Content-type': 'application/json', 'X-Livewire': '1' }, keepalive: new Blob([body]).size < 60000 }).catch(() => {});
+        },
+        answer({ id, kept }) {
+            if (id !== this.$wire.$id) return;
+            this.kept = kept;
         },
     }));
 

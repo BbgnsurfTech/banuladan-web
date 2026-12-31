@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\Role;
+use App\Models\Draft;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,8 @@ class Upkeep
                 self::tell(fn () => ['subject' => __('The automatic backup failed'), 'lines' => [__('The family record could not be copied. Please open the backup page and try by hand.')], 'button' => __('Open the backups'), 'url' => route('admin.backups')]);
             }
         }
+
+        Draft::where('updated_at', '<', now()->subDays(Draft::DAYS))->delete();
 
         if (Updates::installed()['build'] && Updates::checkedLongAgo() && Cache::add('upkeep.asked', true, 21600)) {
             rescue(fn () => Updates::check(), report: false);

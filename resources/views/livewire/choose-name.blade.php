@@ -8,6 +8,7 @@
         </div>
     @elseif ($person)
         <button type="button" class="link min-h-11 cursor-pointer" wire:click="back">{{ __('Back to the names') }}</button>
+        <x-draft-note :from="$draftFrom" class="mt-3" />
         <form wire:submit="save" class="mt-3 space-y-6" novalidate>
             <div class="rounded-lg bg-tint p-4">
                 <span class="text-xl font-semibold">{{ $person->displayName() }}</span>
@@ -31,7 +32,7 @@
                     </fieldset>
                 @endforeach
             @endif
-            <button class="button">{{ __('Send my choice') }}</button>
+            <div class="flex flex-wrap items-center gap-5"><button class="button">{{ __('Send my choice') }}</button><x-draft :parts="['link', 'missing']" :kept="$draftFrom !== '' || $person" :later="false" /></div>
         </form>
     @else
         <p class="text-lg">{{ __('Look for your name in the family tree, so that a custodian can let you in sooner.') }}</p>

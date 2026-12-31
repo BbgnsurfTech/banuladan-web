@@ -18,7 +18,8 @@
                     <ul class="mt-2 divide-y divide-line">
                         @foreach ($all as $talent)
                             <li class="flex flex-wrap items-center gap-x-5 py-2" wire:key="mine-{{ $talent->id }}">
-                                <div class="min-w-52 flex-1"><x-talent :$talent /> <span class="block text-sm text-soft">{{ __('Who sees it') }}: {{ $talent->audience->label() }}</span></div>
+                                <div class="min-w-52 flex-1"><x-talent :$talent /> <span class="block text-sm text-soft">{{ __('Who sees it') }}: {{ $talent->audience->label() }}</span>
+                                    @if (in_array((string) $talent->id, $drafts, true) && $editing !== $talent->id) <span class="block text-sm font-semibold">{{ __('You have changes that are not saved. Press Change to go on.') }}</span> @endif</div>
                                 <button type="button" class="link min-h-11 cursor-pointer" wire:click="edit({{ $talent->id }})">{{ __('Change') }}<span class="sr-only"> {{ $talent->name }}</span></button>
                                 <button type="button" class="link min-h-11 cursor-pointer" wire:click="remove({{ $talent->id }})" wire:confirm="{{ __('Remove “:name” from this page?', ['name' => $talent->name]) }}">{{ __('Remove') }}<span class="sr-only"> {{ $talent->name }}</span></button>
                             </li>
@@ -27,6 +28,7 @@
                 @endif
                 @if ($kind === $which)
                     <form wire:submit="save" class="mt-4 space-y-5 rounded-lg bg-tint p-4" wire:key="form-{{ $which }}-{{ $editing }}" x-data x-init="$el.querySelector('input')?.focus()">
+                        <x-draft-note :from="$draftFrom" class="bg-page!" />
                         <datalist id="known-names">@foreach ($knownNames as $name) <option value="{{ $name }}"></option> @endforeach</datalist>
                         <datalist id="known-places">@foreach ($knownPlaces as $place) <option value="{{ $place }}"></option> @endforeach</datalist>
                         @if ($names)
@@ -60,11 +62,11 @@
                         <x-select name="entry.audience" :label="__('Who sees it')" :options="collect(App\Enums\Audience::cases())->mapWithKeys(fn ($a) => [$a->value => $a->label()])->all()" wire:model="entry.audience" />
                         <div class="flex flex-wrap items-center gap-4">
                             <button class="button">{{ __('Save') }}</button>
-                            <button type="button" class="link min-h-11 cursor-pointer" wire:click="leave">{{ __('Cancel') }}</button>
+                            <x-draft :parts="['entry', 'names']" :kept="$draftFrom" cancel="leave" />
                         </div>
                     </form>
                 @else
-                    <button type="button" class="button-plain mt-3" wire:click="write('{{ $which }}')"><span aria-hidden="true" class="me-2 text-xl leading-none">+</span>{{ $add }}</button>
+                    <button type="button" class="button-plain mt-3" wire:click="write('{{ $which }}')"><span aria-hidden="true" class="me-2 text-xl leading-none">+</span>{{ in_array($which, $drafts, true) ? __('Go on with the draft') : $add }}</button>
                 @endif
             </div>
         @endforeach

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Role;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
@@ -15,7 +16,7 @@ use Livewire\Component;
 
 class SuggestChange extends Component
 {
-    use SlowsDown, Tells;
+    use KeepsDraft, SlowsDown, Tells;
 
     /** The most people in one suggestion. */
     public const LINES = 20;
@@ -51,13 +52,49 @@ class SuggestChange extends Component
     {
         abort_if($this->person->concealed(), 404);
         $this->startLines();
+        $this->openDraft();
     }
 
+    /** What was written stays, so that choosing the wrong line in the list costs nothing. */
     public function updatedKind(): void
     {
-        $this->startLines();
-        $this->reset('other');
         $this->resetValidation();
+    }
+
+    protected function draftForm(): ?string
+    {
+        return 'suggest-'.$this->person->id;
+    }
+
+    protected function draftData(): ?array
+    {
+        $data = $this->only('kind', 'name', 'sex', 'role', 'other', 'people', 'wrong', 'note');
+        $written = array_filter([trim($this->name), $this->sex, $this->other, $this->wrong, trim($this->note)])
+            || array_filter($this->people, fn ($one) => trim((string) ($one['name'] ?? '')) !== '' || ($one['sex'] ?? '') || ($one['other'] ?? null));
+
+        return $written ? $data : null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        $people = [];
+        foreach (array_slice($data['people'] ?? [], 0, self::LINES, true) as $line => $one) {
+            $people[$line] = ['name' => (string) ($one['name'] ?? ''), 'sex' => (string) ($one['sex'] ?? ''), 'other' => $one['other'] ?? null, 'known' => (bool) ($one['known'] ?? false)];
+        }
+        $this->fill([...collect($data)->only('kind', 'name', 'sex', 'role', 'other', 'wrong', 'note')->all(), 'people' => $people ?: $this->people]);
+    }
+
+    protected function startOver(): void
+    {
+        $this->reset('name', 'sex', 'other', 'wrong', 'note');
+        $this->startLines();
+    }
+
+    protected function afterDraft()
+    {
+        $this->sayNext($this->keptWords());
+
+        return $this->redirectRoute('people.show', $this->person);
     }
 
     private function startLines(): void
@@ -86,7 +123,7 @@ class SuggestChange extends Component
     public function switchLine(string $line): void
     {
         if (isset($this->people[$line])) {
-            $this->people[$line] = ['name' => '', 'sex' => '', 'other' => null, 'known' => ! $this->people[$line]['known']];
+            $this->people[$line]['known'] = ! $this->people[$line]['known'];
             $this->resetValidation();
         }
     }
@@ -133,7 +170,7 @@ class SuggestChange extends Component
         $people = [];
         foreach (array_slice($this->people, 0, self::LINES, true) as $line => $one) {
             $one = ['name' => trim((string) ($one['name'] ?? '')), 'sex' => $one['sex'] ?? '', 'other' => $one['other'] ?? null, 'known' => (bool) ($one['known'] ?? false)];
-            if ($one['name'] !== '' || $one['sex'] || $one['other']) {
+            if ($one['known'] ? $one['other'] || $one['name'] !== '' : $one['name'] !== '' || $one['sex']) {
                 $people[$line] = $one;
             }
         }
@@ -157,8 +194,8 @@ class SuggestChange extends Component
     {
         ChangeRequest::create(['person_id' => $this->person->id, 'user_id' => auth()->id(), 'kind' => $this->kind, 'details' => $details, 'note' => $this->note ?: null]);
         $this->tellCustodians();
-        $this->reset('name', 'sex', 'other', 'wrong', 'note');
-        $this->startLines();
+        $this->forgetDraft();
+        $this->startOver();
         $this->sent = true;
         $this->say(__('Thank you. Your suggestion was sent. You can follow it on your page.'));
     }

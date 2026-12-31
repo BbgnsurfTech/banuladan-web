@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\LivingStatus;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\Tells;
 use App\Models\Claim;
 use App\Models\Person;
@@ -20,7 +21,7 @@ use Livewire\Component;
  */
 class ChooseName extends Component
 {
-    use Tells;
+    use KeepsDraft, Tells;
 
     /** What the chosen person can be to them, and whose names are then missing, eldest first. */
     private const LINKS = ['me' => [], 'parent' => ['me'], 'grandparent' => ['parent', 'me'], 'great' => ['grandparent', 'parent', 'me']];
@@ -51,6 +52,34 @@ class ChooseName extends Component
     {
         $this->path = array_filter([app(Kinship::class)->founder() ?? app(Kinship::class)->root()]);
         $this->clean();
+        $this->openDraft();
+    }
+
+    protected function draftForm(): ?string
+    {
+        return 'choose';
+    }
+
+    protected function draftData(): ?array
+    {
+        $written = trim($this->missing['parent']['name'].$this->missing['grandparent']['name']) !== '' || trim($this->missing['me']['name']) !== $this->ownName();
+
+        return $this->chosen || $written ? $this->only('path', 'chosen', 'link', 'missing') : null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        $claim = auth()->user()->claim;
+        $this->changing = (bool) $claim->person_id;
+        $this->path = $data['path'] ?? $this->path;
+        $this->chosen = $this->names()->whereKey($data['chosen'] ?? 0)->value('id');
+        $this->link = (string) ($data['link'] ?? '');
+        $this->missing = [...$this->missing, ...array_intersect_key($data['missing'] ?? [], $this->missing)];
+    }
+
+    protected function startOver(): void
+    {
+        $this->clean();
     }
 
     /** Shows the children of a name, or goes back up to it. */
@@ -71,13 +100,18 @@ class ChooseName extends Component
     public function choose(int $id): void
     {
         $this->slowDown();
-        $this->clean();
+        $this->resetErrorBag();
+        $this->reset('link', 'search');
         $this->chosen = $this->names()->findOrFail($id)->id;
+        $this->storeDraft();
     }
 
+    /** The names that were written stay, for when they choose someone else. */
     public function back(): void
     {
-        $this->clean();
+        $this->resetErrorBag();
+        $this->reset('chosen', 'link');
+        $this->storeDraft();
     }
 
     public function change(): void
@@ -89,6 +123,7 @@ class ChooseName extends Component
     public function keep(): void
     {
         $this->changing = false;
+        $this->forgetDraft();
         $this->clean();
     }
 
@@ -121,6 +156,7 @@ class ChooseName extends Component
         $claim = Claim::where('user_id', auth()->id())->where('status', 'waiting')->firstOrFail();
         $claim->update(['person_id' => $person->id, 'missing' => $missing ?: null]);
         $this->changing = false;
+        $this->forgetDraft();
         $this->clean();
         $this->say(__('Thank you. A custodian will look at your choice. We will email you when they have decided.'));
     }
@@ -131,7 +167,12 @@ class ChooseName extends Component
         $this->reset('chosen', 'link', 'search');
         $this->missing = array_fill_keys(self::LINKS['great'], ['name' => '', 'sex' => '']);
         // The record keeps each name by itself, without the father's name.
-        $this->missing['me']['name'] = strtok(trim(auth()->user()->claim->full_name), ' ') ?: '';
+        $this->missing['me']['name'] = $this->ownName();
+    }
+
+    private function ownName(): string
+    {
+        return strtok(trim(auth()->user()->claim->full_name), ' ') ?: '';
     }
 
     private function names(): Builder

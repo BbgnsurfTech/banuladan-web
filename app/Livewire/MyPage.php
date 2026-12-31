@@ -5,8 +5,10 @@ namespace App\Livewire;
 use App\Enums\Audience;
 use App\Enums\Role;
 use App\Livewire\Concerns\AsksPhone;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
+use App\Models\Draft;
 use App\Models\Person;
 use App\Models\Profile;
 use App\Models\User;
@@ -14,6 +16,7 @@ use App\Support\Pictures;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use RuntimeException;
@@ -21,7 +24,7 @@ use RuntimeException;
 /** What a member tells about themselves, and who may see it. */
 class MyPage extends Component
 {
-    use AsksPhone, Tells, WithFileUploads;
+    use AsksPhone, KeepsDraft, Tells, WithFileUploads;
 
     /** The browser sends a small square that the member cut out of their photo. */
     public $picture = null;
@@ -37,7 +40,52 @@ class MyPage extends Component
 
     public string $delete_password = '';
 
+    /** The form as it is saved, to see whether it was changed. */
+    #[Locked]
+    public string $start = '';
+
     public function mount(): void
+    {
+        $this->startOver();
+        $this->picture_for = auth()->user()->profile?->picture ? auth()->user()->profile->audience('picture')->value : '';
+        $this->openDraft();
+    }
+
+    private function now(): string
+    {
+        return md5(json_encode([array_map(strval(...), $this->profile), $this->visible, $this->country, $this->hidden]));
+    }
+
+    protected function draftForm(): ?string
+    {
+        return 'profile';
+    }
+
+    protected function draftData(): ?array
+    {
+        return $this->now() !== $this->start ? $this->only('profile', 'visible', 'country', 'hidden') : null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        foreach (['profile', 'visible', 'country'] as $part) {
+            $this->$part = [...$this->$part, ...array_intersect_key($data[$part] ?? [], $this->$part)];
+        }
+        $this->hidden = (bool) ($data['hidden'] ?? $this->hidden);
+    }
+
+    protected function keptWords(): string
+    {
+        return __('Kept as a draft. It is here when you come back.');
+    }
+
+    public function removeDraft(int $id): void
+    {
+        Draft::where('user_id', auth()->id())->findOrFail($id)->delete();
+        $this->say(__('The draft is discarded.'));
+    }
+
+    protected function startOver(): void
     {
         $profile = auth()->user()->profile ?? new Profile;
         foreach (Profile::PARTS as $part) {
@@ -45,8 +93,8 @@ class MyPage extends Component
             $this->visible[$part] = $profile->audience($part)->value;
         }
         $this->profile['phone'] = $this->openPhone('phone', $profile->phone);
-        $this->picture_for = $profile->picture ? $profile->audience('picture')->value : '';
         $this->hidden = (bool) auth()->user()->person?->name_hidden;
+        $this->start = $this->now();
     }
 
     public function save(): void
@@ -71,6 +119,8 @@ class MyPage extends Component
         if ($person = auth()->user()->person) {
             $person->update(['name_hidden' => $this->hidden]);
         }
+        $this->start = $this->now();
+        $this->forgetDraft();
         $this->say(__('Saved.'));
     }
 
@@ -134,6 +184,7 @@ class MyPage extends Component
         return view('livewire.my-page', [
             'person' => auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null,
             'face' => auth()->user()->profile?->picture ? route('picture', auth()->user()->profile->picture) : null,
+            'drafts' => Draft::listFor(auth()->user()),
             'suggestions' => ChangeRequest::where('user_id', auth()->id())->with('person')->latest('id')->limit(20)->get(),
         ])->title(__('My page'));
     }

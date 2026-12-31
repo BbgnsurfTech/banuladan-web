@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Livewire\Concerns\AsksPhone;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
 use App\Models\Claim;
@@ -16,7 +17,7 @@ use Livewire\Component;
 /** For a relative without an invitation. No name in the record is shown before a custodian says yes. */
 class Join extends Component
 {
-    use AsksPhone, SlowsDown, Tells;
+    use AsksPhone, KeepsDraft, SlowsDown, Tells;
 
     public string $full_name = '';
 
@@ -38,6 +39,31 @@ class Join extends Component
 
     public function mount(): void
     {
+        $this->openPhone('phone', null);
+        $this->openDraft();
+    }
+
+    protected function draftForm(): ?string
+    {
+        return 'join';
+    }
+
+    /** Never the password. */
+    protected function draftData(): ?array
+    {
+        $data = $this->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email');
+
+        return trim(implode('', array_filter($data, is_string(...)))) !== '' ? $data : null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        $this->fill(collect($data)->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email')->all());
+    }
+
+    protected function startOver(): void
+    {
+        $this->reset();
         $this->openPhone('phone', null);
     }
 
@@ -64,6 +90,7 @@ class Join extends Component
 
             return $user;
         });
+        $this->forgetDraft();
         rescue(fn () => $user->sendEmailVerificationNotification());
         self::tellDeciders();
         Auth::login($user);

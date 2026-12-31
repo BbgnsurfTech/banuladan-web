@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\Trade;
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\InMarket;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\Tells;
 use App\Models\Shop;
 use App\Models\Ware;
@@ -20,7 +21,7 @@ use RuntimeException;
 /** A member writes an advert, and adds what they sell or do. */
 class EditShop extends Component
 {
-    use AsksPhone, InMarket, Tells, WithFileUploads;
+    use AsksPhone, InMarket, KeepsDraft, Tells, WithFileUploads;
 
     #[Locked]
     public ?Shop $shop = null;
@@ -34,6 +35,14 @@ class EditShop extends Component
     public array $ware = [];
 
     public $ware_picture = null;
+
+    /** A new product that was being written when another one was opened to change it. */
+    #[Locked]
+    public array $held = [];
+
+    /** The first form as it is saved, to see whether it was changed. */
+    #[Locked]
+    public string $start = '';
 
     /** The one being changed, or nothing for a new one. */
     #[Locked]
@@ -58,6 +67,54 @@ class EditShop extends Component
             $this->about = [...$this->about, 'town' => $profile?->town, 'phone' => $profile?->phone, 'whatsapp' => $profile?->phone];
         }
         $this->openPhones();
+        $this->start = $this->first();
+        $this->openDraft();
+    }
+
+    private function first(): string
+    {
+        return md5(json_encode([array_map(strval(...), $this->about), $this->country]));
+    }
+
+    private static function written(array $ware): bool
+    {
+        return trim(($ware['name'] ?? '').($ware['price'] ?? '').($ware['about'] ?? '')) !== '';
+    }
+
+    protected function draftForm(): ?string
+    {
+        return 'shop-'.($this->shop?->id ?? 'new');
+    }
+
+    protected function draftData(): ?array
+    {
+        $about = $this->first() !== $this->start ? $this->only('about', 'country') : [];
+        $ware = $this->shop && (self::written($this->ware) || $this->held) ? $this->only('ware', 'changing', 'held') : [];
+
+        return [...$about, ...$ware] ?: null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        foreach (['about', 'country', 'ware'] as $part) {
+            $this->$part = [...$this->$part, ...array_intersect_key($data[$part] ?? [], $this->$part)];
+        }
+        $this->held = $data['held'] ?? [];
+        $this->changing = $this->shop?->wares()->whereKey($data['changing'] ?? 0)->value('id');
+    }
+
+    protected function startOver(): void
+    {
+        $this->reset('about', 'held', 'picture');
+        $this->mount();
+        $this->done = '';
+    }
+
+    protected function afterDraft()
+    {
+        $this->sayNext($this->keptWords());
+
+        return $this->shop ? $this->redirectRoute('market.show', $this->shop) : $this->redirectRoute('market');
     }
 
     public function save()
@@ -81,6 +138,7 @@ class EditShop extends Component
             throw ValidationException::withMessages(['about.name' => __('You already have :count adverts. Change or delete one of them first.', ['count' => Shop::PER_MEMBER])]);
         }
         $new = ! $this->shop;
+        $new && $this->forgetDraft();
         $old = $this->shop?->picture;
         if ($this->picture) {
             $data['picture'] = $this->store($this->picture, 'picture');
@@ -93,12 +151,15 @@ class EditShop extends Component
         $this->round++;
 
         if ($new) {
+            $this->start = $this->first();
             session()->flash('done', __('Your advert is in the market. Now add what you sell or do.'));
 
             return $this->redirect(route('market.edit', $this->shop).'#wares');
         }
         $this->about = [...$this->about, 'phone' => $data['phone'], 'whatsapp' => $data['whatsapp']];
         $this->openPhones();
+        $this->start = $this->first();
+        $this->storeDraft();
         $this->done = __('Saved.');
 
         return null;
@@ -144,13 +205,17 @@ class EditShop extends Component
             Pictures::erase($old);
         }
         $this->clearWare();
+        $this->storeDraft();
         $this->done = __('Saved.');
     }
 
     public function change(int $id): void
     {
         $ware = $this->find($id);
+        $this->held = $this->changing ? $this->held : (self::written($this->ware) ? $this->ware : []);
+        $held = $this->held;
         $this->clearWare();
+        $this->held = $held;
         $this->changing = $id;
         $this->ware = $ware->only(['kind', 'name', 'price', 'about']);
     }
@@ -158,14 +223,18 @@ class EditShop extends Component
     public function removeWare(int $id): void
     {
         $this->find($id)->delete();
-        $this->clearWare();
+        if ($this->changing === $id) {
+            $this->clearWare();
+            $this->storeDraft();
+        }
         $this->done = __('Deleted.');
     }
 
     public function clearWare(): void
     {
         $this->reset('ware_picture', 'changing');
-        $this->ware = ['kind' => 'product', 'name' => '', 'price' => '', 'about' => ''];
+        $this->ware = [...['kind' => 'product', 'name' => '', 'price' => '', 'about' => ''], ...$this->held];
+        $this->held = [];
         $this->resetErrorBag();
         $this->round++;
     }
@@ -178,6 +247,7 @@ class EditShop extends Component
 
     public function delete()
     {
+        $this->forgetDraft();
         $this->shop->delete();
         $this->sayNext(__('Your advert is deleted.'));
 

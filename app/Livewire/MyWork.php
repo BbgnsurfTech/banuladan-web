@@ -6,7 +6,9 @@ use App\Enums\Audience;
 use App\Enums\Field;
 use App\Enums\Level;
 use App\Livewire\Concerns\InDirectory;
+use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\Tells;
+use App\Models\Draft;
 use App\Models\Profile;
 use App\Models\Talent;
 use Illuminate\Validation\Rule;
@@ -17,7 +19,7 @@ use Livewire\Component;
 /** The part of My page where a member writes about their work, education and skills. */
 class MyWork extends Component
 {
-    use InDirectory, Tells;
+    use InDirectory, KeepsDraft, Tells;
 
     /** The most skills that can be written before saving. */
     public const LINES = 15;
@@ -30,6 +32,10 @@ class MyWork extends Component
     public ?int $editing = null;
 
     public array $entry = [];
+
+    /** The entry as it is saved, to see whether it was changed. */
+    #[Locked]
+    public string $start = '';
 
     /** @var array<string, string> skills are written several at once */
     public array $names = [];
@@ -44,32 +50,77 @@ class MyWork extends Component
         $this->advice = (string) auth()->user()->profile?->advice;
     }
 
+    protected function draftForm(): ?string
+    {
+        return $this->kind ? 'work-'.($this->editing ?? $this->kind) : null;
+    }
+
+    protected function draftData(): ?array
+    {
+        return md5(json_encode($this->entry)) !== $this->start || array_filter($this->names, fn ($name) => trim((string) $name) !== '') ? $this->only('entry', 'names') : null;
+    }
+
+    protected function useDraft(array $data): void
+    {
+        $this->entry = [...$this->entry, ...array_intersect_key($data['entry'] ?? [], $this->entry)];
+        $this->names = $this->kind === 'skill' && ! $this->editing ? (array_slice($data['names'] ?? [], 0, self::LINES, true) ?: $this->names) : [];
+    }
+
+    protected function startOver(): void
+    {
+        $this->leave();
+    }
+
+    protected function keptWords(): string
+    {
+        return __('Kept as a draft. It is here when you come back.');
+    }
+
+    protected function afterDraft()
+    {
+        $this->leave();
+        $this->say($this->keptWords());
+
+        return null;
+    }
+
     public function write(string $kind): void
     {
         abort_unless(in_array($kind, Talent::KINDS, true), 404);
+        $this->blank($kind);
+        $this->openDraft();
+    }
+
+    /** Opens an empty form. What is half written in another one is kept first. */
+    private function blank(string $kind): void
+    {
+        $this->storeDraft();
         $this->leave();
         $this->kind = $kind;
         $this->entry = ['name' => '', 'field' => '', 'level' => '', 'place' => '', 'town' => '', 'from_year' => '', 'to_year' => '', 'current' => $kind === 'work', 'audience' => Audience::Members->value];
         if ($kind === 'skill') {
             $this->addName();
         }
+        $this->start = md5(json_encode($this->entry));
     }
 
     public function edit(int $id): void
     {
         $talent = $this->mine()->findOrFail($id);
-        $this->write($talent->kind);
+        $this->blank($talent->kind);
         $this->names = [];
         $this->editing = $talent->id;
         foreach ($this->entry as $part => $empty) {
             $value = $talent->getAttributes()[$part] ?? '';
             $this->entry[$part] = $part === 'current' ? $talent->current : (string) $value;
         }
+        $this->start = md5(json_encode($this->entry));
+        $this->openDraft();
     }
 
     public function leave(): void
     {
-        $this->reset('kind', 'editing', 'entry', 'names');
+        $this->reset('kind', 'editing', 'entry', 'names', 'start', 'draftFrom');
         $this->resetValidation();
     }
 
@@ -133,6 +184,7 @@ class MyWork extends Component
             $talent = $this->editing ? $this->mine()->findOrFail($this->editing) : ($skill ? $this->mine()->where('kind', 'skill')->where('name_key', Talent::key($name))->first() : null);
             ($talent ?? new Talent(['user_id' => auth()->id()]))->fill(['name' => $name] + $data)->save();
         }
+        $this->forgetDraft();
         $this->leave();
         $this->say(__('Saved.'));
     }
@@ -140,7 +192,10 @@ class MyWork extends Component
     public function remove(int $id): void
     {
         $this->mine()->findOrFail($id)->delete();
-        $this->leave();
+        Draft::where('user_id', auth()->id())->where('form', 'work-'.$id)->delete();
+        if ($this->editing === $id) {
+            $this->leave();
+        }
         $this->say(__('Removed.'));
     }
 
@@ -169,6 +224,7 @@ class MyWork extends Component
         return view('livewire.my-work', [
             'person' => auth()->user()->person,
             'talents' => $this->mine()->inOrder()->get()->groupBy('kind'),
+            'drafts' => Draft::where('user_id', auth()->id())->where('form', 'like', 'work-%')->pluck('form')->map(fn ($form) => substr($form, 5))->all(),
             'knownNames' => $this->kind ? $this->known('name') : [],
             'knownPlaces' => in_array($this->kind, ['work', 'education'], true) ? $this->known('place') : [],
         ]);

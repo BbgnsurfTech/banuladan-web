@@ -209,7 +209,7 @@ class HowTo
                 __('Open the page of the person and press {Suggest a correction}.'),
                 __('Choose what should change, and write how you know it.'),
                 __('Press {Send the suggestion}. A custodian reads it first. You see the answer on {My page}.'),
-            ]],
+            ], 'note' => __('What you write is saved as a draft by itself. If you leave the page or press {Keep as a draft}, you can go on later from {My page}.')],
             'password' => ['title' => __('When you forget your password'), 'steps' => [
                 __('Press {Forgot your password?} on the page where you sign in, and write your email.'),
                 __('Open the email from the site and choose a new password. Look in the spam folder too.'),
