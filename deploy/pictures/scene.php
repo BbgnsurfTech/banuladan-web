@@ -6,8 +6,10 @@ use App\Enums\Role;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Draft;
+use App\Models\Opening;
 use App\Models\Person;
 use App\Models\Post;
+use App\Models\Profile;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\NameList;
@@ -57,6 +59,8 @@ $shop->wares()->create(['kind' => 'product', 'name' => 'Kaftan', 'price' => '25,
 foreach ([['work', 'Tailor', 'crafts', 'Example Tailoring'], ['skill', 'Embroidery', 'crafts', null]] as [$kind, $name, $field, $place]) {
     $tailor->talents()->create(['kind' => $kind, 'name' => $name, 'field' => $field, 'place' => $place, 'town' => $place ? 'Katsina' : null, 'current' => $kind === 'work', 'audience' => 'members']);
 }
+Profile::create(['user_id' => $tailor->id, 'advises' => true, 'advice' => 'Tailoring']);
+Opening::create(['user_id' => $tailor->id, 'kind' => 'training', 'title' => 'Sewing course', 'town' => 'Katsina', 'field' => 'crafts', 'about' => 'Three months, for beginners.']);
 $account('Asmau', null, Role::Member)->forceFill(['approved_at' => now()])->save();
 
 Claim::create(['user_id' => $account('Khalifa', null, Role::Member)->id, 'full_name' => 'Aliyu Khalifa', 'parents' => 'Idris, Talatu', 'grandparents' => 'Ishaq, Nasir']);
@@ -88,4 +92,4 @@ Draft::create(['user_id' => $member->id, 'form' => 'list-'.$person(9)->id, 'data
 ]]]);
 
 // The buttons of the AI only show when a service is connected. Nothing is sent to it.
-app(Settings::class)->put(['family.ai.service' => ['provider' => 'other', 'url' => 'http://127.0.0.1:9/v1', 'key' => 'example', 'model' => 'example']]);
+app(Settings::class)->put(['family.fund' => true, 'family.ai.service' => ['provider' => 'other', 'url' => 'http://127.0.0.1:9/v1', 'key' => 'example', 'model' => 'example']]);
