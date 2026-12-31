@@ -6,9 +6,11 @@ use App\Enums\Role;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
+use App\Models\Post;
 use App\Models\Shop;
 use App\Models\User;
 use App\Support\Pictures;
+use App\Support\Settings;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -59,3 +61,23 @@ Claim::create(['user_id' => $account('Khalifa', null, Role::Member)->id, 'full_n
 ChangeRequest::create(['person_id' => $person(7)->id, 'user_id' => $member->id, 'kind' => 'child', 'details' => ['name' => 'Bashir', 'sex' => 'm']]);
 
 Cache::forever('updates.latest', ['version' => 'v2027.01.15.42', 'build' => 42, 'sha256' => str_repeat('0', 64), 'date' => '2027-01-15', 'php' => '8.3.0', 'changes' => [], 'checked_at' => now()->toIso8601String()]);
+
+// Three shapes in an old brown photograph, for Family life.
+$image = imagecreatetruecolor(800, 600);
+imagefill($image, 0, 0, imagecolorallocate($image, 0xCF, 0xB9, 0x93));
+imagefilledrectangle($image, 0, 440, 800, 600, imagecolorallocate($image, 0xA8, 0x8C, 0x64));
+foreach ([[210, 0x6B], [400, 0x54], [590, 0x74]] as [$x, $dark]) {
+    $brown = imagecolorallocate($image, $dark, (int) ($dark * .78), (int) ($dark * .55));
+    imagefilledpolygon($image, [$x - 85, 540, $x - 45, 260, $x + 45, 260, $x + 85, 540], $brown);
+    imagefilledellipse($image, $x, 210, 92, 108, $brown);
+    imagefilledrectangle($image, $x - 40, 138, $x + 40, 178, imagecolorallocate($image, 0xEF, 0xE3, 0xD0));
+}
+imagejpeg($image, $file = tempnam(sys_get_temp_dir(), 'old'), 90);
+$old = Pictures::store(new UploadedFile($file, 'old.jpg', 'image/jpeg', null, true), 1200);
+unlink($file);
+Post::create(['user_id' => $tailor->id, 'kind' => 'photograph', 'picture' => $old, 'texts' => [
+    'en' => ['title' => 'At the old house', 'text' => 'Who are these three?'], 'ha' => ['title' => 'A tsohon gida', 'text' => 'Su wa ne waɗannan uku?'],
+]])->people()->attach($person(2)->id, ['user_id' => $tailor->id]);
+
+// The buttons of the AI only show when a service is connected. Nothing is sent to it.
+app(Settings::class)->put(['family.ai.service' => ['provider' => 'other', 'url' => 'http://127.0.0.1:9/v1', 'key' => 'example', 'model' => 'example']]);
