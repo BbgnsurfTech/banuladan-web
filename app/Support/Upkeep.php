@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\Role;
 use App\Models\Draft;
+use App\Models\Guidance;
 use App\Models\PrivacyRequest;
 use App\Models\User;
 use App\Notifications\FamilyMail;
@@ -31,6 +32,7 @@ class Upkeep
         rescue(fn () => Weekly::send());
         Voices::tidy();
         PrivacyRequest::where('status', 'done')->where('updated_at', '<', now()->subMonths(PrivacyRequest::MONTHS))->delete();
+        Guidance::whereIn('status', ['declined', 'ended'])->where('updated_at', '<', now()->subMonths(Guidance::MONTHS))->delete();
         Draft::where('updated_at', '<', now()->subDays(Draft::DAYS))->delete();
 
         if (Updates::installed()['build'] && Updates::checkedLongAgo() && Cache::add('upkeep.asked', true, 21600)) {

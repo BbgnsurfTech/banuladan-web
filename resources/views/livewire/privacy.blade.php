@@ -25,6 +25,7 @@
                 <li>{{ __('Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page.') }}</li>
                 @if (config('family.joining') && config('family.choosing')) <li>{{ __('Someone who asks to join can look for their own name first. They see names only, no details.') }}</li> @endif
                 <li>{{ __('You choose who sees each part of your own page. Your contact details start as "Only me".') }}</li>
+                @if (config('family.opportunities') && config('family.directory')) <li>{{ __('When a relative guides another, only the two of them read what they write to each other there.') }}</li> @endif
                 <li>{{ __('A hidden name is seen only by that person, the custodians of the house, the elders and the administrators.') }}</li>
                 <li>{{ __('Administrators can make a copy of the whole site, in case something breaks. They keep it private.') }}</li>
             </ul>

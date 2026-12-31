@@ -12,6 +12,7 @@
         <h2 class="mt-6">{{ __('To members') }}</h2>
         <x-tick :label="__('Their correction was decided')" wire:model="events.decision" />
         <x-tick :label="__('Questions and answers in the family market')" wire:model="events.market" />
+        <x-tick :label="__('Requests for guidance and their answers')" wire:model="events.guidance" />
         <x-tick :label="__('Weekly email with what is new')" :help="__('New names, family life and new adverts, once a week. Each member gets only what they may read, and can switch it off on My page or in the email itself.')" wire:model.live="weekly" />
         @if ($weekly)
             <div class="ms-8 mb-3 space-y-4 border-s-2 border-clay ps-4">

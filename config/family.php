@@ -41,6 +41,9 @@ return [
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 
+    // Whether members can share jobs, scholarships and training, and ask an experienced relative to guide them.
+    'opportunities' => true,
+
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 
@@ -78,6 +81,7 @@ return [
         'suggestion' => true,
         'decision' => true,
         'market' => true,
+        'guidance' => true,
         'backup_failed' => true,
         'update' => true,
     ],

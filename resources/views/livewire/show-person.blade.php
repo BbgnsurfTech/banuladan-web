@@ -72,7 +72,8 @@
     @if ($talents->isNotEmpty())
         <section class="panel">
             <h2>{{ __('Work, education and skills') }}</h2>
-            @if ($person->user->profile?->advises) <p class="mt-3"><x-advises /> @if ($person->user->profile->advice)<span class="mt-2 block"><bdi>{{ $person->user->profile->advice }}</bdi></span>@endif</p> @endif
+            @if ($person->user->profile?->advises) <p class="mt-3"><x-advises /> @if ($person->user->profile->advice)<span class="mt-2 block"><bdi>{{ $person->user->profile->advice }}</bdi></span>@endif
+                @if (config('family.opportunities') && $person->user->isNot(auth()->user()) && ! $person->name_hidden) <a class="button-plain mt-3" href="{{ route('guides', ['with' => $person->record_no]) }}">{{ __('Ask for guidance') }}</a> @endif</p> @endif
             @foreach ($talents as $kind => $all)
                 <h3 class="mt-5 font-semibold">{{ ['work' => __('Work'), 'education' => __('Education'), 'skill' => __('Skills')][$kind] }}</h3>
                 <ul class="mt-2 space-y-3">

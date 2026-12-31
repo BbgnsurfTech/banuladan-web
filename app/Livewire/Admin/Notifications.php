@@ -24,7 +24,7 @@ class Notifications extends Component
 
     public string $problem = '';
 
-    private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'backup_failed', 'update'];
+    private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'guidance', 'backup_failed', 'update'];
 
     public function mount(): void
     {

@@ -27,7 +27,13 @@ class HowTo
 
         if (! config('family.directory')) {
             foreach ($parts as &$part) {
-                $part['topics'] = array_diff_key($part['topics'], array_flip(['work', 'helper']));
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['work', 'helper', 'guidance']));
+            }
+        }
+
+        if (! config('family.opportunities')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['opening', 'opening-down', 'guidance']));
             }
         }
 
@@ -135,6 +141,10 @@ class HowTo
                 __('Open the advert in the {Market}. You can do this for sellers of the houses you look after.'),
                 __('Write a short reason under {For custodians}, and press {Take this advert down}. The seller gets your reason by email.'),
                 __('When the seller has put it right, open the advert again from the bottom of the {Market} and press {Put it back in the market}.'),
+            ]],
+            'opening-down' => ['title' => __('Take an opportunity down'), 'page' => 'opportunities', 'steps' => [
+                __('Open it in {Opportunities}. You can do this for writers of the houses you look after.'),
+                __('Write a short reason under {For custodians}, and press {Take it down}. Do this at once when something asks for money first.'),
             ]],
             'care' => ['title' => __('Keep the family safe'), 'steps' => [
                 __('Only let someone in when you know who they are. Everyone inside can read the names of the family.'),
@@ -284,6 +294,17 @@ class HowTo
                 __('Open {Skills}. Under {Describe the help you need}, write it in your own words, and press {Find who can help}.'),
                 __('The relatives who fit best come first. Open the page of one of them to see how to reach them.'),
             ]],
+            'opening' => ['title' => __('Share a job, scholarship or course'), 'page' => 'opportunities', 'steps' => [
+                __('Open {Opportunities} and press {Share an opportunity}.'),
+                __('Write what it is, who can apply and how. Add the web address and the last day, and press {Share it}.'),
+                __('On its page, press {Share on WhatsApp} to send the link to relatives.'),
+            ], 'note' => __('It leaves the list by itself after the last day.')],
+            'guidance' => ['title' => __('Ask a relative to guide you'), 'page' => 'guides', 'steps' => [
+                __('Open {Opportunities} and press {Find a guide}. Search by what you need help with.'),
+                __('Press {Ask for guidance}, write what you would like help with, and press {Send my request}.'),
+                __('When they say yes, you both see how to reach each other. Under {What we will do} you write the steps together and tick what is done.'),
+                __('To guide others yourself, open {My page}, tick {Relatives may ask me for advice} and write what about.'),
+            ], 'note' => __('Only the two of you read it, not even an administrator.')],
             'branches' => ['title' => __('Open the page of a branch or house'), 'page' => 'branches', 'steps' => [
                 __('Open {Branches} and choose one. You see its children, its custodians and its news.'),
                 __('Press a child to open the page of that house. The way back up is at the top.'),
