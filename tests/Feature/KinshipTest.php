@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\Site;
 use App\Livewire\FamilyTree;
 use App\Livewire\Related;
 use App\Models\Marriage;
@@ -78,11 +79,77 @@ class KinshipTest extends TestCase
     }
 
     #[DataProvider('pairs')]
-    public function test_the_word_for_a_relative(string $a, string $b, ?string $english, ?string $hausa): void
+    public function test_the_exact_term_for_a_relative(string $a, string $b, ?string $english, ?string $hausa): void
+    {
+        [$a, $b] = [$this->p[$a]->id, $this->p[$b]->id];
+        $kinship = app(Kinship::class);
+        if ($kinship->married($a, $b)) {
+            $this->assertSame('wife (mata)', $kinship->term($a, $b));
+
+            return;
+        }
+        $link = $kinship->links($a, $b)[0] ?? null;
+        $this->assertSame($english, $link ? $kinship->linkTerm($link, $b) : null);
+        app()->setLocale('ha');
+        $this->assertSame($hausa, $link ? $kinship->linkTerm($link, $b) : null);
+    }
+
+    public static function familyWords(): array
+    {
+        return [
+            ['Bala', 'Musa', 'father (uba)', 'uba'],
+            ['Musa', 'Hauwa', "daughter ('ya)", "'ya"],
+            ['Bala', 'Hauwa', "sister ('yar'uwa)", "'yar'uwa"],
+            ['Tanko', 'Bala', 'uncle (Baba)', 'Baba'],
+            ['Tanko', 'Hauwa', 'aunt (Gwaggo)', 'Gwaggo'],
+            ['Asabe', 'Bala', 'uncle (Kawu)', 'Kawu'],
+            ['Bala', 'Tanko', "nephew (ɗan ɗan'uwa)", "ɗan ɗan'uwa"],
+            ['Bala', 'Asabe', "niece ('yar 'yar'uwa)", "'yar 'yar'uwa"],
+            ['Kande', 'Tanko', "cousin (ɗan'uwa)", "ɗan'uwa"],
+            ['Garba', 'Delu', "cousin ('yar'uwa)", "'yar'uwa"],
+            // A father's cousin is an uncle, and a mother's cousin is on the mother's side.
+            ['Garba', 'Tanko', 'uncle (Baba)', 'Baba'],
+            ['Garba', 'Asabe', 'aunt (Gwaggo)', 'Gwaggo'],
+            ['Garba', 'Sani', 'great-uncle (Kaka)', 'Kaka'],
+            ['Garba', 'Musa', 'great-grandfather (Kaka)', 'Kaka'],
+            ['Asabe', 'Yusha', 'great-nephew (jika)', 'jika'],
+            ['Sani', 'Yusha', 'great-grandson (tattaɓa kunne)', 'tattaɓa kunne'],
+            ['Musa', 'Yusha', 'great-great-grandson', 'jika a ƙarni na 4'],
+            ['Idi', 'Asabe', 'wife (mata)', 'mata'],
+            ['Rabo', 'Musa', null, null],
+        ];
+    }
+
+    #[DataProvider('familyWords')]
+    public function test_the_family_word_for_a_relative(string $a, string $b, ?string $english, ?string $hausa): void
     {
         $this->assertSame($english, app(Kinship::class)->term($this->p[$a]->id, $this->p[$b]->id));
         app()->setLocale('ha');
         $this->assertSame($hausa, app(Kinship::class)->term($this->p[$a]->id, $this->p[$b]->id));
+    }
+
+    public function test_the_family_word_when_the_record_does_not_say_man_or_woman(): void
+    {
+        $this->p['Tanko']->update(['sex' => null]);
+        app(Kinship::class)->forget();
+        $term = fn (string $a, string $b) => app(Kinship::class)->term($this->p[$a]->id, $this->p[$b]->id);
+        $this->assertSame('aunt or uncle (Baba / Gwaggo)', $term('Garba', 'Tanko'));
+        $this->assertSame("niece or nephew (ɗan ɗan'uwa / 'yar ɗan'uwa)", $term('Bala', 'Tanko'));
+        // Garba's parent on this line is not marked either, so the side is not known and there is no word to choose.
+        $this->p['Idi']->update(['sex' => null]);
+        app(Kinship::class)->forget();
+        $this->assertSame('aunt or uncle', $term('Garba', 'Tanko'));
+    }
+
+    public function test_an_administrator_changes_the_words(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin', 'approved_at' => now()])->save();
+        Livewire::actingAs($admin)->test(Site::class)->assertSet('words.fathers_brother', 'Baba')
+            ->set('words.fathers_brother', ' Baffa ')->set('words.grandparent', '')->set('words.unknown', 'x')->call('save')->assertHasNoErrors();
+        $this->assertArrayNotHasKey('unknown', config('family.words'));
+        $this->assertSame('uncle (Baffa)', app(Kinship::class)->term($this->p['Tanko']->id, $this->p['Bala']->id));
+        $this->assertSame('great-uncle', app(Kinship::class)->term($this->p['Garba']->id, $this->p['Sani']->id));
     }
 
     public function test_every_line_between_two_people_is_shown(): void
@@ -133,9 +200,9 @@ class KinshipTest extends TestCase
         $this->p['Asabe']->forceFill(['name_hidden' => false])->save();
 
         Livewire::test(Related::class)->assertSet('first', $this->p['Garba']->id)
-            ->set('second', $this->p['Delu']->id)->assertSee("Delu is Garba's second cousin")
+            ->set('second', $this->p['Delu']->id)->assertSee("Delu is Garba's cousin ('yar'uwa)")->assertSeeInOrder(['Exact English term', 'second cousin', 'The other way round', "Garba is Delu's cousin"])
             ->set('second', $this->p['Rabo']->id)->assertSee('No link found')
             ->set('second', 999999)->assertDontSee('No link found');
-        $this->get('/people/'.$this->p['Delu']->record_no)->assertSee('Your second cousin');
+        $this->get('/people/'.$this->p['Delu']->record_no)->assertSee("Your cousin ('yar'uwa)");
     }
 }

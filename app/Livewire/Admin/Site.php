@@ -26,16 +26,24 @@ class Site extends Component
 
     public string $calling_code = '';
 
+    /** @var array<string, string> what the family calls its relatives */
+    public array $words = [];
+
     public function mount(): void
     {
         $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'calling_code' => (string) config('family.calling_code')]);
+        foreach (self::words() as $key => $label) {
+            $this->words[$key] = (string) (config('family.words')[$key] ?? '');
+        }
     }
 
     public function save(): void
     {
         $this->name = trim($this->name);
         $this->calling_code = ltrim(trim($this->calling_code), '+0');
+        $this->words = array_map(fn ($word) => is_string($word) ? trim($word) : $word, array_intersect_key($this->words, self::words()));
         $this->validate([
+            'words.*' => 'nullable|string|max:40',
             'market' => 'boolean',
             'directory' => 'boolean',
             'calling_code' => ['required', 'regex:/^[0-9]{1,4}$/', fn ($attribute, $value, $fail) => Phone::region($value) ?: $fail(__('No country has this code.'))],
@@ -45,11 +53,28 @@ class Site extends Component
             'joining' => 'boolean',
             'choosing' => 'boolean',
         ]);
-        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.calling_code' => $this->calling_code]);
+        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
+    }
+
+    /** @return array<string, string> */
+    public static function words(): array
+    {
+        return [
+            'father' => __('Father'), 'mother' => __('Mother'),
+            'fathers_brother' => __("Uncle, on the father's side"), 'fathers_sister' => __("Aunt, on the father's side"),
+            'mothers_brother' => __("Uncle, on the mother's side"), 'mothers_sister' => __("Aunt, on the mother's side"),
+            'grandparent' => __('Two or more generations above'),
+            'brother' => __('Brother or male cousin'), 'sister' => __('Sister or female cousin'),
+            'son' => __('Son'), 'daughter' => __('Daughter'),
+            'brothers_son' => __('Son of a brother or male cousin'), 'brothers_daughter' => __('Daughter of a brother or male cousin'),
+            'sisters_son' => __('Son of a sister or female cousin'), 'sisters_daughter' => __('Daughter of a sister or female cousin'),
+            'grandchild' => __('Two generations below'), 'great_grandchild' => __('Three generations below'),
+            'husband' => __('Husband'), 'wife' => __('Wife'),
+        ];
     }
 
     public function render()
     {
-        return view('livewire.admin.site', ['zones' => DateTimeZone::listIdentifiers()])->title(__('Site settings'));
+        return view('livewire.admin.site', ['labels' => self::words(), 'zones' => DateTimeZone::listIdentifiers()])->title(__('Site settings'));
     }
 }

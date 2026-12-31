@@ -16,6 +16,13 @@
                 @php($link = $links[0] ?? null)
                 @php($others = collect($links)->skip(1)->map(fn ($other, $i) => $other['up'] && $other['down'] ? __(':relative through :name', ['relative' => $terms[$i], 'name' => $names($other)]) : $terms[$i])->unique()->reject(fn ($text) => $text === $terms[0]))
                 <p class="answer">{{ __(":other is :name's :relative", ['other' => $two->displayName(), 'name' => $one->displayName(), 'relative' => $term]) }}</p>
+                <dl class="mt-4 grid max-w-2xl gap-x-3 gap-y-1 text-lg sm:grid-cols-[auto_1fr]">
+                    @if ($link && ! $married && mb_strtolower(Str::before($term, ' (')) !== mb_strtolower($terms[0]))
+                        <dt class="text-soft">{{ __('Exact English term') }}</dt><dd>{{ $terms[0] }}</dd>
+                    @endif
+                    <dt class="text-soft">{{ __('The other way round') }}</dt>
+                    <dd>{{ __(":other is :name's :relative", ['other' => $one->displayName(), 'name' => $two->displayName(), 'relative' => $back]) }}</dd>
+                </dl>
                 @if ($link)
                     <p class="mt-4 max-w-2xl text-lg">
                         @if ($married) {{ __("By blood they are also related: :other is :name's :relative.", ['other' => $two->displayName(), 'name' => $one->displayName(), 'relative' => $terms[0]]) }} @endif

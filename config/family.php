@@ -34,6 +34,18 @@ return [
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 
+    // What the family calls its relatives, in its own language. The page shows it next to the English word. Empty means English only.
+    'words' => [
+        'father' => 'uba', 'mother' => 'uwa',
+        'fathers_brother' => 'Baba', 'fathers_sister' => 'Gwaggo', 'mothers_brother' => 'Kawu', 'mothers_sister' => 'Inna',
+        'grandparent' => 'Kaka',
+        'brother' => "ɗan'uwa", 'sister' => "'yar'uwa",
+        'son' => 'ɗa', 'daughter' => "'ya",
+        'brothers_son' => "ɗan ɗan'uwa", 'brothers_daughter' => "'yar ɗan'uwa", 'sisters_son' => "ɗan 'yar'uwa", 'sisters_daughter' => "'yar 'yar'uwa",
+        'grandchild' => 'jika', 'great_grandchild' => 'tattaɓa kunne',
+        'husband' => 'miji', 'wife' => 'mata',
+    ],
+
     // Put before a local phone number that starts with 0, so that it also works in WhatsApp.
     'calling_code' => env('FAMILY_CALLING_CODE', '234'),
 

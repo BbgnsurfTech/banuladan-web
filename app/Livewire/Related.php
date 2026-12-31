@@ -36,6 +36,7 @@ class Related extends Component
             'two' => $second,
             'married' => $ready && $kinship->married($first->id, $second->id),
             'term' => $ready ? $kinship->term($first->id, $second->id) : null,
+            'back' => $ready ? $kinship->term($second->id, $first->id) : null,
             'links' => $links,
             'terms' => array_map(fn ($link) => $kinship->linkTerm($link, $second->id), $links),
             'gap' => $links ? $kinship->gap($links[0], $first->id, $second->id) : null,

@@ -8,6 +8,15 @@
         <x-tick :label="__('Family market')" :help="__('Members can advertise what they sell or do, and only members see it. When this is off, the adverts are kept but nobody sees them.')" wire:model="market" />
         <x-tick :label="__('Skills and workplaces')" :help="__('Members can write about their work, education and skills, and find each other by them. When this is off, what they wrote is kept but nobody sees it.')" wire:model="directory" />
         <x-input name="calling_code" :label="__('Country code for phone numbers')" wire:model="calling_code" inputmode="numeric" required />
+        <fieldset class="border-t border-line pt-5">
+            <legend class="font-display text-xl font-bold">{{ __('What the family calls its relatives') }}</legend>
+            <p class="mt-1 text-soft">{{ __('The relationship page shows these words next to the English ones. Leave a word empty to show only the English.') }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                @foreach ($labels as $key => $label)
+                    <x-input name="words.{{ $key }}" :$label wire:model="words.{{ $key }}" maxlength="40" />
+                @endforeach
+            </div>
+        </fieldset>
         <button class="button">{{ __('Save') }}</button>
     </form>
 </x-admin>

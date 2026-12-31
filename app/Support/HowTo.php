@@ -185,6 +185,7 @@ class HowTo
                 __('Open {Names} and write a name. Add a parent\'s name to find the right person.'),
                 __('Press {Show in the tree} on their page to see the family around them.'),
                 __('Press {How are we related?} to see the line between the two of you.'),
+                __('The answer gives the family word first, and the exact term below it.'),
             ]],
             'profile' => ['title' => __('Fill in your own page'), 'page' => 'me', 'steps' => [
                 __('Open {My page} and write what you want to share.'),

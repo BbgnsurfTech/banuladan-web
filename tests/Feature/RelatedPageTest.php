@@ -38,7 +38,7 @@ class RelatedPageTest extends TestCase
 
     public function test_cousins_see_the_answer_the_shared_ancestor_and_both_lines(): void
     {
-        $page = $this->between('Sani', 'Tani')->assertSee("Tani is Sani's first cousin, once removed")
+        $page = $this->between('Sani', 'Tani')->assertSee("Tani is Sani's niece ('yar 'yar'uwa)")->assertSee('first cousin, once removed')->assertSee("Sani is Tani's uncle (Kawu)")
             ->assertSee('They share Audu, 2 steps above Sani and 3 steps above Tani.')->assertSee('Granddaughter of Audu')
             ->assertSee('Sani is one generation above Tani.')->assertSee("Tani's mother, Kande, is Sani's first cousin.")
             ->assertDontSee('Show the other lines');

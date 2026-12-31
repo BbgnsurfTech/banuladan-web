@@ -257,17 +257,82 @@ class Kinship
         return array_values($links);
     }
 
-    /** What the second person is to the first, for example "first cousin". Null when the record shows no link. */
+    /** What the family calls the second person, seen from the first, for example "uncle (Baba)". Null when the record shows no link. */
     public function term(int $a, int $b): ?string
     {
         if ($this->married($a, $b)) {
-            return $this->by($b, __('husband'), __('wife'), __('husband or wife'));
+            return $this->both($this->by($b, __('husband'), __('wife'), __('husband or wife')), $this->word($b, 'husband', 'wife'));
         }
         $link = $this->links($a, $b)[0] ?? null;
 
-        return $link ? $this->linkTerm($link, $b) : null;
+        return $link ? $this->familyTerm($link, $b) : null;
     }
 
+    /**
+     * The family counts generations, not degrees: any man one generation up on the father's side is an uncle (Baba), however far the cousin.
+     * linkTerm() has the exact term.
+     */
+    public function familyTerm(array $link, int $person): string
+    {
+        ['up' => $up, 'down' => $down] = $link;
+        $above = $up - $down;
+        if (! $up && ! $down) {
+            return $this->linkTerm($link, $person);
+        }
+
+        $word = match (true) {
+            $above >= 2 => $this->word($person, 'grandparent', 'grandparent'),
+            $above === 1 && ! $down => $this->word($person, 'father', 'mother'),
+            $above === 1 => $this->side($link['first'][1], $person, 'fathers_brother', 'fathers_sister', 'mothers_brother', 'mothers_sister'),
+            $above === 0 => $this->word($person, 'brother', 'sister'),
+            $above === -1 && ! $up => $this->word($person, 'son', 'daughter'),
+            $above === -1 => $this->side($link['second'][1], $person, 'brothers_son', 'brothers_daughter', 'sisters_son', 'sisters_daughter'),
+            $above === -2 => $this->word($person, 'grandchild', 'grandchild'),
+            $above === -3 => $this->word($person, 'great_grandchild', 'great_grandchild'),
+            default => '',
+        };
+        if (app()->getLocale() !== 'en') {
+            return $word ?: $this->linkTerm($link, $person);
+        }
+        $great = str_repeat('great-', max(0, abs($above) - 1));
+
+        return $this->both(match (true) {
+            ! $up, ! $down, $up === 1 && $down === 1 => $this->english($link, $person),
+            $above > 0 => $great.$this->by($person, 'uncle', 'aunt', 'aunt or uncle'),
+            $above < 0 => $great.$this->by($person, 'nephew', 'niece', 'niece or nephew'),
+            default => 'cousin',
+        }, $word);
+    }
+
+    /** The family's word, chosen by whether the link runs through a man or a woman. Empty when the record does not say. */
+    private function side(int $through, int $person, string $man, string $woman, string $otherMan, string $otherWoman): string
+    {
+        return match ($this->sex[$through] ?? null) {
+            'm' => $this->word($person, $man, $woman),
+            'f' => $this->word($person, $otherMan, $otherWoman),
+            default => '',
+        };
+    }
+
+    /** The family's own word from Site settings. Both words when the record does not say whether the person is a man or a woman. */
+    private function word(int $person, string $male, string $female): string
+    {
+        $this->load();
+        [$m, $f] = array_map(fn (string $key) => ($word = trim((string) (config('family.words')[$key] ?? ''))) === '' ? '' : __($word), [$male, $female]);
+
+        return match ($this->sex[$person] ?? null) {
+            'm' => $m,
+            'f' => $f,
+            default => implode(' / ', array_unique(array_filter([$m, $f]))),
+        };
+    }
+
+    private function both(string $english, string $word): string
+    {
+        return app()->getLocale() === 'en' ? $english.($word === '' ? '' : " ($word)") : ($word ?: $english);
+    }
+
+    /** The exact term, by the steps up to the shared ancestor and down again. */
     public function linkTerm(array $link, int $person): string
     {
         return app()->getLocale() === 'en' ? $this->english($link, $person) : $this->described($link, $person);
