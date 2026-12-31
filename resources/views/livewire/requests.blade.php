@@ -68,7 +68,24 @@
                     <div>
                     <a class="link text-lg font-semibold" href="{{ route('people.show', $change->person) }}">{{ $change->person->displayName() }}</a>
                     <x-child-of :person="$change->person" />
-                    <p class="mt-2 text-lg">{{ $change->summary() }}</p>
+                    @php($added = $change->added())
+                    @if (count($added) > 1)
+                        <fieldset class="mt-3">
+                            <legend class="text-lg">{{ $change->kind === 'child' ? __('Add these children (:count)', ['count' => count($added)]) : __('Add these husbands or wives (:count)', ['count' => count($added)]) }}</legend>
+                            <p class="text-soft">{{ __('Take the mark away from a name that should not be added.') }}</p>
+                            @foreach ($added as $at => $one)
+                                <label class="mt-1 flex min-h-11 cursor-pointer items-center gap-3">
+                                    <input type="checkbox" class="size-5 flex-none accent-teal" value="{{ $at }}" wire:model="take.{{ $change->id }}">
+                                    <span><bdi class="font-semibold">{{ $change::nameOf($one) }}</bdi>
+                                        @if (isset($one['person_id'])) <span class="text-soft">({{ __('already in the record') }})</span> @elseif (isset($one['sex'])) <span class="text-soft">({{ $one['sex'] === 'f' ? __('Female') : __('Male') }})</span> @endif
+                                        @if ($alike = $change->alike($one)) <span class="block text-sm">{{ __('Much like a child already recorded: :names', ['names' => $alike]) }}</span> @endif</span>
+                                </label>
+                            @endforeach
+                        </fieldset>
+                    @else
+                        <p class="mt-2 text-lg">{{ $change->summary() }}</p>
+                        @if ($added && $alike = $change->alike($added[0])) <p class="text-sm">{{ __('Much like a child already recorded: :names', ['names' => $alike]) }}</p> @endif
+                    @endif
                     @if ($change->note) <p class="mt-1"><bdi>{{ $change->note }}</bdi></p> @endif
                     <p class="mt-1 text-soft">{{ __('From :name', ['name' => $change->user?->name ?? __('someone who has left')]) }}@if ($change->status === 'elder'). {{ __('A custodian passed this to an elder.') }}@endif</p>
                     </div>

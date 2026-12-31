@@ -68,13 +68,13 @@ class HowTo
             ], 'note' => __('They must first press the link in the email that the site sent them. If that email does not come, send them an invitation link instead.')],
             'missing' => ['title' => __('Add someone who is not in the record'), 'page' => 'people', 'steps' => [
                 __('Open the page of their father or mother and press {Suggest a correction}.'),
-                __('Choose {A child is missing}, write the name, choose male or female, and press {Send the suggestion}.'),
+                __('Choose {A child is missing}, write the name and choose male or female. Press {Add another child} for each further child, then press {Send the suggestion}.'),
                 __('Open {Requests}. If you are sure, press {Change the record}.'),
                 __('Now you can open the page of the new person and invite them.'),
             ], 'note' => __('For a husband or wife, choose {A husband or wife is missing} on the page of the person they married.')],
             'correct' => ['title' => __('Decide on a correction'), 'page' => 'requests', 'steps' => [
                 __('Open {Requests} and read what should change, who says so and how they know.'),
-                __('Press {Change the record} if it is right.'),
+                __('Press {Change the record} if it is right. When several children are suggested, first take the mark away from a name that should not be added.'),
                 __('Press {Do not change it} if it is wrong, and write a short reason.'),
                 __('If you are not sure, a custodian can press {Pass to an elder}.'),
             ]],

@@ -17,6 +17,9 @@ class SuggestChange extends Component
 {
     use SlowsDown, Tells;
 
+    /** The most people in one suggestion. */
+    public const LINES = 20;
+
     #[Locked]
     public Person $person;
 
@@ -31,6 +34,13 @@ class SuggestChange extends Component
     /** Someone already in the record, instead of a new name. */
     public ?int $other = null;
 
+    /**
+     * The children, husbands or wives that are missing, each on its own line of the form.
+     *
+     * @var array<string, array{name: string, sex: string, other: ?int, known: bool}>
+     */
+    public array $people = [];
+
     public ?int $wrong = null;
 
     public string $note = '';
@@ -40,11 +50,55 @@ class SuggestChange extends Component
     public function mount(): void
     {
         abort_if($this->person->concealed(), 404);
+        $this->startLines();
+    }
+
+    public function updatedKind(): void
+    {
+        $this->startLines();
+        $this->reset('other');
+        $this->resetValidation();
+    }
+
+    private function startLines(): void
+    {
+        $this->people = [];
+        $this->addLine();
+    }
+
+    public function addLine(): void
+    {
+        if (count($this->people) < self::LINES) {
+            $this->people['p'.bin2hex(random_bytes(4))] = ['name' => '', 'sex' => '', 'other' => null, 'known' => false];
+        }
+    }
+
+    public function removeLine(string $line): void
+    {
+        unset($this->people[$line]);
+        if (! $this->people) {
+            $this->addLine();
+        }
+        $this->resetValidation();
+    }
+
+    /** Between writing a new name and looking for someone in the record. */
+    public function switchLine(string $line): void
+    {
+        if (isset($this->people[$line])) {
+            $this->people[$line] = ['name' => '', 'sex' => '', 'other' => null, 'known' => ! $this->people[$line]['known']];
+            $this->resetValidation();
+        }
     }
 
     public function send(): void
     {
-        $adds = in_array($this->kind, ['child', 'parent', 'spouse'], true);
+        if (in_array($this->kind, ['child', 'spouse'], true)) {
+            $this->sendPeople();
+
+            return;
+        }
+        $adds = $this->kind === 'parent';
         $this->name = trim($this->name);
         $this->validate([
             'kind' => ['required', Rule::in(ChangeRequest::KINDS)],
@@ -63,16 +117,48 @@ class SuggestChange extends Component
             $this->kind === 'unlink' => ['person_id' => $this->wrong],
             default => [],
         };
-        if ($this->sex && ($this->kind === 'sex' || (in_array($this->kind, ['child', 'spouse'], true) && ! $this->other))) {
+        if ($this->sex && $this->kind === 'sex') {
             $details['sex'] = $this->sex;
         }
         if ($this->kind === 'parent') {
             $details['role'] = $this->role;
         }
 
+        $this->keep($details);
+    }
+
+    /** All the names go as one suggestion. Lines that were left empty do not count. */
+    private function sendPeople(): void
+    {
+        $people = [];
+        foreach (array_slice($this->people, 0, self::LINES, true) as $line => $one) {
+            $one = ['name' => trim((string) ($one['name'] ?? '')), 'sex' => $one['sex'] ?? '', 'other' => $one['other'] ?? null, 'known' => (bool) ($one['known'] ?? false)];
+            if ($one['name'] !== '' || $one['sex'] || $one['other']) {
+                $people[$line] = $one;
+            }
+        }
+        $this->people = $people ?: array_slice($this->people, 0, 1, true);
+        $rules = ['note' => 'nullable|string|max:1000'];
+        $names = [];
+        foreach ($this->people as $line => $one) {
+            $rules["people.$line.name"] = [Rule::requiredIf(! $one['known']), 'nullable', 'string', 'max:255'];
+            $rules["people.$line.sex"] = 'nullable|in:m,f';
+            $rules["people.$line.other"] = [Rule::requiredIf($one['known']), 'nullable', 'integer', 'distinct', 'exists:people,id'];
+            $names += ["people.$line.name" => __('name'), "people.$line.sex" => __('Male or female'), "people.$line.other" => __('name')];
+        }
+        $this->validate($rules, [], $names);
+        $this->slowDown('suggest-'.auth()->id(), 60, 'note');
+
+        $added = array_values(array_map(fn (array $one) => $one['known'] ? ['person_id' => (int) $one['other']] : array_filter(['name' => $one['name'], 'sex' => $one['sex']]), $this->people));
+        $this->keep(count($added) > 1 ? ['people' => $added] : $added[0]);
+    }
+
+    private function keep(array $details): void
+    {
         ChangeRequest::create(['person_id' => $this->person->id, 'user_id' => auth()->id(), 'kind' => $this->kind, 'details' => $details, 'note' => $this->note ?: null]);
         $this->tellCustodians();
         $this->reset('name', 'sex', 'other', 'wrong', 'note');
+        $this->startLines();
         $this->sent = true;
         $this->say(__('Thank you. Your suggestion was sent. You can follow it on your page.'));
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LivingStatus;
 use App\Support\Kinship;
+use App\Support\Text;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,12 +51,64 @@ class ChangeRequest extends Model
 
     public function other(): ?Person
     {
-        return isset($this->details['person_id']) ? Person::find($this->details['person_id']) : null;
+        return self::known($this->details ?? []);
+    }
+
+    private static function known(array $one): ?Person
+    {
+        return isset($one['person_id']) ? Person::find($one['person_id']) : null;
+    }
+
+    /**
+     * Everyone this suggestion adds. Several children are kept in details as "people", one stands in details itself.
+     *
+     * @return array<int, array{name?: string, sex?: string, person_id?: int}>
+     */
+    public function added(): array
+    {
+        return in_array($this->kind, ['child', 'parent', 'spouse'], true) ? $this->details['people'] ?? [$this->details ?? []] : [];
+    }
+
+    public static function nameOf(array $one): string
+    {
+        return self::known($one)?->displayName() ?? $one['name'] ?? '';
+    }
+
+    private static function list(array $people): string
+    {
+        return implode(app()->getLocale() === 'ha-Arab' ? '، ' : ', ', array_map(self::nameOf(...), $people));
+    }
+
+    /** The names that the custodian did not take over from an approved suggestion. */
+    public function leftOut(): string
+    {
+        return self::list(array_intersect_key($this->added(), array_flip($this->details['left'] ?? [])));
+    }
+
+    /** Names of children in the record that are written much like this new one, so that nobody is added twice. */
+    public function alike(array $one): string
+    {
+        if ($this->kind !== 'child' || isset($one['person_id'])) {
+            return '';
+        }
+        $words = fn (string $name) => array_values(array_filter(explode(' ', Text::fold($name))));
+        $own = $words($one['name'] ?? '');
+
+        return $this->person->children->filter(function (Person $child) use ($own, $words) {
+            $theirs = $words($child->name);
+
+            return collect($own)->contains(fn (string $word) => array_intersect(Text::near($word, $theirs), $theirs) !== []);
+        })->map->displayName()->implode(app()->getLocale() === 'ha-Arab' ? '، ' : ', ');
     }
 
     /** One line that says what would change. */
     public function summary(): string
     {
+        if (isset($this->details['people'])) {
+            $names = self::list(array_diff_key($this->added(), array_flip($this->details['left'] ?? [])));
+
+            return $this->kind === 'child' ? __('Add children: :names', ['names' => $names]) : __('Add husbands or wives: :names', ['names' => $names]);
+        }
         $name = $this->other()?->displayName() ?? $this->details['name'] ?? '';
 
         return match ($this->kind) {
@@ -71,35 +124,58 @@ class ChangeRequest extends Model
         };
     }
 
-    public function approve(User $by): void
+    /** @param  int[]  $left  places in added() of the names that are not taken over */
+    public function approve(User $by, array $left = []): void
     {
-        DB::transaction(function () use ($by) {
+        $left = array_values(array_intersect(array_keys($this->added()), $left));
+        if ($left && count($left) === count($this->added())) {
+            throw self::problem(__('Choose at least one name, or press "Do not change it".'));
+        }
+        DB::transaction(function () use ($by, $left) {
             $fresh = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
             if (! in_array($fresh->status, ['waiting', 'elder'], true)) {
                 throw self::problem(__('Someone has already decided this one.'));
             }
-            Change::because('Suggestion '.$this->id, fn () => $this->apply());
-            $this->update(['status' => 'approved', 'decided_by_id' => $by->id]);
+            Change::because('Suggestion '.$this->id, fn () => $this->apply($left));
+            $this->update(['status' => 'approved', 'decided_by_id' => $by->id] + ($left ? ['details' => ['left' => $left] + $this->details] : []));
         });
         app(Kinship::class)->forget();
     }
 
-    private function apply(): void
+    private function apply(array $left): void
     {
         $person = $this->person;
         $details = $this->details ?? [];
+        if (isset($details['people'])) {
+            foreach (array_diff_key($this->added(), array_flip($left)) as $one) {
+                try {
+                    $this->add($person, $one);
+                } catch (ValidationException $problem) {
+                    // Which of the names it is about.
+                    throw self::problem(self::nameOf($one).': '.$problem->getMessage());
+                }
+            }
+
+            return;
+        }
 
         match ($this->kind) {
             'name' => $person->update(['name' => $details['name']]),
             'other_name' => $this->addName($person, $details['name']),
             'sex' => $person->update(['sex' => $details['sex']]),
             'late' => $person->update(['living_status' => LivingStatus::Late]),
-            'child' => $this->link($this->otherOrNew(), $person, ['m' => 'father', 'f' => 'mother'][$person->sex] ?? null),
-            'parent' => $this->link($person, $this->otherOrNew($details['role'] === 'mother' ? 'f' : 'm'), $details['role']),
-            'spouse' => $this->marry($person, $this->otherOrNew()),
+            'child', 'spouse' => $this->add($person, $details),
+            'parent' => $this->link($person, $this->otherOrNew($details, $details['role'] === 'mother' ? 'f' : 'm'), $details['role']),
             'unlink' => $this->unlink($person, (int) $details['person_id']),
             default => null, // the custodian has dealt with it by hand
         };
+    }
+
+    private function add(Person $person, array $one): void
+    {
+        $this->kind === 'child'
+            ? $this->link($this->otherOrNew($one), $person, ['m' => 'father', 'f' => 'mother'][$person->sex] ?? null)
+            : $this->marry($person, $this->otherOrNew($one));
     }
 
     private function addName(Person $person, string $name): void
@@ -108,19 +184,19 @@ class ChangeRequest extends Model
         $person->refreshSearchText();
     }
 
-    private function otherOrNew(?string $sex = null): Person
+    private function otherOrNew(array $one, ?string $sex = null): Person
     {
-        if ($other = $this->other()) {
+        if ($other = self::known($one)) {
             return $other;
         }
-        if (isset($this->details['person_id'])) {
+        if (isset($one['person_id'])) {
             throw self::problem(__('That record no longer exists.'));
         }
 
         $person = Person::create([
             'record_no' => max(self::FIRST_NEW_RECORD - 1, (int) Person::max('record_no')) + 1,
-            'name' => $this->details['name'],
-            'sex' => $this->details['sex'] ?? $sex,
+            'name' => $one['name'],
+            'sex' => $one['sex'] ?? $sex,
             'position' => (int) Person::max('position') + 1,
         ]);
         $source = Source::firstOrCreate(['title' => 'Members of the family'], ['kind' => 'member']);

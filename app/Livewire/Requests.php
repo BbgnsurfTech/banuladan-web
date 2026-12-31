@@ -24,6 +24,9 @@ class Requests extends Component
     /** @var array<int, ?int> the record chosen for each person who asks to join */
     public array $record = [];
 
+    /** @var array<int, string[]> the names to add from a suggestion with several, as places in ChangeRequest::added() */
+    public array $take = [];
+
     /** @var array<string, string> reasons, by "claim-1" or "change-1" */
     public array $answer = [];
 
@@ -116,7 +119,8 @@ class Requests extends Component
         $change = $this->change($id);
 
         try {
-            $change->approve(auth()->user());
+            $all = array_keys($change->added());
+            $change->approve(auth()->user(), count($all) > 1 && isset($this->take[$id]) ? array_diff($all, array_map(intval(...), (array) $this->take[$id])) : []);
         } catch (ValidationException $problem) {
             throw ValidationException::withMessages(['change-'.$id => $problem->getMessage()]);
         }
@@ -156,7 +160,7 @@ class Requests extends Component
         if (config('family.notify.decision') && $change->user && ! $change->user->is(auth()->user())) {
             FamilyMail::deliver($change->user, fn () => [
                 'subject' => $answer ? __('About your correction') : __('Your correction is in the record'),
-                'lines' => $answer ? [__('A custodian did not change the record. They wrote:')] : [__('Thank you. A custodian approved the correction you suggested.')],
+                'lines' => $answer ? [__('A custodian did not change the record. They wrote:')] : array_filter([__('Thank you. A custodian approved the correction you suggested.'), $change->leftOut() ? __('Not added: :names', ['names' => $change->leftOut()]) : null]),
                 'quote' => $answer ?: null,
                 'button' => __('My page'),
                 'url' => route('me'),
@@ -176,6 +180,13 @@ class Requests extends Component
             $this->email = '';
         }
 
+        $changes = ChangeRequest::toDecide(auth()->user())->with('person.parents', 'person.children', 'user')->oldest('id')->get();
+        foreach ($changes as $change) {
+            if (count($change->added()) > 1) {
+                $this->take[$change->id] ??= array_map(strval(...), array_keys($change->added()));
+            }
+        }
+
         return view('livewire.requests', [
             'ask' => config('family.choosing') && auth()->user()->isAdmin() ? $this->toAsk()->count() : 0,
             'waiting' => $claims->count(),
@@ -188,7 +199,7 @@ class Requests extends Component
                 'confirmed' => [__('Email confirmed'), $confirmed->count()],
                 'unconfirmed' => [__('Not confirmed yet'), $unconfirmed->count()],
             ],
-            'changes' => ChangeRequest::toDecide(auth()->user())->with('person.parents', 'user')->oldest('id')->get(),
+            'changes' => $changes,
         ])->title(__('Requests'));
     }
 }

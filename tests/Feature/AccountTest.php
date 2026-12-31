@@ -347,9 +347,18 @@ class AccountTest extends TestCase
         $this->from('/me')->followingRedirects()->put('/user/password', ['current_password' => 'password', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSee('Your password was changed.');
     }
 
+    private function line(array $one): array
+    {
+        return ['name' => $one['name'] ?? '', 'sex' => $one['sex'] ?? '', 'other' => $one['other'] ?? null, 'known' => isset($one['other'])];
+    }
+
     private function suggest(Person $person, array $fields): ChangeRequest
     {
-        Livewire::test(SuggestChange::class, ['person' => $person])->set($fields)->call('send')->assertHasNoErrors()->assertSee('Your suggestion was sent');
+        $form = Livewire::test(SuggestChange::class, ['person' => $person])->set('kind', $fields['kind']);
+        if (in_array($fields['kind'], ['child', 'spouse'], true)) {
+            $fields = ['people' => array_map($this->line(...), $fields['people'] ?? [$fields])];
+        }
+        $form->set($fields)->call('send')->assertHasNoErrors()->assertSee('Your suggestion was sent');
 
         return ChangeRequest::latest('id')->first();
     }
@@ -405,8 +414,58 @@ class AccountTest extends TestCase
         $this->assertSame(['late', 'f'], [$this->outsider->fresh()->living_status->value, $this->outsider->fresh()->sex]);
         $do($this->outsider, ['kind' => 'other', 'note' => 'Two people are mixed up'])->assertHasNoErrors();
 
-        Livewire::test(SuggestChange::class, ['person' => $this->child])->set(['kind' => 'child'])->call('send')->assertHasErrors('name');
+        Livewire::test(SuggestChange::class, ['person' => $this->child])->set('kind', 'child')->call('send')->assertHasErrors()->assertDontSee('Your suggestion was sent');
         Livewire::test(SuggestChange::class, ['person' => $this->child])->set(['kind' => 'other'])->call('send')->assertHasErrors('note');
+    }
+
+    public function test_several_missing_children_go_as_one_suggestion(): void
+    {
+        $custodian = $this->user(Role::Custodian, null, $this->head);
+        $member = $this->user();
+        $this->actingAs($member);
+
+        // Plus adds a line, and what was written stays.
+        $form = Livewire::test(SuggestChange::class, ['person' => $this->child])->set('kind', 'child')->assertSee('Child 1')->assertDontSee('Child 2');
+        $first = array_key_first($form->get('people'));
+        $form->set("people.$first.name", 'Asabe')->call('addLine')->call('addLine')->assertSee('Child 3')->assertSet("people.$first.name", 'Asabe');
+        [, $second, $third] = array_keys($form->get('people'));
+        $form->call('removeLine', $third)->assertDontSee('Child 3')
+            // A line with only a sex is not finished. An empty one does not count.
+            ->set("people.$second.sex", 'f')->call('send')->assertHasErrors("people.$second.name")
+            ->set("people.$second.sex", '')->call('send')->assertHasNoErrors()->assertSee('Your suggestion was sent');
+        $this->assertSame(['name' => 'Asabe'], ChangeRequest::sole()->details);
+        ChangeRequest::sole()->delete();
+        foreach (range(1, 30) as $ignored) {
+            $form->call('addLine');
+        }
+        $this->assertCount(SuggestChange::LINES, $form->get('people'));
+
+        $change = $this->suggest($this->child, ['kind' => 'child', 'people' => [['name' => 'Asabe', 'sex' => 'f'], ['name' => $this->grandchild->name], ['name' => 'Tanko', 'sex' => 'm'], ['other' => $this->outsider->id]]]);
+        $this->assertSame(1, ChangeRequest::count());
+        $this->assertSame(1, $custodian->requestsWaiting());
+
+        // The custodian leaves out the one who is there already.
+        $this->actingAs($custodian);
+        $page = Livewire::test(Requests::class)->assertSeeInOrder(['Add these children (4)', 'Asabe', 'Much like a child already recorded', 'Tanko', 'already in the record'])
+            ->assertSet('take', [$change->id => ['0', '1', '2', '3']]);
+        $page->set("take.$change->id", [])->call('approve', $change->id)->assertHasErrors('change-'.$change->id);
+        $this->assertSame('waiting', $change->fresh()->status);
+        $page->set("take.$change->id", ['0', '2', '3'])->call('approve', $change->id)->assertHasNoErrors();
+        $this->assertEqualsCanonicalizing([$this->grandchild->name, 'Asabe', 'Tanko', $this->outsider->name], $this->child->children()->pluck('name')->all());
+        $this->assertSame(['approved', [1]], [$change->fresh()->status, $change->fresh()->details['left']]);
+
+        $this->actingAs($member);
+        Livewire::test(MyPage::class)->assertSee('Not added: '.$this->grandchild->name);
+    }
+
+    public function test_one_name_that_does_not_fit_keeps_all_of_them_out(): void
+    {
+        $this->actingAs($this->user(Role::Admin));
+        $change = $this->suggest($this->child, ['kind' => 'child', 'people' => [['name' => 'Asabe'], ['other' => $this->head->id]]]);
+        Livewire::test(Requests::class)->call('approve', $change->id)->assertHasErrors('change-'.$change->id)->assertSee($this->head->name.': ');
+        $this->assertFalse(Person::where('name', 'Asabe')->exists());
+        Livewire::test(Requests::class)->set("take.$change->id", ['0'])->call('approve', $change->id)->assertHasNoErrors();
+        $this->assertTrue(Person::where('name', 'Asabe')->exists());
     }
 
     public function test_a_custodian_can_refuse_or_pass_to_an_elder(): void

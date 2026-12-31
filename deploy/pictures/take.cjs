@@ -103,10 +103,10 @@ const [, , site, language, folder] = process.argv;
     await shot(page, 'missing-1', [[1, 'main a[href$="/suggest"]']], ['main h1']);
     await go(page, '/people/7/suggest');
     await page.selectOption('#kind', 'child');
-    await page.locator('#sex').waitFor();
-    await page.fill('#name', 'Bashir');
-    await page.selectOption('#sex', 'm');
-    await shot(page, 'missing-2', [[2, 'main form label[for=kind]', '#kind', '#name', '#sex', 'main form > .button']], ['main form']);
+    await page.locator('main form ol li input').waitFor();
+    await page.fill('main form ol li input', 'Bashir');
+    await page.selectOption('main form ol li select', 'm');
+    await shot(page, 'missing-2', [[2, 'main form label[for=kind]', '#kind', 'main form ol', 'main form > .button-plain', 'main form > .button']], ['main form']);
 
     page = await open('zainab@example.com');
     await go(page, '/people');
