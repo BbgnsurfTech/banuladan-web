@@ -44,6 +44,10 @@ return [
     // Whether members can share jobs, scholarships and training, and ask an experienced relative to guide them.
     'opportunities' => true,
 
+    // Whether the site keeps the book of a support fund. Off until the elders of the family agree. It records, it moves no money.
+    'fund' => false,
+    'currency' => '₦',
+
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 

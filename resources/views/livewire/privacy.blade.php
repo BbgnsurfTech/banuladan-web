@@ -26,6 +26,7 @@
                 @if (config('family.joining') && config('family.choosing')) <li>{{ __('Someone who asks to join can look for their own name first. They see names only, no details.') }}</li> @endif
                 <li>{{ __('You choose who sees each part of your own page. Your contact details start as "Only me".') }}</li>
                 @if (config('family.opportunities') && config('family.directory')) <li>{{ __('When a relative guides another, only the two of them read what they write to each other there.') }}</li> @endif
+                @if (config('family.fund')) <li>{{ __('The support fund shows members totals only. Who was helped is read by that person, the elders and the administrators.') }}</li> @endif
                 <li>{{ __('A hidden name is seen only by that person, the custodians of the house, the elders and the administrators.') }}</li>
                 <li>{{ __('Administrators can make a copy of the whole site, in case something breaks. They keep it private.') }}</li>
             </ul>

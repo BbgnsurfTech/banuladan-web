@@ -37,6 +37,14 @@ class HowTo
             }
         }
 
+        if (! config('family.fund')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['fund', 'fund-see']));
+            }
+        } elseif (! $user->overseesAll()) {
+            unset($parts['custodians']['topics']['fund']);
+        }
+
         if (! config('family.office')) {
             foreach ($parts as &$part) {
                 $part['topics'] = array_diff_key($part['topics'], array_flip(['answer', 'settle', 'questions']));
@@ -146,6 +154,12 @@ class HowTo
                 __('Open it in {Opportunities}. You can do this for writers of the houses you look after.'),
                 __('Write a short reason under {For custodians}, and press {Take it down}. Do this at once when something asks for money first.'),
             ]],
+            'fund' => ['title' => __('Keep the book of the support fund'), 'page' => 'fund', 'steps' => [
+                __('Open {Support fund} and go down to {For those who keep the fund}. Custodians do not see this part.'),
+                __('Choose what happened, write the amount and the day, and look for the name. Then press {Write it in the book}.'),
+                __('Tick {Members may read that this person gave} only when they agreed.'),
+                __('Is a line wrong? Press {Cancel this line}, say why, and write it again.'),
+            ], 'note' => __('The site only keeps the book. The money itself stays where the elders keep it.')],
             'care' => ['title' => __('Keep the family safe'), 'steps' => [
                 __('Only let someone in when you know who they are. Everyone inside can read the names of the family.'),
                 __('Never share your password. Each person has their own account.'),
@@ -368,6 +382,10 @@ class HowTo
                 __('Type the six numbers that the app shows, and press {Switch it on}.'),
                 __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
             ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
+            'fund-see' => ['title' => __('See what the support fund did'), 'page' => 'fund', 'steps' => [
+                __('Open {Support fund} in the menu. It shows what was given, what it helped with and what is left.'),
+                __('What is written about you stands there too. Only you and those who keep the fund see it. Tell an elder if it is wrong.'),
+            ]],
             ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => 'me', 'steps' => [
                 __('Once a week the site writes what is new: names, news and adverts. When nothing is new, no email comes.'),
                 __('To stop it, open {My page}, look for {Weekly email} and press {Stop the weekly email}. The same link is at the end of the email.'),

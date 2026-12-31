@@ -7,6 +7,7 @@ use App\Models\ChangeRequest;
 use App\Models\Citation;
 use App\Models\Claim;
 use App\Models\Custodian;
+use App\Models\FundEntry;
 use App\Models\Invitation;
 use App\Models\Marriage;
 use App\Models\ParentLink;
@@ -42,6 +43,7 @@ class Removal
             __('A custodian looks after the house of this person.') => Custodian::where('head_person_id', $id)->exists() || Invitation::where('head_person_id', $id)->where('expires_at', '>', now())->exists(),
             __('Someone who asks to join chose this name. Answer that first.') => Claim::where('person_id', $id)->where('status', 'waiting')->exists(),
             __('A voice recording belongs to this person. Delete it or change who speaks first.') => Recording::where('person_id', $id)->exists(),
+            __('The support fund has a line about this person.') => FundEntry::where('person_id', $id)->exists(),
             __('A correction about this person is still waiting. Decide on it first.') => $waiting,
         ]));
     }

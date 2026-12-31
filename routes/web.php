@@ -17,6 +17,7 @@ use App\Livewire\EditPost;
 use App\Livewire\EditShop;
 use App\Livewire\EditVoice;
 use App\Livewire\FamilyTree;
+use App\Livewire\Fund;
 use App\Livewire\Guides;
 use App\Livewire\Join;
 use App\Livewire\Market;
@@ -127,6 +128,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/opportunities/guides', Guides::class)->name('guides');
     Route::livewire('/opportunities/{opening}', ShowOpening::class)->whereNumber('opening')->name('opportunities.show');
     Route::livewire('/opportunities/{opening}/edit', EditOpening::class)->whereNumber('opening')->name('opportunities.edit');
+    Route::livewire('/fund', Fund::class)->name('fund');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
 

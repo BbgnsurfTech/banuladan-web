@@ -146,6 +146,8 @@ A house can be downloaded as a book to print (`/branches/{record}/book`, `App\Su
 
 Members share jobs, scholarships and training at `/opportunities` (`Opening`), which leave the list after their last day. At `/opportunities/guides` a member asks someone who offers advice in the skills directory to guide them (`Guidance`). Only the two of them can read it on the site.
 
+The support fund (`/fund`, `FundEntry`) is a book of contributions and help. It moves no money, and it is off until an administrator switches it on under Site settings, which should wait for the elders. Members see totals by purpose and the givers who agreed to be named. Only elders and administrators see who was helped. A line is never changed or deleted, only cancelled with a reason.
+
 Once a week every member gets an email with what is new (`App\Support\Weekly`, sent by `Upkeep` in small groups within the hourly limit). It holds only what that member may read, never a hidden name, and nothing goes out when nothing is new. Members stop it on My page or with the signed link in the email. The day and the limit are under Administration, Notifications. It needs the cron line to go out on time.
 
 The privacy page (`/privacy`, `Privacy`) is open to everybody. It says what is kept, so change its text when the site starts to keep something new or sends it elsewhere. A question from it is a `PrivacyRequest`, which stands on Requests until someone answers. A name that was removed can be erased for good under Administration, Removed people: `Removal::erase()` is the only place that takes something out of the change log.

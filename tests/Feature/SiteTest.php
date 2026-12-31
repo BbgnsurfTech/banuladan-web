@@ -86,7 +86,7 @@ class SiteTest extends TestCase
     public function test_every_page_opens_in_every_language(): void
     {
         $this->seed();
-        config(['family.ai.key' => 'k']);
+        config(['family.ai.key' => 'k', 'family.fund' => true]);
         $user = User::first();
 
         foreach (['en' => 'ltr', 'ha' => 'ltr', 'ha-Arab' => 'rtl'] as $locale => $dir) {
@@ -96,7 +96,7 @@ class SiteTest extends TestCase
             }
             $this->actingAs($user)->post('/language/'.$locale)->assertRedirect();
             $this->assertSame($locale, $user->fresh()->locale);
-            foreach (['/people', '/people/1', '/people/67', '/people/7/suggest', '/list', '/people/7/list', '/tree', '/tree?show=60', '/related?second='.Person::where('record_no', 40)->value('id'), '/me', '/two-step', '/privacy', '/requests', '/records', '/ask', '/news', '/news/new', '/voices', '/voices/new', '/skills', '/opportunities', '/opportunities/new', '/opportunities/guides', '/branches', '/branches/1', '/how-to', '/admin', '/admin/access', '/admin/site', '/admin/front-page', '/admin/list', '/admin/questions', '/admin/men-and-women', '/admin/removed', '/admin/email', '/admin/notifications', '/admin/ai', '/admin/backups', '/admin/updates'] as $url) {
+            foreach (['/people', '/people/1', '/people/67', '/people/7/suggest', '/list', '/people/7/list', '/tree', '/tree?show=60', '/related?second='.Person::where('record_no', 40)->value('id'), '/me', '/two-step', '/privacy', '/requests', '/records', '/ask', '/news', '/news/new', '/voices', '/voices/new', '/skills', '/opportunities', '/opportunities/new', '/opportunities/guides', '/fund', '/branches', '/branches/1', '/how-to', '/admin', '/admin/access', '/admin/site', '/admin/front-page', '/admin/list', '/admin/questions', '/admin/men-and-women', '/admin/removed', '/admin/email', '/admin/notifications', '/admin/ai', '/admin/backups', '/admin/updates'] as $url) {
                 $this->actingAs($user->fresh())->get($url)->assertOk()->assertSee('lang="'.$locale.'" dir="'.$dir.'"', false);
             }
             auth()->logout();
