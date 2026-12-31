@@ -40,7 +40,11 @@ class RelatedPageTest extends TestCase
     {
         $page = $this->between('Sani', 'Tani')->assertSee("Tani is Sani's first cousin, once removed")
             ->assertSee('They share Audu, 2 steps above Sani and 3 steps above Tani.')->assertSee('Granddaughter of Audu')
+            ->assertSee('Sani is one generation above Tani.')->assertSee("Tani's mother, Kande, is Sani's first cousin.")
             ->assertDontSee('Show the other lines');
+        // The other way round, the sentence stays the same.
+        $this->between('Tani', 'Sani')->assertSee('Sani is one generation above Tani.')->assertSee("Tani's mother, Kande, is Sani's first cousin.");
+        $this->between('Sani', 'Kande')->assertDontSee('generation above');
 
         $this->assertSame(2, substr_count($page->getContent(), 'class="kin end"'));
     }

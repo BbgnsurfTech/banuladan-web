@@ -1228,5 +1228,8 @@
     "If the phone does not ask, press the three dots at the top of Chrome. Choose \"Add to Home screen\" or \"Install app\", then press \"Install\".": "إِدَنْ وَیَرْ بَا تَا تَمْبَیَا بَا، دَنَّ طِغُواْ عُکُ أَ سَمَنْ ثْرُومٜ. زَٻِی \"Add to Home screen\" کُواْ \"Install app\"، سَنَّنْ دَنَّ \"Install\".",
     "Look for the picture of the family on your screen and open it. Sign in, and choose {Remember me} if nobody else uses your phone.": "نٜىٰمِی هُوتُنْ إِیَالِی أَ فُسْکَرْ وَیَرْکَ کَ بُوطٜىٰ شِی. شِغَ، کُمَا زَٻِی {Remember me} إِدَنْ بَابُ وَنِی مَیْ أَمْفَانِی دَ وَیَرْکَ.",
     "It is the same site, so there is nothing to update. It needs internet, and it keeps no names of the family on your phone.": "شَافِنْ نٜىٰ کَنْسَ، دُنْ هَکَا بَابُ أَبِنْ دَ زَا کَ سَابُنْتَا. یَنَا بُقَاتَرْ إِنْتَنٜتْ، کُمَا بَا یَا أَجِیٜ سُونَیٜنْ إِیَالِی أَ وَیَرْکَ.",
-    "Open the site in Safari.": "بُوطٜىٰ شَافِنْ أَ سَفَرِ."
+    "Open the site in Safari.": "بُوطٜىٰ شَافِنْ أَ سَفَرِ.",
+    ":elder is one generation above :younger.": "مَڟَیِنْ :elder قَرْنِی طَیَا نٜىٰ سَمَ دَ نَا :younger.",
+    ":elder is :count generations above :younger.": "مَڟَیِنْ :elder قَرْنِی :count نٜىٰ سَمَ دَ نَا :younger.",
+    ":younger's :role, :peer, is :elder's :relative.": "مَڟَیِنْ :peer (:role نَا :younger) أَ وَجٜنْ :elder: :relative."
 }

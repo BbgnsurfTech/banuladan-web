@@ -38,6 +38,7 @@ class Related extends Component
             'term' => $ready ? $kinship->term($first->id, $second->id) : null,
             'links' => $links,
             'terms' => array_map(fn ($link) => $kinship->linkTerm($link, $second->id), $links),
+            'gap' => $links ? $kinship->gap($links[0], $first->id, $second->id) : null,
             'people' => $people,
             'places' => $founder ? $people->map(fn (Person $person) => $this->place($kinship, $person, $founder)) : collect(),
         ])->title(__('How are we related?'));

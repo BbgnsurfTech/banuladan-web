@@ -65,6 +65,18 @@ class KinshipTest extends TestCase
         ];
     }
 
+    public function test_cousins_of_different_generations_are_explained_through_the_elder_line(): void
+    {
+        $kinship = app(Kinship::class);
+        [$asabe, $yusha] = [$this->p['Asabe']->id, $this->p['Yusha']->id];
+        foreach ([[$asabe, $yusha], [$yusha, $asabe]] as [$a, $b]) {
+            $gap = $kinship->gap($kinship->links($a, $b)[0], $a, $b);
+            $this->assertSame([2, $asabe, $yusha, 'first cousin'], [$gap['apart'], $gap['elder'], $gap['younger'], $gap['term']]);
+            $this->assertContains($gap['role'], ['grandfather', 'grandmother']);
+        }
+        $this->assertNull($kinship->gap($kinship->links($this->p['Bala']->id, $this->p['Tanko']->id)[0], $this->p['Bala']->id, $this->p['Tanko']->id));
+    }
+
     #[DataProvider('pairs')]
     public function test_the_word_for_a_relative(string $a, string $b, ?string $english, ?string $hausa): void
     {

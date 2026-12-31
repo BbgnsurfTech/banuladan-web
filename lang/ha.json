@@ -1228,5 +1228,8 @@
     "If the phone does not ask, press the three dots at the top of Chrome. Choose \"Add to Home screen\" or \"Install app\", then press \"Install\".": "Idan wayar ba ta tambaya ba, danna ɗigo uku a saman Chrome. Zaɓi \"Add to Home screen\" ko \"Install app\", sannan danna \"Install\".",
     "Look for the picture of the family on your screen and open it. Sign in, and choose {Remember me} if nobody else uses your phone.": "Nemi hoton iyali a fuskar wayarka ka buɗe shi. Shiga, kuma zaɓi {Remember me} idan babu wani mai amfani da wayarka.",
     "It is the same site, so there is nothing to update. It needs internet, and it keeps no names of the family on your phone.": "Shafin ne kansa, don haka babu abin da za ka sabunta. Yana buƙatar intanet, kuma ba ya ajiye sunayen iyali a wayarka.",
-    "Open the site in Safari.": "Buɗe shafin a Safari."
+    "Open the site in Safari.": "Buɗe shafin a Safari.",
+    ":elder is one generation above :younger.": "Matsayin :elder ƙarni ɗaya ne sama da na :younger.",
+    ":elder is :count generations above :younger.": "Matsayin :elder ƙarni :count ne sama da na :younger.",
+    ":younger's :role, :peer, is :elder's :relative.": "Matsayin :peer (:role na :younger) a wajen :elder: :relative."
 }

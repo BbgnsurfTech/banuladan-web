@@ -23,6 +23,13 @@
                             ? __('They share :shared, :up above :name and :down above :other.', ['shared' => $names($link), 'up' => $steps($link['up']), 'name' => $one->displayName(), 'down' => $steps($link['down']), 'other' => $two->displayName()])
                             : __('They are on the same direct line.') }}
                     </p>
+                    @if ($gap)
+                        @php([$elder, $younger, $peer] = array_map(fn ($id) => $people[$id]->displayName(), [$gap['elder'], $gap['younger'], $gap['peer']]))
+                        <p class="mt-3 max-w-2xl text-lg">
+                            {{ $gap['apart'] === 1 ? __(':elder is one generation above :younger.', ['elder' => $elder, 'younger' => $younger]) : __(':elder is :count generations above :younger.', ['elder' => $elder, 'younger' => $younger, 'count' => $gap['apart']]) }}
+                            {{ __(":younger's :role, :peer, is :elder's :relative.", ['younger' => $younger, 'role' => $gap['role'], 'peer' => $peer, 'elder' => $elder, 'relative' => $gap['term']]) }}
+                        </p>
+                    @endif
                     @if ($others->isNotEmpty())
                         <p class="note mt-5 max-w-2xl">{{ __('Also related through another line: :lines.', ['lines' => $others->take(3)->join(app()->getLocale() === 'ha-Arab' ? '؛ ' : '; ')]) }}</p>
                     @endif

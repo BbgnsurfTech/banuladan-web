@@ -273,6 +273,28 @@ class Kinship
         return app()->getLocale() === 'en' ? $this->english($link, $person) : $this->described($link, $person);
     }
 
+    /**
+     * Cousins of different generations: who stands above whom, and which parent or grandparent of the younger one is on the same level as the elder one.
+     *
+     * @return array{apart: int, elder: int, younger: int, peer: int, role: string, term: string}|null
+     */
+    public function gap(array $link, int $first, int $second): ?array
+    {
+        ['up' => $up, 'down' => $down] = $link;
+        if ($up === $down || min($up, $down) < 2) {
+            return null;
+        }
+        $apart = abs($up - $down);
+        [$elder, $younger, $line] = $down > $up ? [$first, $second, $link['second']] : [$second, $first, $link['first']];
+        $peer = $line[$apart];
+
+        return [
+            'apart' => $apart, 'elder' => $elder, 'younger' => $younger, 'peer' => $peer,
+            'role' => $this->linkTerm(['up' => $apart, 'down' => 0], $peer),
+            'term' => $this->linkTerm(['up' => min($up, $down), 'down' => min($up, $down)], $peer),
+        ];
+    }
+
     private function by(?int $id, string $male, string $female, string $unknown): string
     {
         $this->load();
