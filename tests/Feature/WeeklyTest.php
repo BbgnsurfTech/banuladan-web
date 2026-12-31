@@ -49,7 +49,7 @@ class WeeklyTest extends TestCase
         Person::create(['record_no' => 3, 'name' => 'Sirri', 'sex' => 'm', 'position' => 3, 'name_hidden' => true]);
         $post = ['user_id' => $this->writer->id, 'kind' => Occasion::Wedding, 'texts' => ['en' => ['title' => 'Kande and Bala marry', 'text' => 'Come']]];
         Post::create($post);
-        Post::create(['for_house' => true, 'house_id' => 1, 'texts' => ['en' => ['title' => 'For one house', 'text' => 'x']]] + $post);
+        Post::create(['for_house' => true, 'house_id' => Person::where('record_no', 1)->value('id'), 'texts' => ['en' => ['title' => 'For one house', 'text' => 'x']]] + $post);
         Shop::create(['user_id' => $this->writer->id, 'name' => 'Bala Tailoring', 'trade' => 'food', 'about' => 'Clothes']);
 
         $this->assertSame(['Family life' => ['Kande and Bala marry'], 'New names in the record' => ['Kande'], 'New in the family market' => ['Bala Tailoring']], $this->news($this->reader));
