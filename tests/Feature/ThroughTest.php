@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Parts;
 use App\Livewire\FamilyTree;
 use App\Livewire\Fathers;
 use App\Livewire\People;
@@ -143,7 +143,7 @@ class ThroughTest extends TestCase
     public function test_an_administrator_can_switch_it_off(): void
     {
         $admin = $this->member('admin');
-        Livewire::actingAs($admin)->test(Site::class)->assertSet('through', true)->set('through', false)->call('save')->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(Parts::class)->assertSet('through', true)->set('through', false)->call('save')->assertHasNoErrors();
         $this->assertFalse(config('family.through'));
         $this->get('/people/'.$this->p['Kabir']->record_no)->assertOk()->assertDontSee('through his mother');
         Livewire::test(People::class)->assertDontSee('Belongs to the family')->set('through', 'mother')->assertSee('Sani');

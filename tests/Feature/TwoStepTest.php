@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Livewire\Admin\Access;
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Joining;
 use App\Livewire\TwoStep;
 use App\Models\User;
 use App\Notifications\FamilyMail;
@@ -101,10 +101,10 @@ class TwoStepTest extends TestCase
     public function test_an_administrator_can_ask_for_it_but_only_after_switching_it_on(): void
     {
         $admin = $this->member(Role::Admin);
-        $site = Livewire::actingAs($admin)->test(Site::class)->set('two_step', 'deciders')->call('save')->assertHasErrors('two_step');
+        $site = Livewire::actingAs($admin)->test(Joining::class)->set('two_step', 'deciders')->call('save')->assertHasErrors('two_step');
         $this->switchOn($admin);
         $this->actingAs($admin->fresh());
-        Livewire::test(Site::class)->set('two_step', 'deciders')->call('save')->assertHasNoErrors();
+        Livewire::test(Joining::class)->set('two_step', 'deciders')->call('save')->assertHasNoErrors();
 
         $this->get('/people')->assertOk();
         $this->actingAs($this->member(Role::Member))->get('/people')->assertOk();
