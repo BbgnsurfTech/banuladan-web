@@ -1,4 +1,4 @@
-{{-- The three languages side by side, for the installed app. --}}
+{{-- The three languages side by side, for phones. --}}
 <div {{ $attributes->class('grid grid-cols-3 gap-1 rounded-2xl bg-tint p-1') }} role="group" aria-label="{{ __('Language') }}">
     @foreach (config('family.locales') as $code => $locale)
         <form method="post" action="{{ route('language', $code) }}">

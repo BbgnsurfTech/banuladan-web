@@ -31,14 +31,15 @@ window.fetch = (address, options) => {
     return answer;
 };
 
-// The next page replaces what stands on <html>, so the installed app puts its mark there again before anything is drawn.
+// The front page is for visitors. The installed app, and a member in the browser of a phone, go to the home of the app instead.
 const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-const installed = () => {
-    if (!standalone()) return;
-    document.documentElement.classList.add('app');
+const begin = () => {
     const start = document.querySelector('meta[name=app-start]');
-    if (start) location.replace(start.content);
+    if (start && (standalone() || ('member' in start.dataset && matchMedia('(max-width: 63.99rem)').matches))) location.replace(start.content);
 };
+
+// Someone who opened a link from a message has no page of this site to go back to.
+let inside = document.referrer.startsWith(location.origin + '/');
 
 // The menu and the bars stay where they are when the next page opens. What is marked data-stays is not drawn again.
 // It only takes over what is different in the next page: where the reader is, the title, the counts, the language, what they may see.
@@ -89,7 +90,8 @@ document.addEventListener('livewire:navigated', () => {
 // "Back" shows a page as it was left. A page with a saved draft is fetched again, because the draft is newer than that copy.
 const withDrafts = new Set();
 document.addEventListener('livewire:navigating', (event) => {
-    event.detail.onSwap(installed);
+    event.detail.onSwap(begin);
+    inside = true;
     if (document.querySelector('[data-draft]')) withDrafts.add(location.pathname + location.search);
 });
 let back = false;
@@ -157,7 +159,7 @@ document.addEventListener('alpine:init', () => {
     }));
 
 
-    // The bar at the top of the installed app. It shows the title of the page once the title itself has scrolled away.
+    // The bar at the top on a phone. It shows the title of the page once the title itself has scrolled away.
     window.Alpine.data('appBar', () => ({
         past: false,
         init() {
@@ -170,7 +172,7 @@ document.addEventListener('alpine:init', () => {
             this.watch?.disconnect();
         },
         back(event) {
-            if (history.length < 2) return;
+            if (!inside || history.length < 2) return;
             event.preventDefault();
             history.back();
         },

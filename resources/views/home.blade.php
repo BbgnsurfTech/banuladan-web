@@ -1,5 +1,5 @@
 @php($family = ['family' => config('family.name')])
-@php($light = 'inline-flex min-h-11 items-center rounded-lg border-2 border-white px-5 py-2 font-semibold hover:bg-white/10')
+@php($light = 'inline-flex min-h-11 items-center rounded-lg border-2 border-white px-5 py-2 font-semibold hover:bg-white/10 app:rounded-full')
 <x-page>
     <section class="hero">
         <div class="mx-auto max-w-page px-4 pt-10 md:pt-16">
