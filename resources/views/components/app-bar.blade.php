@@ -1,8 +1,8 @@
-{{-- The top of the installed app. It stands inside the header of the site, and only one of the two shows. --}}
+{{-- The top of the site on a phone. It stands inside the header of the site, and only one of the two shows. --}}
 @props(['title', 'waiting', 'face' => null])
 @php($user = auth()->user())
 @php($member = (bool) $user?->isMember())
-@php($root = $member ? collect(App\Support\Pages::tabs())->keys()->contains(fn ($tab) => request()->routeIs($tab)) : ! request()->routeIs('home', 'privacy', 'join', 'password.*', 'two-step'))
+@php($root = $member ? collect(App\Support\Pages::tabs())->keys()->contains(fn ($tab) => request()->routeIs($tab)) : ! request()->routeIs('privacy', 'credits', 'join', 'password.*', 'two-step'))
 <div class="hidden h-14 items-center gap-1 px-2 app:flex" x-data="appBar">
     {{-- The logo only hides, so that it is not drawn again when the bar stays for the next page. --}}
     <img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" @class(['ms-2 me-1 size-10', 'hidden' => ! $root])>
@@ -18,5 +18,7 @@
         <a href="{{ route('me') }}" class="grid size-12 flex-none place-items-center rounded-full active:bg-white/15"><span class="sr-only">{{ __('My page') }}</span><x-face :name="$user->shownName()" :picture="$face" class="size-9! border-2 border-white/80 text-sm" /></a>
     @elseif ($user)
         <form method="post" action="{{ route('logout') }}">@csrf <button class="min-h-11 cursor-pointer rounded-full px-4 font-semibold active:bg-white/15">{{ __('Sign out') }}</button></form>
+    @elseif (! request()->routeIs('login'))
+        <a href="{{ route('login') }}" class="flex min-h-11 items-center rounded-full px-4 font-semibold active:bg-white/15">{{ __('Sign in') }}</a>
     @endif
 </div>

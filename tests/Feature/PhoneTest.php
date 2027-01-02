@@ -79,4 +79,18 @@ class PhoneTest extends TestCase
         $this->get('/how-to')->assertOk()->assertSee('Put the site on an Android phone')->assertSee('Put the site on an iPhone')->assertDontSee('For administrators')
             ->assertSee(route('phone.manifest'));
     }
+
+    public function test_a_phone_browser_shows_the_same_site_as_the_installed_app(): void
+    {
+        $this->withoutVite();
+        $this->seed();
+        // Visitors stay on the front page, and can sign in, choose a language and read about their privacy there.
+        $this->get('/')->assertOk()->assertSee('<html class="app"', false)->assertDontSee('data-member', false)
+            ->assertSeeInOrder(['href="'.route('login').'" class="flex', '<footer class="bg-deep text-white"', 'max-w-sm', route('privacy')], false);
+
+        $this->actingAs(User::factory()->create(['person_id' => Person::where('record_no', 54)->sole()->id]));
+        $this->get('/')->assertOk()->assertSee('data-member', false);
+        $this->get('/tree')->assertOk()->assertSee('<html class="app"', false)->assertSee('app-tabs')->assertSee('<footer class="bg-deep text-white app:hidden"', false);
+        $this->get('/more')->assertOk()->assertSee('Install the app');
+    }
 }
