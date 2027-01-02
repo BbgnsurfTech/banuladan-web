@@ -14,6 +14,7 @@ use App\Livewire\Admin;
 use App\Livewire\Ask;
 use App\Livewire\Books;
 use App\Livewire\Branches;
+use App\Livewire\Credits;
 use App\Livewire\EditOpening;
 use App\Livewire\EditPost;
 use App\Livewire\EditShop;
@@ -147,6 +148,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/opportunities/guides', Guides::class)->name('guides');
     Route::livewire('/opportunities/{opening}', ShowOpening::class)->whereNumber('opening')->name('opportunities.show');
     Route::livewire('/opportunities/{opening}/edit', EditOpening::class)->whereNumber('opening')->name('opportunities.edit');
+    Route::livewire('/credits', Credits::class)->name('credits');
     Route::livewire('/fund', Fund::class)->name('fund');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
@@ -162,6 +164,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/books', Admin\Books::class)->name('books');
             Route::livewire('/history', Admin\HistoryEditor::class)->name('history');
+            Route::livewire('/credits', Admin\CreditsEditor::class)->name('credits');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
             Route::livewire('/questions', Admin\Questions::class)->name('questions');
             Route::livewire('/men-and-women', Admin\MenAndWomen::class)->name('men-and-women');

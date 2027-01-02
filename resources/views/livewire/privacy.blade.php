@@ -26,6 +26,7 @@
                 @if (config('family.joining') && config('family.choosing')) <li>{{ __('Someone who asks to join can look for their own name first. They see names only, no details.') }}</li> @endif
                 <li>{{ __('You choose who sees each part of your own page. Your contact details start as "Only me".') }}</li>
                 @if (config('family.employment')) <li>{{ __('Whether you have work is seen by the custodians of your house, the elders and the administrators. Nobody else sees it unless you share it on My page.') }}</li> @endif
+                <li>{{ __('The page Credits thanks those who helped, by name. Every member can read it. You can ask to be left out.') }}</li>
                 @if (config('family.ideas')) <li>{{ __('Members read your suggestions for the site, with your name unless you leave it out. What you speak there becomes text, and the sound is not kept on this site.') }}</li> @endif
                 @if (config('family.opportunities') && config('family.directory')) <li>{{ __('When a relative guides another, only the two of them read what they write to each other there.') }}</li> @endif
                 @if (config('family.fund')) <li>{{ __('The support fund shows members totals only. Who was helped is read by that person, the elders and the administrators.') }}</li> @endif

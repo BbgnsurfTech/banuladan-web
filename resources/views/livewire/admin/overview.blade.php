@@ -21,6 +21,7 @@
             'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],
             'admin.books' => [__('Paid family books'), __('What a book costs, the Paystack account, and who has paid.')],
             'admin.history' => [__('History in the book'), __('The history that opens every family book, in each language.')],
+            'admin.credits' => [__('Credits'), __('Thank those who helped, in the order you choose.')],
             'admin.email' => [__('Email'), __('The mailbox that invitations and other emails are sent from.')],
             'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],
             'admin.ai' => [__('AI help'), __('Your own key for the AI service.')],

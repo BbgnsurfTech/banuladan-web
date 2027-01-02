@@ -100,7 +100,7 @@
     <x-install />
     @if (auth()->user()?->isMember() && ! request()->routeIs('me')) <livewire:question /> @endif
     <main id="page" tabindex="-1" class="outline-none flex flex-1 flex-col *:w-full">{{ $slot }}</main>
-    <footer class="bg-deep text-white app:hidden"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></footer>
+    <footer class="bg-deep text-white app:hidden"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><div class="flex flex-wrap gap-x-6">@if (auth()->user()?->isMember() && App\Models\Credit::exists())<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('credits') }}">{{ __('Credits') }}</a>@endif<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></div></footer>
     @if (auth()->user()?->isMember() && ! request()->routeIs('ask')) <x-app-tabs :$fresh /> @endif
     @livewireScripts
 </body>
