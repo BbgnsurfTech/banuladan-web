@@ -70,6 +70,14 @@ class Pictures
         return $copy;
     }
 
+    /** How wide and high a picture is, so that its place on the page is kept while it loads. @return array{int, int}|null */
+    public static function shape(string $name): ?array
+    {
+        $size = is_file(self::path($name)) ? @getimagesize(self::path($name)) : false;
+
+        return $size ? [$size[0], $size[1]] : null;
+    }
+
     /** The address of someone's picture, or nothing when there is none for this viewer. One query, however long the list of names is. */
     public function of(Person $person, int $size = self::FACE): ?string
     {
