@@ -3,12 +3,14 @@
 namespace App\Support;
 
 use App\Models\Change;
+use App\Models\JointBuy;
 use App\Models\NameSpelling;
 use App\Models\Opening;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\Shop;
 use App\Models\User;
+use App\Models\Want;
 use App\Notifications\FamilyMail;
 use Closure;
 use Illuminate\Support\Carbon;
@@ -85,7 +87,9 @@ class Weekly
         $posts = config('family.news') ? Post::query()->seenBy($member)->where('user_id', '!=', $member->id)->where('created_at', '>=', $since)->latest('id')->get() : collect();
         $shops = config('family.market') ? Shop::query()->shown()->where('user_id', '!=', $member->id)->where('created_at', '>=', $since)->latest('id')->get() : collect();
         $openings = config('family.opportunities') ? Opening::query()->shown()->where('user_id', '!=', $member->id)->where('openings.created_at', '>=', $since)->latest('id')->get() : collect();
-        if ($people->isEmpty() && $posts->isEmpty() && $shops->isEmpty() && $openings->isEmpty()) {
+        $wants = config('family.market') && config('family.wants') ? Want::query()->shown()->where('user_id', '!=', $member->id)->where('wants.created_at', '>=', $since)->latest('id')->get() : collect();
+        $buys = config('family.market') && config('family.joint_buys') ? JointBuy::query()->shown()->where('user_id', '!=', $member->id)->where('created_at', '>=', $since)->latest('id')->get() : collect();
+        if ($people->isEmpty() && $posts->isEmpty() && $shops->isEmpty() && $wants->isEmpty() && $buys->isEmpty() && $openings->isEmpty()) {
             return null;
         }
 
@@ -97,6 +101,8 @@ class Weekly
                 self::section(__('New names in the record'), $people, route('people'), fn (Person $person) => [self::name($person), self::childOf($person), route('people.show', $person)]),
                 self::section(__('New opportunities'), $openings, route('opportunities'), fn (Opening $opening) => [$opening->title, implode(', ', array_filter([$opening->kind->label(), $opening->closes_on ? __('Last day: :day', ['day' => $opening->closes_on->format('d/m/Y')]) : null])), route('opportunities.show', $opening)]),
                 self::section(__('New in the family market'), $shops, route('market'), fn (Shop $shop) => [$shop->name, $shop->trade->label(), route('market.show', $shop)]),
+                self::section(__('Relatives are looking for'), $wants, route('market.wanted'), fn (Want $want) => [$want->title, implode(', ', array_filter([$want->trade->label(), $want->town])), route('market.wanted.show', $want)]),
+                self::section(__('Buy together'), $buys, route('market.together'), fn (JointBuy $buy) => [$buy->title, __('Last day: :day', ['day' => $buy->ends_on->format('d/m/Y')]), route('market.together.show', $buy)]),
             ])),
             'button' => __('Open the site'), 'url' => route('home'),
             'stop' => URL::signedRoute('weekly.stop', $member),

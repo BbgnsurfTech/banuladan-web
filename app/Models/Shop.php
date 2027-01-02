@@ -45,6 +45,12 @@ class Shop extends Model
         return $this->hasMany(Ware::class)->orderBy('id');
     }
 
+    /** The members who recommend this seller. */
+    public function praises(): HasMany
+    {
+        return $this->hasMany(Praise::class)->latest('id');
+    }
+
     public function questions(): HasMany
     {
         return $this->hasMany(ShopQuestion::class)->orderBy('id');

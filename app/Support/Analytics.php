@@ -11,13 +11,16 @@ use App\Models\ChangeRequest;
 use App\Models\Citation;
 use App\Models\Claim;
 use App\Models\Custodian;
+use App\Models\JointBuy;
 use App\Models\Marriage;
 use App\Models\NameSpelling;
 use App\Models\Person;
+use App\Models\Praise;
 use App\Models\Shop;
 use App\Models\ShopQuestion;
 use App\Models\Talent;
 use App\Models\User;
+use App\Models\Want;
 use App\Models\Ware;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -431,6 +434,12 @@ class Analytics
             ->when($this->filtered, fn (Collection $shops) => $shops->filter(fn ($shop) => isset($this->set[$shop->person_id ?? 0]))->values()));
     }
 
+    /** What the people chosen above wrote in this part of the market. */
+    private function written(string $model): Collection
+    {
+        return once(fn () => $model::with('user:id,person_id')->get())->when($this->filtered, fn (Collection $all) => $all->filter(fn ($one) => isset($this->set[$one->user->person_id ?? 0])));
+    }
+
     private function marketTiles(): array
     {
         $ids = $this->shops()->pluck('id');
@@ -443,6 +452,9 @@ class Analytics
             [__('Services'), number_format($wares['service'] ?? 0)],
             [__('Questions to sellers'), number_format(ShopQuestion::whereIn('shop_id', $ids)->count())],
             [__('Questions answered'), number_format(ShopQuestion::whereIn('shop_id', $ids)->whereNotNull('answer')->count())],
+            [__('Recommendations of sellers'), number_format(Praise::whereIn('shop_id', $ids)->count())],
+            ...config('family.wants') ? [[__('Requests to the family'), number_format($this->written(Want::class)->count())], [__('Requests where something was found'), number_format($this->written(Want::class)->whereNotNull('found_at')->count())]] : [],
+            ...config('family.joint_buys') ? [[__('Bought together'), number_format($this->written(JointBuy::class)->count())], [__('Bought together, enough joined'), number_format($this->written(JointBuy::class)->whereNotNull('reached_at')->count())]] : [],
         ];
     }
 

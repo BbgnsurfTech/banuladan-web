@@ -1,5 +1,7 @@
+import { keeps } from './keep-file';
 import passkey from './passkeys';
 import phoneNotes from './phone-notes';
+import wholeTree from './whole-tree';
 
 // Android says early that it can install the site, before the page is ready to offer it.
 let offer = null;
@@ -498,6 +500,8 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    window.Alpine.data('wholeTree', wholeTree);
+
     // The tree on a phone. Keeps the chosen faces in the middle of their rows, and draws the line from each to its children.
     window.Alpine.data('familyRows', () => ({
         init() {
@@ -788,16 +792,11 @@ document.addEventListener('alpine:init', () => {
     // The links to a family book (resources/views/components/book-links.blade.php). The page fetches the book, and then the reader
     // says where it goes. Phones only open their own window for that right after a press, so it always takes a press of its own.
     window.Alpine.data('book', (words) => ({
-        apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-        sharing: false,
+        ...keeps(words),
         making: false,
         part: 0,
-        file: null,
-        told: '',
-        wrong: '',
         init() {
-            const test = new File(['%PDF'], 'book.pdf', { type: 'application/pdf' });
-            this.sharing = (this.apple || /Android/.test(navigator.userAgent)) && Boolean(navigator.canShare?.({ files: [test] }));
+            this.sharing = this.mayShare('application/pdf');
         },
         destroy() {
             this.stop();
@@ -847,38 +846,6 @@ document.addEventListener('alpine:init', () => {
         },
         show() {
             this.$nextTick(() => this.$refs.box?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-        },
-        // Asks where to put the book when the browser can, and otherwise hands it to the downloads.
-        async save() {
-            const { file } = this;
-            this.told = this.wrong = '';
-            if (window.showSaveFilePicker) {
-                try {
-                    const place = await window.showSaveFilePicker({ suggestedName: file.name, types: [{ accept: { 'application/pdf': ['.pdf'] } }] });
-                    const pen = await place.createWritable();
-                    await pen.write(file);
-                    await pen.close();
-                    this.told = words.kept.replace(':name', () => place.name);
-                    this.show();
-                    return;
-                } catch (error) {
-                    if (error.name === 'AbortError') return; // The reader closed the window.
-                }
-            }
-            const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-            this.told = words.down.replace(':name', () => file.name);
-            this.show();
-        },
-        async share() {
-            this.told = this.wrong = '';
-            try {
-                await navigator.share({ files: [this.file] });
-                if (this.apple) this.told = words.shared;
-            } catch (error) {
-                if (error.name !== 'AbortError') this.wrong = words.failed;
-            }
         },
     }));
 

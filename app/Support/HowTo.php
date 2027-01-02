@@ -21,7 +21,12 @@ class HowTo
         ]);
         if (! config('family.market')) {
             foreach ($parts as &$part) {
-                $part['topics'] = array_diff_key($part['topics'], array_flip(['take-down', 'buy', 'sell']));
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['take-down', 'buy', 'sell', 'wanted', 'together']));
+            }
+        }
+        foreach (['wants' => 'wanted', 'joint_buys' => 'together'] as $switch => $topic) {
+            if (! config("family.$switch")) {
+                unset($parts['members']['topics'][$topic]);
             }
         }
 
@@ -331,6 +336,11 @@ class HowTo
                 __('Press {How are we related?} to see the line between the two of you.'),
                 __('The answer gives the family word first, and the exact term below it.'),
             ], 'note' => __('On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.')],
+            ...config('family.tree_export') ? ['share-tree' => ['title' => __('See the whole family and share it'), 'page' => 'tree.whole', 'steps' => [
+                __('Open {Family tree} and press {See the whole tree}. Zoom with two fingers or with the buttons {Zoom in} and {Zoom out}.'),
+                __('For a smaller part, press someone and then {Show only this family}, or choose fewer {Generations}.'),
+                __('Press {Save or share}, then {Make a picture} or {Make a PDF}. When it is ready, save it or send it to your relatives.'),
+            ], 'note' => __('It shows real names, so send it only to people of the family.')]] : [],
             ...config('family.through') ? ['through' => ['title' => __('See who belongs through the father or the mother'), 'page' => 'people', 'steps' => [
                 __('Open {Names} and choose under {Belongs to the family}: {Through the father}, {Through the mother} or {Not known yet}.'),
                 __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),
@@ -405,6 +415,7 @@ class HowTo
             'buy' => ['title' => __('Buy from a relative'), 'page' => 'market', 'steps' => [
                 __('Open {Market}. Write what you are looking for, or choose a kind of business.'),
                 __('Open an advert, and press {Write on WhatsApp} or call the seller. You can also ask a question that every member can read.'),
+                __('The advert shows who recommends the seller, and what you call them. Did you buy there? Write what was good and press {Recommend this seller}.'),
             ], 'note' => __('Agree on the price and the delivery with the seller. Nothing is paid on this site.')],
             'sell' => ['title' => __('Show what you sell or do'), 'page' => 'market.new', 'steps' => [
                 __('Open {Market} and press {Place an advert}. Write about your business and how relatives can reach you.'),
@@ -412,6 +423,17 @@ class HowTo
                 __('Add each product or service with its price and a picture, and press {Add it}.'),
                 __('Answer the questions under your advert. To hide or delete it, press {Change my advert}.'),
             ], 'note' => __('Only members see your advert, with the numbers you write in it.')],
+            'wanted' => ['title' => __('Ask the family for what you need'), 'page' => 'market.wanted.new', 'steps' => [
+                __('Open {Market} and press {Ask the family}. Write what you need. Relatives who may have it already appear beside it.'),
+                __('Choose the kind, write more if it helps, and press {Ask the family}. Everyone can read it, and sellers of that kind hear of it on their phones.'),
+                __('Relatives make offers that only you read. Answer them, and press {Choose this offer} when one is right.'),
+                __('To help someone else, press {Wanted} in the {Market}, open what they need, and press {Send the offer}.'),
+            ], 'note' => __('The site passes on the words only. Agree with each other on the price and the day.')],
+            'together' => ['title' => __('Buy together for less'), 'page' => 'market.together', 'steps' => [
+                __('Open {Market} and press {Buy together}. Each round place is one part, and a face shows who takes it.'),
+                __('Open one, choose how many you take, and press {Join}. Your phone tells you when enough relatives have joined.'),
+                __('To start one yourself, ask the seller for the price of a large amount and press {Start buying together}.'),
+            ], 'note' => __('The site holds no money. Pay only someone you know, and not before enough relatives have joined.')],
             'suggest' => ['title' => __('Correct a mistake in the record'), 'page' => 'people', 'steps' => [
                 __('Open the page of the person and press {Suggest a correction}.'),
                 __('Choose what should change, and write how you know it.'),

@@ -249,6 +249,39 @@
     .tree-face .name:lang(ha-Arab) { @apply text-lg leading-snug; }
     [dir='rtl'] .tree-face .latin { @apply text-center text-xs; }
 
+    /* A family at a glance, drawn by resources/js/whole-tree.js. The buttons stand at the top, away from what floats at the bottom of a page. */
+    .whole-tree { @apply relative mt-3 overflow-hidden rounded-2xl border border-line bg-page; height: max(24rem, calc(100dvh - 15rem)); }
+    .whole-tree canvas { @apply block size-full cursor-grab touch-none rounded-2xl -outline-offset-3 select-none active:cursor-grabbing; -webkit-touch-callout: none; }
+    .whole-tree-tools { @apply absolute end-3 top-3 flex flex-col overflow-hidden rounded-xl border border-line bg-page shadow-lg; }
+    .whole-tree-tools button { @apply grid size-12 cursor-pointer place-items-center text-link not-first:border-t not-first:border-line hover:bg-tint; }
+    .whole-tree-one { @apply absolute start-3 top-3 w-72 rounded-xl border border-line bg-page py-3 ps-4 pe-12 shadow-lg; max-width: calc(100% - 5.25rem); }
+
+    /* The family market: the awning of a market stall under the coloured top, and the three parts of the market below it. */
+    .awning { @apply relative z-1 h-7; background: repeating-linear-gradient(90deg, var(--color-clay) 0 2rem, light-dark(#fbe9df, #f6e4d8) 2rem 4rem); mask: radial-gradient(1rem 1.7rem at 50% 0, #000 97%, transparent) 0 0 / 2rem 100% repeat-x; }
+    .app section.hero:has(+ .awning) { border-radius: 0 !important; }
+    .stalls { @apply mx-auto flex max-w-page gap-2 overflow-x-auto px-4 pt-4; scrollbar-width: none; }
+    .stalls a { @apply flex min-h-11 flex-none items-center gap-2 rounded-full border border-line bg-page px-4 font-semibold text-link hover:border-frame; }
+    .stalls a > span { @apply rounded-full bg-tint px-2 text-sm; }
+    .stalls a[aria-current] { @apply border-teal bg-teal text-white; }
+    .stalls a[aria-current] > span { @apply bg-white/20; }
+    .trades { @apply -mx-4 flex snap-x gap-1 overflow-x-auto px-4 pb-1; scrollbar-width: none; }
+    .trades button { @apply flex w-21 flex-none cursor-pointer snap-start flex-col items-center gap-1.5 rounded-xl p-1 text-center text-xs leading-tight lg:flex-1; }
+    .trades button > span { @apply grid size-14 place-items-center rounded-full border border-line bg-page text-link transition-colors duration-150; }
+    .trades button:hover > span { @apply border-frame; }
+    .trades button[aria-pressed='true'] { @apply font-semibold; }
+    .trades button[aria-pressed='true'] > span { @apply border-teal bg-teal text-white; }
+    /* A row that slides sideways on a phone, and stands beside each other where there is room. */
+    .shelf { @apply -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:overflow-visible lg:px-0; scrollbar-width: none; }
+    .shelf > li { @apply w-[min(18rem,82vw)] flex-none snap-start lg:w-auto lg:max-w-[calc((100%-2rem)/3)] lg:flex-1; }
+    .ask-tile { @apply flex h-full min-h-44 flex-col gap-2 rounded-2xl border border-dashed border-clay p-4; background: color-mix(in oklab, var(--color-clay) 14%, var(--color-page)); }
+    .slots { @apply flex flex-wrap gap-1.5; }
+    .slots > i { @apply size-9 rounded-full border-2 border-dashed border-edge; }
+    .fill { @apply block h-4 overflow-hidden rounded-full bg-tint; }
+    .fill > i { @apply block h-full rounded-full bg-clay; }
+    .stepper { @apply flex items-center overflow-hidden rounded-full border border-edge bg-page; }
+    .stepper button { @apply grid size-12 cursor-pointer place-items-center text-2xl text-link hover:bg-tint; }
+    .stepper input { @apply h-12 w-14 bg-transparent text-center text-lg font-semibold; }
+
     /* A round mark with the first letters of a name. */
     .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full font-display font-bold; background: light-dark(#f6ddd0, #4c2f20); color: light-dark(#6f3517, #f6cdb4); }
     :is(header, .hero) .face { @apply bg-brick; color: #2a1207; }

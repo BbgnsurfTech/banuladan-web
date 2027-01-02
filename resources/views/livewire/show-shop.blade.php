@@ -53,6 +53,27 @@
         </section>
     @endif
 
+    <section id="praises">
+        <h2>{{ __('Recommended by relatives') }}</h2>
+        @if ($praises->isEmpty()) <p class="mt-2">{{ __('Nobody has recommended this seller yet. Did you buy here? Tell the family.') }}</p> @endif
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+            @foreach ($praises as $item)
+                <li class="card flex flex-col wrap-anywhere" wire:key="praise-{{ $item->id }}">
+                    <p class="whitespace-pre-line" dir="auto">{{ $item->words }}</p>
+                    <div class="mt-auto flex items-center justify-between gap-3 pt-4">@if ($item->user->person && ! $item->user->person->concealed())<a href="{{ route('people.show', $item->user->person) }}"><x-seller :user="$item->user" /></a>@else<x-seller :user="$item->user" />@endif
+                        @if ($cares || $item->user_id === auth()->id()) <button class="link min-h-11 cursor-pointer text-sm" wire:click="removePraise({{ $item->id }})" wire:confirm="{{ __('Remove this recommendation?') }}">{{ __('Remove') }}</button> @endif</div>
+                </li>
+            @endforeach
+        </ul>
+        @if (! $own && $shop->isShown())
+            <form wire:submit="recommend" class="mt-6 max-w-2xl space-y-4">
+                <x-textarea name="praise" :label="$recommends ? __('Your recommendation') : __('Did you buy here? Write what was good')" rows="2" wire:model="praise" maxlength="300" />
+                <button class="button-plain">{{ $recommends ? __('Save') : __('Recommend this seller') }}</button>
+                <p class="text-soft">{{ __('Every member reads it, with your name. If something went wrong, speak with the seller or a custodian.') }}</p>
+            </form>
+        @endif
+    </section>
+
     <section id="questions">
         <h2>{{ __('Questions and answers') }}</h2>
         <p class="mt-1 text-soft">{{ __('Every member can read these.') }}</p>

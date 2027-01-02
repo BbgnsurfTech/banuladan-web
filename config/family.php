@@ -38,6 +38,10 @@ return [
     // Whether members can advertise what they sell or do.
     'market' => true,
 
+    // In the market: asking the whole family for something, and buying together.
+    'wants' => true,
+    'joint_buys' => true,
+
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 
@@ -65,6 +69,9 @@ return [
 
     // Whether the tree and the pages of people show who belongs to the family through their mother.
     'through' => true,
+
+    // Whether members can save or share the family tree as a picture or a PDF. Such a file leaves the site, with names on it.
+    'tree_export' => true,
 
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
