@@ -9,6 +9,14 @@
                 <h1>{{ $person->displayName() }}</h1>
                 @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
                 @unless ($concealed) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div> @endunless
+                @if ($who && $through['by'] === 'mother')
+                    <p class="mt-1 text-lg">
+                        {{ $person->parents->contains($who)
+                            ? __(['m' => ':family through his mother, :name.', 'f' => ':family through her mother, :name.'][$person->sex] ?? ':family through their mother, :name.', ['family' => config('family.name'), 'name' => $who->displayName()])
+                            : __(':family through :name.', ['family' => config('family.name'), 'name' => $who->displayName()]) }}
+                        @if ($outside) {{ __('Father: :name, from another family.', ['name' => $outside->displayName()]) }} @endif
+                    </p>
+                @endif
                 @if ($concealed) <p class="mt-1 text-lg">{{ __('This person asked for their name to be hidden.') }}</p> @endif
                 <p class="mt-3 flex flex-wrap gap-2 empty:hidden">
                     @if ($relation) <span class="rounded-full bg-brick px-4 py-1 font-semibold text-[#2a1207]">{{ __('Your :relative', ['relative' => $relation]) }}</span> @endif
@@ -40,6 +48,12 @@
                 <x-person-link :person="$parent" />
             </section>
         @endforeach
+        @if ($who?->is($person) && $through['by'] === 'no-father')
+            <section>
+                <h2 class="mb-3">{{ __('Father') }}</h2>
+                <p class="text-soft">{{ __('Father not recorded.') }} <a class="link" href="{{ route('people.suggest', ['person' => $person, 'add' => 'father']) }}">{{ __('Tell us who he is') }}</a></p>
+            </section>
+        @endif
         @if ($spouses->isNotEmpty())
             <section>
                 <h2 class="mb-3">{{ __('Married to') }}</h2>
@@ -47,6 +61,12 @@
             </section>
         @endif
     </div>
+
+    @if ($who && ! $who->is($person) && $through['by'] !== 'mother')
+        <p class="mt-6 text-sm text-soft">{{ __('Not known yet whether through the father or the mother.') }}
+            {{ $through['by'] === 'no-sex' ? __('The record does not say whether :name is a man or a woman.', ['name' => $who->displayName()]) : __('The father of :name is not recorded.', ['name' => $who->displayName()]) }}
+            <a class="link" href="{{ route('people.show', $who) }}">{{ __('Open the page of :name', ['name' => $who->displayName()]) }}</a></p>
+    @endif
 
     @if ($person->children->isNotEmpty())
         <section class="mt-10">

@@ -48,6 +48,9 @@ return [
     'fund' => false,
     'currency' => '₦',
 
+    // Whether the tree and the pages of people show who belongs to the family through their mother.
+    'through' => true,
+
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 

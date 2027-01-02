@@ -25,6 +25,17 @@ class Kinship
     /** @var array<int, ?string> */
     private array $sex = [];
 
+    /** @var array<int, array<int, ?string>> "father" or "mother" for each parent, where the link itself says so */
+    private array $roles = [];
+
+    /** @var array<int, ?array{by: string, who: int}> what through() worked out */
+    private array $through = [];
+
+    /** @var array<int, true>|null everyone who descends from the forefather, with the forefather */
+    private ?array $family = null;
+
+    private ?int $head = null;
+
     private bool $loaded = false;
 
     public function forget(): void
@@ -38,10 +49,12 @@ class Kinship
             return;
         }
 
-        $this->parents = $this->children = $this->spouses = [];
+        $this->parents = $this->children = $this->spouses = $this->roles = $this->through = [];
+        $this->family = null;
         $this->sex = Person::orderBy('position')->orderBy('id')->pluck('sex', 'id')->all();
 
-        foreach (ParentLink::where('confidence', '!=', Confidence::Disputed)->orderBy('id')->toBase()->get(['child_id', 'parent_id']) as $link) {
+        foreach (ParentLink::where('confidence', '!=', Confidence::Disputed)->orderBy('id')->toBase()->get(['child_id', 'parent_id', 'role']) as $link) {
+            $this->roles[$link->child_id][$link->parent_id] = $link->role;
             $this->parents[$link->child_id][] = (int) $link->parent_id;
             $this->children[$link->parent_id][] = (int) $link->child_id;
         }
@@ -163,6 +176,92 @@ class Kinship
         }
 
         return isset($this->children[$id]) ? $id : null;
+    }
+
+    /**
+     * Whether someone belongs to the family through the father or through the mother. The children pass it on:
+     * whoever descends from a daughter whose husband is of another family belongs through that daughter.
+     *
+     * "by" is "father", "mother" (then "who" is that daughter), "no-father" ("who" is the one whose father is not recorded)
+     * or "no-sex" ("who" is a parent who is not marked as a man or a woman). The last two mean that it is not known yet, and
+     * are never guessed. Null for those who do not descend from the forefather, such as husbands and wives.
+     *
+     * @return array{by: string, who: int}|null
+     */
+    public function through(int $id): ?array
+    {
+        $this->load();
+        if ($this->family === null) {
+            $this->head = $this->root();
+            $this->family = $this->head ? array_fill_keys([$this->head, ...$this->descendants($this->head)], true) : [];
+            $this->through = $this->head ? [$this->head => ['by' => 'father', 'who' => $this->head]] : [];
+        }
+        if (! isset($this->family[$id]) || array_key_exists($id, $this->through)) {
+            return $this->through[$id] ?? null;
+        }
+        $this->through[$id] = null; // a wrong link that makes a circle must not hang the page
+
+        ['m' => $father, 'f' => $mother, '' => $unmarked] = $this->parentsBySex($id);
+        $within = fn (?int $parent) => $parent !== null && isset($this->family[$parent]);
+
+        return $this->through[$id] = match (true) {
+            $within($father) => $this->through($father),
+            // With the forefather as a parent there is nothing to ask.
+            $unmarked !== null && $unmarked === $this->head => $this->through[$unmarked],
+            $within($unmarked) => ['by' => 'no-sex', 'who' => $unmarked],
+            ! $within($mother) => null,
+            $father === null => ['by' => 'no-father', 'who' => $id],
+            default => ($above = $this->through($mother)) && $above['by'] === 'mother' ? $above : ['by' => 'mother', 'who' => $mother],
+        };
+    }
+
+    /** @return array<int, array{by: string, who: int}> what through() says of everyone who descends from the forefather */
+    public function throughAll(): array
+    {
+        $this->load();
+
+        return array_filter(array_map($this->through(...), array_combine($all = array_keys($this->sex), $all)));
+    }
+
+    /** @return array<int, int[]> the children whose father is not recorded, by their mother */
+    public function fatherless(): array
+    {
+        $found = [];
+        foreach ($this->throughAll() as $id => $one) {
+            if ($one['by'] === 'no-father' && $one['who'] === $id) {
+                $found[$this->parentsBySex($id)['f']][] = $id;
+            }
+        }
+
+        return $found;
+    }
+
+    /** The recorded father of someone who belongs through the mother and whose father is of another family. */
+    public function fatherOutside(int $id): ?int
+    {
+        $father = ($this->through($id)['by'] ?? '') === 'mother' ? $this->parentsBySex($id)['m'] : null;
+
+        return $father !== null && ! isset($this->family[$father]) ? $father : null;
+    }
+
+    /** @return array{m: ?int, f: ?int, '': ?int} the father, the mother, and a parent of whom it is not known */
+    private function parentsBySex(int $id): array
+    {
+        $found = ['m' => null, 'f' => null, '' => null];
+        foreach ($this->parents[$id] ?? [] as $parent) {
+            $as = ['father' => 'm', 'mother' => 'f'][$this->roles[$id][$parent] ?? ''] ?? $this->sex[$parent] ?? '';
+            // Of two that could be the same parent, the one who descends from the forefather counts.
+            if ($found[$as] === null || ! isset($this->family[$found[$as]])) {
+                $found[$as] = $parent;
+            }
+        }
+        // Of two parents one is the father and one the mother, so knowing one is enough.
+        if ($found[''] !== null && ($found['m'] === null) !== ($found['f'] === null)) {
+            $found[$found['m'] === null ? 'm' : 'f'] = $found[''];
+            $found[''] = null;
+        }
+
+        return $found;
     }
 
     /** One line from the person up to the root or the top, oldest first. */

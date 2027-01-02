@@ -34,6 +34,7 @@
         <div class="mx-auto max-w-page px-4">
             <ul class="mt-6 md:hidden"><x-branch :person="$top" :$children :$open :$marked :path="[]" /></ul>
             <p class="mt-4 text-sm text-soft">{{ __('Press a name to see the children. Press the number or the dot to open that person\'s page.') }}</p>
+            @if (config('family.through')) <p class="mt-2 text-sm text-soft"><span class="node mothers mb-0! inline-flex! px-2 py-0.5"><i class="half"></i></span> {{ __('With this mark: belongs to the family through the mother. Without it: through the father, or not known yet.') }}</p> @endif
         </div>
     @else
         <p class="note mx-4 mt-6">{{ __('There are no names in the record yet.') }}</p>

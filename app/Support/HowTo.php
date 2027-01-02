@@ -120,6 +120,12 @@ class HowTo
                 __('Press {Do not change it} if it is wrong, and write a short reason.'),
                 __('If you are not sure, a custodian can press {Pass to an elder}.'),
             ]],
+            'fathers' => ['title' => __('Fill in fathers who are missing'), 'page' => 'fathers', 'steps' => [
+                __('Open {Requests} and press {Fill in the fathers}. You see each mother with her children and what the family list says of her husband.'),
+                __('Press {Fill in the father} and leave a tick beside the children who are his.'),
+                __('Look for him in the record first, because he may be of the family himself. Only if he is not there, write his name.'),
+                __('Press {Record the father}. The tree and the pages of the children follow by themselves.'),
+            ], 'note' => __('Ask the family when you are not sure. A husband whom the list names is not always the father of every child.')],
             'settle' => ['title' => __('Settle a question about the record'), 'page' => 'records', 'steps' => [
                 __('Open {Records office} and press {To settle}. Read what the members wrote and who told them.'),
                 __('If the record must change, open the person from the question, press {Suggest a correction}, and approve it in {Requests}.'),
@@ -278,6 +284,11 @@ class HowTo
                 __('Press {How are we related?} to see the line between the two of you.'),
                 __('The answer gives the family word first, and the exact term below it.'),
             ]],
+            ...config('family.through') ? ['through' => ['title' => __('See who belongs through the father or the mother'), 'page' => 'people', 'steps' => [
+                __('Open {Names} and choose under {Belongs to the family}: {Through the father}, {Through the mother} or {Not known yet}.'),
+                __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),
+                __('If the father is not recorded, open the page and press {Tell us who he is}.'),
+            ], 'note' => __('It only describes the line. Everybody in the record is a relative and can use the whole site.')]] : [],
             'profile' => ['title' => __('Fill in your own page'), 'page' => 'me', 'steps' => [
                 __('Open {My page} and write what you want to share.'),
                 __('Choose for each detail who may see it. Until you choose, only you see it.'),

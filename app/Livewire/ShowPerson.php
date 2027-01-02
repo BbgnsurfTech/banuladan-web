@@ -90,11 +90,15 @@ class ShowPerson extends Component
         $this->person->load('parents.parents', 'children', 'names', 'citations.source', 'possibleDuplicateOf', 'user.profile.user');
         $viewer = auth()->user();
         $concealed = $this->person->concealed();
+        $through = config('family.through') && ! $concealed ? $kinship->through($this->person->id) : null;
         $other = $viewer->person_id && $viewer->person_id !== $this->person->id;
 
         return view('livewire.show-person', [
             'spouses' => $this->person->spouses(),
             'concealed' => $concealed,
+            'through' => $through,
+            'who' => $through && $through['by'] !== 'father' ? Person::find($through['who']) : null,
+            'outside' => $through ? $this->person->parents->find($kinship->fatherOutside($this->person->id)) : null,
             'relation' => $other ? $kinship->term($viewer->person_id, $this->person->id) : null,
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
             'picture' => app(Pictures::class)->of($this->person),

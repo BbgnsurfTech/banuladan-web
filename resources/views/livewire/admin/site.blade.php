@@ -12,6 +12,7 @@
         <x-tick :label="__('Opportunities and guidance')" :help="__('Members share jobs, scholarships and training, and can ask an experienced relative to guide them. Asking for guidance also needs the skills and workplaces. When this is off, everything is kept but nobody sees it.')" wire:model="opportunities" />
         <x-tick :label="__('Support fund')" :help="__('A book of what relatives gave and what it helped with. Switch it on only when the elders have agreed. The site moves no money. Members see totals, and only elders and administrators see who was helped.')" wire:model="fund" />
         <div wire:show="fund" class="max-w-xs ps-8"><x-input name="currency" :label="__('Sign of the currency')" wire:model="currency" maxlength="5" /></div>
+        <x-tick :label="__('Show who belongs through their mother')" :help="__('The tree and the pages of people say when someone belongs to the family through their mother, because the father is of another family. It changes nothing about what they may do.')" wire:model="through" />
         <x-tick :label="__('Records office')" :help="__('Members see the open questions about the record and write what they know. When this is off, the questions and answers are kept but nobody sees them.')" wire:model="office" />
         <x-tick :label="__('Voices of the elders')" :help="__('Members can record what an elder tells, with who agreed and who may listen. When this is off, the recordings are kept but nobody hears them.')" wire:model="voices" />
         <div wire:show="voices" class="ps-8">

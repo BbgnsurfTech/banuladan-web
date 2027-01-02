@@ -213,6 +213,34 @@ class ChangeRequest extends Model
         };
     }
 
+    /**
+     * Records one father for several children of the same mother at once. A custodian decides it, so nobody has to approve it.
+     *
+     * @param  array{name?: string, person_id?: int}  $father
+     * @param  iterable<Person>  $children
+     */
+    public static function recordFather(array $father, iterable $children, Person $mother, bool $married): Person
+    {
+        $him = DB::transaction(fn () => Change::because('Father of the children of record '.$mother->record_no, function () use ($father, $children, $mother, $married) {
+            $change = new self;
+            $him = $change->otherOrNew($father, 'm');
+            if ($him->sex === 'f') {
+                throw self::problem(__('This person is recorded as a woman.'));
+            }
+            foreach ($children as $child) {
+                $change->link($child, $him, 'father');
+            }
+            if ($married) {
+                $change->marry($him, $mother);
+            }
+
+            return $him;
+        }));
+        app(Kinship::class)->forget();
+
+        return $him;
+    }
+
     private function add(Person $person, array $one): void
     {
         $this->kind === 'child'

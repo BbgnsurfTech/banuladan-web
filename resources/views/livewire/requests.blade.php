@@ -3,6 +3,8 @@
     <p class="mt-2"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#let-in">{{ __('Read how to do this') }}</a></p>
     @unless (auth()->user()->hasEnabledTwoFactorAuthentication()) <p class="note mt-3 max-w-2xl">{{ __('Your account can change the family record. Protect it with a code from your phone, besides your password.') }} <a class="link inline-flex min-h-11 items-center" href="{{ route('two-step') }}">{{ __('Switch on two-step sign-in') }}</a></p> @endunless
 
+    @if ($fathers) <p class="mt-3">{{ __('Children whose father is not recorded: :count.', ['count' => number_format($fathers)]) }} <a class="link inline-flex min-h-11 items-center" href="{{ route('fathers') }}">{{ __('Fill in the fathers') }}</a></p> @endif
+
     <section class="mt-8">
         <h2>{{ __('People who ask to join') }} ({{ $waiting }})</h2>
         @if (! $waiting) <p class="note mt-3 max-w-xl">{{ __('No one is waiting.') }}</p>

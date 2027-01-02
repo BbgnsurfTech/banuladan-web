@@ -126,6 +126,9 @@
     .node > :first-child { @apply rounded-s-md hover:bg-tint; }
     .node .count { @apply flex w-11 flex-none items-center justify-center rounded-e-md border-s border-line font-semibold hover:bg-tint; }
     .node small { @apply text-sm text-soft; }
+    /* Belongs through the mother: a half-filled mark and a softer colour, with a text for those who cannot see it. */
+    .node.mothers { @apply border-dashed; background: color-mix(in oklab, var(--color-clay) 14%, var(--color-page)); }
+    .half { @apply ms-1 inline-block size-3 rounded-full border-[1.5px] border-clay align-baseline; background: linear-gradient(90deg, var(--color-clay) 50%, transparent 50%); }
     .node.open { @apply border-teal bg-teal text-white; }
     .node.open > * { @apply hover:bg-deep; }
     .node.open :is(small, .latin) { color: #d5ecea; }

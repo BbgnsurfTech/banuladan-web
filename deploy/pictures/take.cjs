@@ -369,5 +369,21 @@ const [, , site, language, folder] = process.argv;
     await line.locator('summary').click();
     await shot(page, 'fund-4', [[4, line]], [page.locator('#book > ul li').first()]);
 
+    page = custodian;
+    await go(page, '/fathers');
+    const woman = page.locator('main li.panel').first();
+    await shot(page, 'fathers-1', [[1, woman.locator('dl')], [2, woman.locator('> .button-plain')]], [woman]);
+    await woman.locator('> .button-plain').click();
+    await page.fill('main form input[name=name]', 'Alhaji Garba');
+    await shot(page, 'fathers-4', [[2, 'main form fieldset'], [3, 'main form input[type=search]', 'main form input[name=name]'], [4, 'main form .button']], ['main form']);
+    await page.click('main form .button');
+    await page.locator('main form').waitFor({ state: 'detached' });
+    await go(page, '/people?through=mother');
+    await shot(page, 'through-1', [[1, 'label[for=through]', '#through']], ['h1', 'main li >> nth=0']);
+    const record = (await page.locator('main li a').first().getAttribute('href')).split('/').pop();
+    await go(page, '/tree?show=' + record);
+    const marked = page.locator('main .node.mothers:visible').first();
+    await shot(page, 'through-2', [[2, marked]], [marked.locator('xpath=preceding::li[contains(@class,"open")][1]')]);
+
     await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

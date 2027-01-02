@@ -17,6 +17,7 @@ use App\Livewire\EditPost;
 use App\Livewire\EditShop;
 use App\Livewire\EditVoice;
 use App\Livewire\FamilyTree;
+use App\Livewire\Fathers;
 use App\Livewire\Fund;
 use App\Livewire\Guides;
 use App\Livewire\Join;
@@ -131,6 +132,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/fund', Fund::class)->name('fund');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');
+    Route::livewire('/fathers', Fathers::class)->name('fathers');
 
     Route::middleware(AdminsOnly::class)->group(function () {
         Route::redirect('/access', '/admin/access');

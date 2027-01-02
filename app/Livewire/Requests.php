@@ -231,6 +231,7 @@ class Requests extends Component
         }
 
         return view('livewire.requests', [
+            'fathers' => count(array_merge(...array_values(Fathers::open()))),
             'ask' => config('family.choosing') && auth()->user()->isAdmin() ? $this->toAsk()->count() : 0,
             'waiting' => $claims->count(),
             'claims' => match ($this->email) {

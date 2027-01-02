@@ -50,6 +50,9 @@ class SuggestChange extends Component
     {
         abort_if($this->person->concealed(), 404);
         $this->startLines();
+        if (request()->query('add') === 'father') {
+            [$this->kind, $this->role] = ['parent', 'father'];
+        }
         $this->openDraft();
     }
 
