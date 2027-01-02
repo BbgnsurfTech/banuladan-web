@@ -14,6 +14,9 @@ class CreditsEditor extends Component
 {
     use ForAdmins, WithFileUploads;
 
+    /** Whether visitors may read the page. */
+    public bool $open = true;
+
     /** The credit that is being changed, or null for a new one. */
     public ?int $editing = null;
 
@@ -30,7 +33,13 @@ class CreditsEditor extends Component
 
     public function mount(): void
     {
+        $this->open = (bool) config('family.credits_open');
         $this->startOver();
+    }
+
+    public function updatedOpen(): void
+    {
+        $this->keep(['family.credits_open' => $this->open]);
     }
 
     public function edit(int $id): void

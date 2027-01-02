@@ -24,6 +24,6 @@
     @endforelse
     @if ($parts->isNotEmpty()) <p class="note mt-10 max-w-2xl">{{ __('Others helped too, and their names are not written here. Thank you to all of them.') }}</p> @endif
     <p class="mt-4 max-w-2xl text-soft">{{ __('Is someone missing, or should a name not be here? Tell an administrator.') }}</p>
-    @if (auth()->user()->isAdmin()) <p class="mt-4"><a class="button-plain" href="{{ route('admin.credits') }}">{{ __('Change the credits') }}</a></p> @endif
+    @if (auth()->user()?->isAdmin()) <p class="mt-4"><a class="button-plain" href="{{ route('admin.credits') }}">{{ __('Change the credits') }}</a></p> @endif
 </div>
 </div>

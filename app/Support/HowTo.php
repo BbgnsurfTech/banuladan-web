@@ -244,7 +244,7 @@ class HowTo
                 __('Open {Credits} in {Administration}. Choose what the person helped with, write the name and what they did, and press {Save}.'),
                 __('Press {Move up} or {Move down} to change the order, and {Delete} to take a name off.'),
                 __('For many names at once, choose a file and press {Bring it in}.'),
-            ], 'note' => __('Once there is a name, every member finds the page at the bottom of the site, and in the app under {More}. Ask people first if you are not sure that they want to be named.')],
+            ], 'note' => __('Once there is a name, a link to the page stands at the bottom of the site, and in the app under {More}. Visitors can read it too, unless you switch that off. Ask people first if you are not sure that they want to be named.')],
             'email' => ['title' => __('Set up the email of the site'), 'page' => 'admin.email', 'steps' => [
                 __('In cPanel, open Email Accounts and create a mailbox for the site.'),
                 __('Press Connect Devices beside it, and copy the outgoing server, the port and the user name.'),

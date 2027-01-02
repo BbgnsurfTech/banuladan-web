@@ -96,6 +96,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::livewire('/privacy', Privacy::class)->name('privacy');
+// For visitors too, unless an administrator keeps it for members. The page checks that itself.
+Route::livewire('/credits', Credits::class)->name('credits');
 Route::middleware(['signed', 'throttle:30,1'])->group(function () {
     Route::get('/weekly/{user}/stop', [WeeklyController::class, 'ask'])->name('weekly.stop');
     Route::post('/weekly/{user}/stop', [WeeklyController::class, 'stop']);
@@ -148,7 +150,6 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/opportunities/guides', Guides::class)->name('guides');
     Route::livewire('/opportunities/{opening}', ShowOpening::class)->whereNumber('opening')->name('opportunities.show');
     Route::livewire('/opportunities/{opening}/edit', EditOpening::class)->whereNumber('opening')->name('opportunities.edit');
-    Route::livewire('/credits', Credits::class)->name('credits');
     Route::livewire('/fund', Fund::class)->name('fund');
     Route::livewire('/me', MyPage::class)->name('me');
     Route::livewire('/requests', Requests::class)->name('requests');

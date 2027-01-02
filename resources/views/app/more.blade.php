@@ -20,7 +20,7 @@
         <x-languages class="mt-2" />
     </section>
     <ul class="rows">
-        @if (App\Models\Credit::exists()) <x-app-row :href="route('credits')" icon="credits">{{ __('Credits') }}</x-app-row> @endif
+        @if (App\Models\Credit::linkedFor($user)) <x-app-row :href="route('credits')" icon="credits">{{ __('Credits') }}</x-app-row> @endif
         <x-app-row :href="route('how-to')" icon="how-to">{{ __('How to') }}</x-app-row>
         <x-app-row :href="route('privacy')" icon="privacy">{{ __('Your privacy') }}</x-app-row>
         <x-app-row :href="route('home', ['site' => 1])" icon="site">{{ __('The front page of the site') }}</x-app-row>

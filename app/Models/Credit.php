@@ -33,6 +33,12 @@ class Credit extends Model
         });
     }
 
+    /** Whether this reader finds a link to the page: there is a name on it, and they may read it. */
+    public static function linkedFor(?User $reader): bool
+    {
+        return (config('family.credits_open') || $reader?->isMember()) && self::exists();
+    }
+
     /** @return Collection<string, Collection<int, self>> by part, only the parts that have someone */
     public static function byPart(): Collection
     {

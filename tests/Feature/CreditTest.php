@@ -35,9 +35,9 @@ class CreditTest extends TestCase
         return Credit::byPart()->flatten()->pluck('name')->all();
     }
 
-    public function test_only_members_read_the_credits_and_the_link_waits_for_the_first_name(): void
+    public function test_everybody_reads_the_credits_and_the_link_waits_for_the_first_name(): void
     {
-        $this->get('/credits')->assertRedirect('/login');
+        $this->get('/credits')->assertOk()->assertSee('Nobody is written here yet.');
         $this->actingAs($this->member)->get('/credits')->assertOk()->assertSee('Nobody is written here yet.')->assertDontSee('/admin/credits');
         $this->get('/people')->assertDontSee(route('credits'));
         $this->get('/more')->assertDontSee(route('credits'));
@@ -48,7 +48,23 @@ class CreditTest extends TestCase
         $this->get('/people')->assertSee(route('credits'));
         $this->get('/more')->assertSee(route('credits'));
         auth()->logout();
+        $this->get('/')->assertSee(route('credits'));
+        $this->get('/credits')->assertOk()->assertSee('Example Builder')->assertSee('content="noindex"', false)->assertDontSee('/admin/credits');
+        $this->get('/privacy')->assertSee('and the names on the page Credits');
+    }
+
+    public function test_an_administrator_can_keep_the_page_for_members(): void
+    {
+        Credit::create(['part' => 'site', 'name' => 'Example Builder']);
+        Livewire::actingAs($this->admin)->test(CreditsEditor::class)->assertSet('open', true)->set('open', false);
+        $this->assertFalse(config('family.credits_open'));
+
+        $this->actingAs($this->member)->get('/credits')->assertOk()->assertSee('Example Builder');
+        $this->actingAs(User::factory()->create(['approved_at' => null]))->get('/credits')->assertRedirect('/waiting');
+        auth()->logout();
         $this->get('/')->assertDontSee(route('credits'));
+        $this->get('/credits')->assertRedirect('/login');
+        $this->get('/privacy')->assertDontSee('and the names on the page Credits');
     }
 
     public function test_a_reader_sees_their_own_language_or_else_another_one(): void

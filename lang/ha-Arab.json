@@ -2518,7 +2518,6 @@
     "Others helped too, and their names are not written here. Thank you to all of them.": "أَݣَیْ وَسُو دَ سُکَ تَیْمَکَا، أَمَّ بَا أَ رُبُتَا سُنَیٜنْسُ أَ نَانْ بَا. مُنْ غُودٜىٰ مُسُ دُکَ.",
     "Is someone missing, or should a name not be here? Tell an administrator.": "أَݣَیْ وَنْدَ بَا أَ رُبُتَا بَا، کُواْ سُونَنْ دَ بَیْ کَمَاتَا یَا کَسَنْثٜىٰ أَ نَانْ بَا؟ کَ غَیَ وَ مَیْ غُدَنَرْوَ.",
     "Change the credits": "ثَنْجَا وَطَنْدَ سُکَ تَیْمَکَا",
-    "Thank those who helped with the family book, the family record and this site. Every member can read it.": "کَ غُودٜىٰ وَ وَطَنْدَ سُکَ تَیْمَکَا دَ لِتَّافِنْ إِیَالِی، بَایَانَنْ إِیَالِی دَ وَنَّنْ شَافِ. کُووَنٜىٰ مَمْبَ زَیْ إِیَا کَرَنْتَاوَا.",
     "Change this credit": "ثَنْجَا وَنَّنْ سُونَا",
     "Add someone": "قَارَا وَنِی مُتُمْ",
     "What did they help with?": "دَ مٜىٰ سُکَ تَیْمَکَا؟",
@@ -2537,5 +2536,10 @@
     "Open {Credits} in {Administration}. Choose what the person helped with, write the name and what they did, and press {Save}.": "بُوطٜىٰ {Credits} أَ {Administration}. زَٻِی أَبِنْ دَ مُتُمِنْ یَا تَیْمَکَا دَ شِی، رُبُتَا سُونَنْسَ دَ أَبِنْ دَ یَا یِی، سَنَّنْ کَ دَنَّ {Save}.",
     "Press {Move up} or {Move down} to change the order, and {Delete} to take a name off.": "دَنَّ {Move up} کُواْ {Move down} دُنْ ثَنْجَا جٜىٰرِنْ، دَ {Delete} دُنْ ثِرٜىٰ سُونَا.",
     "For many names at once, choose a file and press {Bring it in}.": "دُنْ سُونَیٜىٰ دَ یَوَا أَ لُوکَثِی طَیَا، زَٻِی فَیِلْ کَ دَنَّ {Bring it in}.",
-    "Once there is a name, every member finds the page at the bottom of the site, and in the app under {More}. Ask people first if you are not sure that they want to be named.": "دَ زَرَرْ أَݣَیْ سُونَا، کُووَنٜىٰ مَمْبَ زَیْ غَا شَافِنْ أَ قَسَنْ شَافِ، کُمَا أَ مَنْهَجَا أَ قَرْقَشِنْ {More}. کَ فَارَا تَمْبَیَرْ مُتَنٜىٰ إِدَنْ بَا کَ تَبَّتَا سُونَا سُواْ أَ رُبُتَا سُنَنْسُ بَا."
+    "Thank those who helped with the family book, the family record and this site.": "کَ غُودٜىٰ وَ وَطَنْدَ سُکَ تَیْمَکَا دَ لِتَّافِنْ إِیَالِی، بَایَانَنْ إِیَالِی دَ وَنَّنْ شَافِ.",
+    "The page Credits thanks those who helped, by name. Everybody can read it, also without an account. You can ask to be left out.": "شَافِنْ وَطَنْدَ سُکَ تَیْمَکَا یَنَا غُودٜىٰ وَ مُتَنٜىٰ دَ سُنَیٜنْسُ. کُووَا نَا إِیَا کَرَنْتَا شِی، کُواْ بَابُ أَسُسُ. زَا کَ إِیَا نٜىٰمَنْ أَ ثِرٜىٰ سُنَنْکَ.",
+    "Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page, and the names on the page Credits.": "ۑَنْعُوَنْ دَ أَکَا بَرِ سُو شِغَ نٜىٰ کَوَیْ سُکٜىٰ إِیَا کَرَنْتَا کُنْدِنْ. بَقِ سُونَا غَنِنْ سُونَیٜنْ کَکَنِّنْ دَ سُکٜىٰ شَافِنْ فَرْکُواْ، دَ سُونَیٜنْ دَ سُکٜىٰ شَافِنْ وَطَنْدَ سُکَ تَیْمَکَا کَوَیْ.",
+    "Once there is a name, a link to the page stands at the bottom of the site, and in the app under {More}. Visitors can read it too, unless you switch that off. Ask people first if you are not sure that they want to be named.": "دَ زَرَرْ أَݣَیْ سُونَا، زَا أَ غَا هَنْیَرْ شَافِنْ أَ قَسَنْ شَافِ، کُمَا أَ مَنْهَجَا أَ قَرْقَشِنْ {More}. بَقِ مَا زَا سُو إِیَا کَرَنْتَا شِی، سَیْ دَیْ إِدَنْ کَ کَشٜىٰ هَکَنْ. کَ فَارَا تَمْبَیَرْ مُتَنٜىٰ إِدَنْ بَا کَ تَبَّتَا سُونَا سُواْ أَ رُبُتَا سُنَنْسُ بَا.",
+    "Visitors without an account may read this page": "بَقِ مَرَسَ أَسُسُ زَا سُو إِیَا کَرَنْتَا وَنَّنْ شَافِ",
+    "Everybody then sees the names on it. When this is off, only members do.": "کُووَا زَیْ غَا سُونَیٜنْ دَ سُکٜىٰ ثِکِی. إِدَنْ أَنْ کَشٜىٰ وَنَّنْ، مَمْبُوبِ نٜىٰ کَوَیْ زَا سُو غَنِی."
 }

@@ -1,5 +1,6 @@
-<x-admin :title="__('Credits')" :intro="__('Thank those who helped with the family book, the family record and this site. Every member can read it.')" :$done :$problem>
+<x-admin :title="__('Credits')" :intro="__('Thank those who helped with the family book, the family record and this site.')" :$done :$problem>
     <p class="mb-8"><a class="button-plain" href="{{ route('credits') }}">{{ __('Look at the page') }}</a></p>
+    <div class="card mb-8 max-w-2xl"><x-tick :label="__('Visitors without an account may read this page')" :help="__('Everybody then sees the names on it. When this is off, only members do.')" wire:model.live="open" /></div>
     <form wire:submit="save" id="credit" class="panel max-w-2xl scroll-mt-24 space-y-5">
         <h2>{{ $editing ? __('Change this credit') : __('Add someone') }}</h2>
         <x-select name="part" :label="__('What did they help with?')" :options="$labels" wire:model="part" />
