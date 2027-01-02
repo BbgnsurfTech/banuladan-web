@@ -1,5 +1,5 @@
 {{-- The top of the installed app. It stands inside the header of the site, and only one of the two shows. --}}
-@props(['title', 'waiting'])
+@props(['title', 'waiting', 'face' => null])
 @php($user = auth()->user())
 @php($member = (bool) $user?->isMember())
 @php($root = $member ? collect(App\Support\Pages::tabs())->keys()->contains(fn ($tab) => request()->routeIs($tab)) : ! request()->routeIs('home', 'privacy', 'join', 'password.*', 'two-step'))
@@ -17,7 +17,7 @@
         @if ($user->decides())
             <a href="{{ route('requests') }}" class="relative grid size-12 flex-none place-items-center rounded-full active:bg-white/15" @if (request()->routeIs('requests')) aria-current="page" @endif><span class="sr-only">{{ __('Requests') }}</span><x-icon name="requests" /><x-count :count="$waiting" class="absolute end-0.5 top-0.5" /></a>
         @endif
-        <a href="{{ route('me') }}" class="grid size-12 flex-none place-items-center rounded-full active:bg-white/15"><span class="sr-only">{{ __('My page') }}</span><x-face :name="$user->shownName()" :picture="$user->person ? app(App\Support\Pictures::class)->of($user->person) : null" class="size-9! border-2 border-white/80 text-sm" /></a>
+        <a href="{{ route('me') }}" class="grid size-12 flex-none place-items-center rounded-full active:bg-white/15"><span class="sr-only">{{ __('My page') }}</span><x-face :name="$user->shownName()" :picture="$face" class="size-9! border-2 border-white/80 text-sm" /></a>
     @elseif ($user)
         <form method="post" action="{{ route('logout') }}">@csrf <button class="min-h-11 cursor-pointer rounded-full px-4 font-semibold active:bg-white/15">{{ __('Sign out') }}</button></form>
     @endif

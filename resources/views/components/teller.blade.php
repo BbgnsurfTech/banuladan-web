@@ -15,7 +15,7 @@
         ],
     ]))" @told.window="tell($event.detail.text, $event.detail.good)" @pageshow.window="$event.persisted && reset()" @keydown.escape.window="good && reset()">
     <div class="teller-bar" x-show="quick && ! busy" x-cloak aria-hidden="true"></div>
-    <div class="fixed inset-0 z-50 cursor-wait" :class="slow && 'bg-black/30'" x-show="busy" x-cloak>
+    <div class="fixed inset-0 z-50 cursor-wait" :class="{ 'bg-black/30': slow, 'pointer-events-none': going }" x-show="busy" x-cloak>
         <div class="teller-card" x-show="slow" role="status">
             <span class="teller-ring"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="80" height="80" class="size-20"></span>
             <p class="font-semibold" x-text="long ? @js(__('Still working. Please keep this page open.')) : @js(__('Working on it'))"></p>
