@@ -74,6 +74,11 @@ class Pages
         $name = (string) request()->route()?->getName();
         $up = ['people' => 'people', 'tree' => 'tree', 'news' => 'news', 'voices' => 'voices', 'market' => 'market', 'branches' => 'branches', 'opportunities' => 'opportunities', 'guides' => 'opportunities', 'fathers' => 'requests', 'admin' => 'admin.overview'][strtok($name, '.')] ?? 'more';
 
+        if (in_array($name, ['passkeys', 'two-step'], true) || ($name === 'me' && request()->route('part'))) {
+            $up = 'me';
+            $name = '';
+        }
+
         return route(auth()->user()?->isMember() ? ($up === $name ? 'more' : $up) : 'login');
     }
 }

@@ -171,7 +171,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/opportunities/{opening}', ShowOpening::class)->whereNumber('opening')->name('opportunities.show');
     Route::livewire('/opportunities/{opening}/edit', EditOpening::class)->whereNumber('opening')->name('opportunities.edit');
     Route::livewire('/fund', Fund::class)->name('fund');
-    Route::livewire('/me', MyPage::class)->name('me');
+    Route::livewire('/me/{part?}', MyPage::class)->where('part', '[a-z]+')->name('me');
     Route::post('/phone/notes', PhoneNotesController::class)->middleware('throttle:20,1,phone-notes')->name('phone.notes');
     Route::livewire('/requests', Requests::class)->name('requests');
     Route::livewire('/fathers', Fathers::class)->name('fathers');

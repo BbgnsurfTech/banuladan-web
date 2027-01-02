@@ -161,10 +161,12 @@ class SkillsTest extends TestCase
     {
         $this->get('/skills')->assertRedirect('/login');
         $this->actingAs($this->reader)->get('/skills')->assertOk()->assertSee('Nurse');
-        $this->get('/me')->assertOk()->assertSee('Add work');
+        $this->get('/me')->assertOk()->assertSee('Work, education and skills');
+        $this->get('/me/work')->assertOk()->assertSee('Add work');
         config(['family.directory' => false]);
         $this->get('/skills')->assertNotFound();
-        $this->get('/me')->assertOk()->assertDontSee('Add work');
+        $this->get('/me')->assertOk()->assertDontSee('Work, education and skills');
+        $this->get('/me/work')->assertNotFound();
         $this->get('/people/20')->assertOk()->assertDontSee('Example Hospital');
         $this->get('/how-to')->assertOk()->assertDontSee('Find a relative by skill');
     }

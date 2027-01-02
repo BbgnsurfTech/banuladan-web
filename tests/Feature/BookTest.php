@@ -317,7 +317,7 @@ class BookTest extends TestCase
             $user->profile()->update(['audiences' => json_encode(['picture' => 'close']), 'in_book' => null]);
             $this->assertNotNull($faces()[0]['face']);
             Livewire::actingAs($user->fresh())->test(Question::class)->assertSee('not every member may see it');
-            Livewire::actingAs($user->fresh())->test(MyPage::class)->assertSee('whoever you choose here')->call('printMe', false)->assertSee('is not printed in the family book');
+            Livewire::actingAs($user->fresh())->test(MyPage::class, ['part' => 'picture'])->assertSee('whoever you choose here')->call('printMe', false)->assertSee('is not printed in the family book');
             $this->assertSame([], $faces());
             Livewire::actingAs($user->fresh())->test(MyPage::class)->call('printMe', true);
             $this->assertNotNull($faces()[0]['face']);

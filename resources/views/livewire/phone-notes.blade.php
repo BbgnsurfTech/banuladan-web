@@ -1,6 +1,5 @@
 <section class="card scroll-mt-24" id="phone-notes" x-data="phoneNotes(@js(App\Support\Push::key()), @js($here), @js(['on' => __('This phone gets notifications now.'), 'failed' => __('Notifications could not be switched on. Try again in a moment.')]))" @phone-notes-on="$wire.$refresh()">
-    <h2>{{ __('Notifications on this phone') }}</h2>
-    <p class="mt-2">{{ __('They tell you that something is new, also when the site is closed. They never say a name, because others may see your phone.') }}</p>
+    <p>{{ __('They tell you that something is new, also when the site is closed. They never say a name, because others may see your phone.') }}</p>
     <p class="note mt-3" x-show="install" x-cloak>{{ __('On an iPhone, first put the site on your Home Screen and open it from there.') }} <a class="link" href="{{ route('how-to') }}#iphone">{{ __('Put the site on an iPhone') }}</a></p>
     <p class="note mt-3" x-show="! can && ! install" x-cloak>{{ __('This browser cannot show notifications.') }}</p>
     <p class="note mt-3" x-show="can && ! on && refused" x-cloak>{{ __('Your phone does not let this site show notifications. Allow it in the settings of your phone or browser, then open this page again.') }}</p>

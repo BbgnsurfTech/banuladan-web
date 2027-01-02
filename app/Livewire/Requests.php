@@ -227,8 +227,8 @@ class Requests extends Component
                 'subject' => $answer ? __('About your correction') : __('Your correction is in the record'),
                 'lines' => $answer ? [__('A custodian did not change the record. They wrote:')] : array_filter([__('Thank you. A custodian approved the correction you suggested.'), $change->leftOut() ? __('Not added: :names', ['names' => $change->leftOut()]) : null]),
                 'quote' => $answer ?: null,
-                'button' => __('My page'),
-                'url' => route('me'),
+                'button' => __('Corrections I suggested'),
+                'url' => route('me', 'corrections'),
             ], [Note::Mine, fn () => $answer ? __('About your correction') : __('Your correction is in the record')]);
         }
     }
