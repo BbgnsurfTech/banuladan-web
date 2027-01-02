@@ -45,7 +45,8 @@
                 @if ($ai) <li>{{ __(':helper is an AI, not a person. What you write, say or photograph for :helper is sent to the company that runs the AI. So are the names it needs to answer you. Hidden names and contact details are not looked up for it.', ['helper' => App\Support\Assistant::name()]) }}</li> @endif
                 @if ($ai && App\Support\Assistant::hears()) <li>{{ __('What you speak on the page Ask becomes text, and the sound is not kept on this site.') }}</li> @endif
                 <li>{{ __('The family book prints names that are not hidden. It also prints your picture, whoever may see it on the site, and the few words you wrote for the book. You can say no to that on My page.') }}</li>
-                @if ($pays) <li>{{ __('When you pay for a family book, your email address and the amount go to Paystack, which takes the payment. Your card and bank details are typed there and never reach this site.') }}</li> @endif
+                @if ($pays) <li>{{ __('When you pay for a family book, your email address and the amount go to Paystack, which takes the payment. Your card and bank details are typed there and never reach this site.') }}</li>
+                <li>{{ __('The site keeps which family book you paid for, when and how much. You and the administrators can read it.') }}</li> @endif
                 <li>{{ __('The site keeps a small note (cookie) on your phone or computer, to know that you are signed in and which language you read.') }}</li>
             </ul>
         </section>

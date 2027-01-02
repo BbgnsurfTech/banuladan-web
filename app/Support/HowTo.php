@@ -234,8 +234,13 @@ class HowTo
                 __('Open {Paid family books}. Write what a book costs and for how many days it can be downloaded, and press {Save}.'),
                 __('Copy the secret key from your account at Paystack, write it under {The Paystack account} and press {Test and save}.'),
                 __('With a test key only administrators can pay, and no money moves. Pay for one book to try it, and then save the live key.'),
-                __('Did someone pay in cash? Press {Write down a payment by hand}, fill it in, and press {Open the book for them}.'),
             ], 'note' => __('The money goes straight to the account at Paystack. The site only knows that it was paid.')],
+            'book-sales' => ['title' => __('See how many family books were sold'), 'page' => 'admin.sales', 'steps' => [
+                __('Open {Book sales}. At the top you see the money received and the books paid, for one year or for all years.'),
+                __('Under {Payments} is every payment: who paid, for which book, and how. {Download all payments as Excel} saves the list for your own books.'),
+                __('Did someone pay in cash? Press {Write down a payment by hand}, fill it in, and press {Open the book for them}.'),
+                __('Was money given back? Give it back at Paystack first, and then press {Cancel this payment} here, so that it no longer counts.'),
+            ], 'note' => __('The amounts are what members paid. Paystack keeps a fee from each payment, so a little less arrives in the bank.')],
             'history' => ['title' => __('Put the history in front of the family book'), 'page' => 'admin.history', 'steps' => [
                 __('Open {History in the book}, choose the file and press {Bring it in}.'),
                 __('Choose each language in turn and read the text. You can change it, and then press {Save}.'),

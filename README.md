@@ -160,6 +160,8 @@ A house can be downloaded as a book to print (`/branches/{record}/book`, `App\Su
 
 A book opens once it is paid (`BookOrder`). The prices for the whole family, a branch and a house are set at `/admin/books`, and 0 makes a book free. `App\Support\Paystack` starts the payment and asks Paystack whether it was paid: when the payer comes back, when Paystack calls `/paystack`, and when the payer opens `/books`. What that call says is never believed by itself. The call is optional, so an account that another site uses keeps its own webhook address. With a test key only administrators can pay. An administrator can also write down a payment that came in another way.
 
+What was sold stands at `/admin/sales` (`Sales`): the money received, the books paid by month and by kind, and every payment, also as Excel. A payment is never deleted. `BookOrder::counted()` is the one place that decides what is income: not a test payment, and not one that an administrator cancelled because the money was given back.
+
 The page Credits (`/credits`, `Credit`) thanks those who helped with the family book, the record or this site. Visitors see it too, unless an administrator keeps it for members on `/admin/credits` (`family.credits_open`). A link to it appears once it holds a name. The names are real people, so an administrator types them at `/admin/credits` or brings them in there from a private JSON file, and they never belong in this repository. The file is a list, in which `part` is `book`, `record`, `site` or `other`, and `did` may leave out languages:
 
 ```json

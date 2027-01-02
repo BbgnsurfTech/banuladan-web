@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Livewire\Admin\Books;
 use App\Livewire\Admin\HistoryEditor;
+use App\Livewire\Admin\Sales;
 use App\Livewire\MyPage;
 use App\Livewire\Question;
 use App\Models\BookOrder;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class BookTest extends TestCase
@@ -188,7 +190,7 @@ class BookTest extends TestCase
 
         Http::preventStrayRequests();
         Http::fake(['api.paystack.co/*' => Http::sequence()->push(['status' => false], 401)->push(['status' => false], 400)]);
-        $page = Livewire::actingAs($admin)->test(Books::class)
+        Livewire::actingAs($admin)->test(Books::class)
             ->set('prices.whole', '2,000')->set('prices.house', '-1')->call('savePrices')->assertHasErrors('prices.house')
             ->set('prices.house', '600')->call('savePrices')->assertHasNoErrors()
             ->set('key', 'pk_live_abc')->call('saveKey')->assertHasErrors('key')
@@ -201,11 +203,61 @@ class BookTest extends TestCase
         $this->post('/branches/5/book')->assertSessionHas('trouble');
         $this->actingAs($admin)->get('/branches/5')->assertSee('Pay and download');
 
-        $page = Livewire::actingAs($admin)->test(Books::class)->set('email', 'nobody@example.com')->set('person', $house->id)->set('amount', '600')->call('give')->assertHasErrors('email')
+        Livewire::actingAs($admin)->test(Sales::class)->set('email', 'nobody@example.com')->set('person', $house->id)->set('amount', '600')->call('give')->assertHasErrors('email')
             ->set('email', 'Reader@example.com')->call('give')->assertHasNoErrors()->assertSee($user->name);
         $this->actingAs($user)->get('/branches/5/book')->assertOk();
-        $page = Livewire::actingAs($admin)->test(Books::class)->call('close', BookOrder::sole()->id)->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(Sales::class)->call('cancel', BookOrder::sole()->id)->assertHasNoErrors();
         $this->actingAs($user)->get('/branches/5/book')->assertRedirect();
+        Livewire::actingAs($admin)->test(Sales::class)->call('restore', BookOrder::sole()->id)->assertHasNoErrors();
+        $this->actingAs($user)->get('/branches/5/book')->assertOk();
+    }
+
+    public function test_administrators_see_what_was_sold_and_only_real_money_counts(): void
+    {
+        Notification::fake();
+        [$user, $old, $branch, $house] = $this->family();
+        config(['family.timezone' => 'Africa/Lagos']);
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => Role::Admin])->save();
+        $this->actingAs($user)->get('/admin/sales')->assertForbidden();
+        $sell = function (string $when, Person $person, array $how = []) use ($user) {
+            $this->travelTo($when);
+            $order = BookOrder::begin($user, $person);
+            $order->pay($how + ['by' => BookOrder::PAYSTACK, 'test' => false]);
+
+            return $order;
+        };
+        // Half past eleven at night on the server is already the new year, and the new month, in Lagos.
+        $sell('2026-12-31 23:30:00', $old);
+        $sell('2026-11-10 12:00:00', $branch);
+        $sell('2027-02-01 12:00:00', $house, ['test' => true]);
+        $sell('2027-02-02 12:00:00', $house, ['by' => BookOrder::HAND, 'given_by_id' => $admin->id, 'note' => '=1+1']);
+        $back = $sell('2027-02-03 12:00:00', $house);
+        $this->paystack();
+        $this->payment = ['status' => 'abandoned'];
+        $lost = BookOrder::begin($user, $house);
+
+        $page = Livewire::actingAs($admin)->test(Sales::class)
+            ->assertViewHas('total', ['count' => 4, 'amount' => 2700])->assertViewHas('month', ['count' => 2, 'amount' => 1000])
+            ->assertViewHas('months', fn ($months) => $months->map(fn ($one) => $one['amount'])->all() === ['02/2027' => 1000, '01/2027' => 1000, '11/2026' => 700])
+            ->call('cancel', $back->id)->assertViewHas('total', ['count' => 3, 'amount' => 2200])
+            ->set('year', '2026')->assertViewHas('total', ['count' => 1, 'amount' => 700])->assertViewHas('orders', fn ($orders) => $orders->total() === 1)
+            ->set('year', '2027')->assertViewHas('total', ['count' => 2, 'amount' => 1500])->assertViewHas('orders', fn ($orders) => $orders->total() === 4)
+            ->call('ask', $lost->id)->assertViewHas('total', ['count' => 2, 'amount' => 1500]);
+        $this->assertNull($lost->fresh()->paid_at);
+        $this->payment = [];
+        $page->call('ask', $lost->id)->assertViewHas('total', ['count' => 3, 'amount' => 2000])->assertViewHas('unfinished', fn ($orders) => $orders->isEmpty());
+        $this->actingAs($admin)->get('/admin')->assertSee('₦2,700');
+
+        $file = tempnam(sys_get_temp_dir(), 'sales');
+        file_put_contents($file, base64_decode(Livewire::actingAs($admin)->test(Sales::class)->call('excel')->assertFileDownloaded('book-sales-2027-02-03.xlsx')->effects['download']['content']));
+        $sheet = IOFactory::load($file)->getActiveSheet();
+        unlink($file);
+        $this->assertSame([2700, '=1+1'], [(int) $sheet->getCell('B8')->getCalculatedValue(), $sheet->getCell('G5')->getValue()]);
+
+        // The sale stays when the account of the buyer is gone.
+        $user->delete();
+        Livewire::actingAs($admin)->test(Sales::class)->assertViewHas('total', ['count' => 4, 'amount' => 2700])->assertSee('Someone who left');
     }
 
     public function test_every_book_opens_with_the_history_in_each_language_that_has_one(): void
