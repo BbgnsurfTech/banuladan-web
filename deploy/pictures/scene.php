@@ -8,6 +8,7 @@ use App\Models\BookOrder;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Draft;
+use App\Models\Idea;
 use App\Models\Opening;
 use App\Models\Person;
 use App\Models\Post;
@@ -95,6 +96,9 @@ Draft::create(['user_id' => $member->id, 'form' => 'list-'.$person(9)->id, 'data
 
 // The buttons of the AI only show when a service is connected. Nothing is sent to it.
 app(Settings::class)->put(['family.fund' => true, 'family.paystack.key' => 'sk_live_example', 'family.ai.service' => ['provider' => 'other', 'url' => 'http://127.0.0.1:9/v1', 'key' => 'example', 'model' => 'example']]);
+
+// What members suggested for the site.
+Idea::create(['user_id' => $tailor->id, 'title' => 'All birthdays of a month', 'text' => 'I would like to see all birthdays of a month on one page.'])->supporters()->attach($member->id);
 
 // A family book that is paid, for the page with the books of this reader.
 BookOrder::begin($member, $person(2))->forceFill(['by' => BookOrder::PAYSTACK, 'paid_at' => now(), 'until' => now()->addDays(30)])->save();
