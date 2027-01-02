@@ -38,6 +38,10 @@ return [
     // Whether members can advertise what they sell or do.
     'market' => true,
 
+    // In the market: asking the whole family for something, and buying together.
+    'wants' => true,
+    'joint_buys' => true,
+
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 

@@ -236,6 +236,22 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->overseesAll() || ($this->decides() && in_array($person->id, $this->house(), true));
     }
 
+    /** What this member calls the other, such as "uncle (Baba)". Nothing when one of them has no name in the record, or a name that this member may not see. */
+    public function kinTo(User $other): ?string
+    {
+        $there = $other->person;
+
+        return $this->person_id && $there && $this->person_id !== $there->id && ! $there->concealed() ? app(Kinship::class)->term($this->person_id, $there->id) : null;
+    }
+
+    /** Whether the other is a parent, brother, aunt, cousin or the like of this member, and this member may know who it is. */
+    public function closeTo(User $other): bool
+    {
+        $there = $other->person;
+
+        return $this->person_id && $there && $this->person_id !== $there->id && ! $there->concealed() && app(Kinship::class)->close($this->person_id, $there->id);
+    }
+
     public function preferredLocale(): string
     {
         return $this->locale ?? config('family.locale');

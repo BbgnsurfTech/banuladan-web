@@ -9,12 +9,14 @@ use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Draft;
 use App\Models\Idea;
+use App\Models\JointBuy;
 use App\Models\Opening;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Shop;
 use App\Models\User;
+use App\Models\Want;
 use App\Support\NameList;
 use App\Support\Pictures;
 use App\Support\Settings;
@@ -62,6 +64,12 @@ $shop->wares()->create(['kind' => 'product', 'name' => 'Kaftan', 'price' => '25,
 foreach ([['work', 'Tailor', 'crafts', 'Example Tailoring'], ['skill', 'Embroidery', 'crafts', null]] as [$kind, $name, $field, $place]) {
     $tailor->talents()->create(['kind' => $kind, 'name' => $name, 'field' => $field, 'place' => $place, 'town' => $place ? 'Katsina' : null, 'current' => $kind === 'work', 'audience' => 'members']);
 }
+$shop->praises()->create(['user_id' => $member->id, 'words' => 'Fine work, and ready on the day.']);
+$want = Want::create(['user_id' => $member->id, 'title' => 'Kaftans for a wedding', 'trade' => 'clothes', 'town' => 'Katsina', 'about' => 'Six, all from the same cloth.']);
+$want->offers()->create(['user_id' => $tailor->id, 'shop_id' => $shop->id, 'offer' => 'I can sew six in ten days, 22,000 each.']);
+$buy = JointBuy::create(['user_id' => $tailor->id, 'title' => 'Rice from the mill', 'trade' => 'food', 'town' => 'Kano', 'about' => 'Pay when all bags are taken. I bring them to the old house.', 'unit' => '50 kg', 'target' => 10, 'price' => 62000, 'price_alone' => 75000,
+    'ends_on' => now()->addDays(14)->format('Y-m-d'), 'whatsapp' => '+234 800 000 0000']);
+$buy->shares()->create(['user_id' => $tailor->id, 'amount' => 4]);
 Profile::create(['user_id' => $tailor->id, 'advises' => true, 'advice' => 'Tailoring']);
 Opening::create(['user_id' => $tailor->id, 'kind' => 'training', 'title' => 'Sewing course', 'town' => 'Katsina', 'field' => 'crafts', 'about' => 'Three months, for beginners.']);
 $account('Asmau', null, Role::Member)->forceFill(['approved_at' => now()])->save();

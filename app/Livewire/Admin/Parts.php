@@ -21,6 +21,10 @@ class Parts extends Component
 
     public bool $market = true;
 
+    public bool $wants = true;
+
+    public bool $joint_buys = true;
+
     public bool $ideas = true;
 
     public bool $fund = false;
@@ -39,7 +43,7 @@ class Parts extends Component
 
     public bool $tree_export = true;
 
-    private const SWITCHES = ['news', 'voices', 'market', 'ideas', 'fund', 'directory', 'employment', 'opportunities', 'office', 'through', 'tree_export'];
+    private const SWITCHES = ['news', 'voices', 'market', 'wants', 'joint_buys', 'ideas', 'fund', 'directory', 'employment', 'opportunities', 'office', 'through', 'tree_export'];
 
     public function mount(): void
     {
