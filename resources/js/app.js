@@ -1,3 +1,4 @@
+import passkey from './passkeys';
 import phoneNotes from './phone-notes';
 
 // Android says early that it can install the site, before the page is ready to offer it.
@@ -118,6 +119,8 @@ document.addEventListener('livewire:navigated', () => {
 let teller = null;
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('passkey', passkey);
+
     window.Alpine.data('installer', () => ({
         open: false,
         steps: false,
