@@ -318,6 +318,46 @@
     }
 }
 
+/* The AI helper in the corner of every page (resources/views/components/helper.blade.php). */
+@layer components {
+    .helper-corner { @apply fixed end-4 bottom-4 z-20 flex items-end gap-3 transition duration-200 lg:end-6 lg:bottom-6; }
+    .helper-button { @apply relative size-15 flex-none cursor-pointer rounded-full border-[3px] border-page bg-page transition duration-150 active:scale-92 lg:size-16; box-shadow: 0 0 0 1.5px var(--color-frame), 0 8px 22px -4px rgb(4 40 40 / .5); -webkit-tap-highlight-color: transparent; }
+    .helper-mark { @apply absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border-2 border-page bg-teal px-1.5 text-[.68rem] leading-4 font-semibold text-white; font-family: 'Noto Sans', sans-serif; }
+    .helper-news { @apply absolute -end-0.5 -top-0.5 size-4 rounded-full border-2 border-page bg-hot; }
+    .helper-name { @apply pointer-events-none absolute end-full top-1/2 me-3 -translate-y-1/2 rounded-full bg-deep px-3.5 py-1.5 font-semibold whitespace-nowrap text-white opacity-0 transition-opacity duration-150; }
+    .helper-button:focus-visible > .helper-name { @apply opacity-100; }
+    @media (hover: hover) { .helper-button:hover > .helper-name { @apply opacity-100; } }
+    .helper-hello { @apply mb-2 flex max-w-72 items-start rounded-2xl rounded-ee-sm border border-line bg-page leading-snug text-ink shadow-xl; }
+    .helper-corner:has(.helper-hello:not([style*='none'])) .helper-name { @apply hidden; }
+    .helper-face .eyes { transform-box: fill-box; transform-origin: center; }
+    .helper-button .eyes { animation: helper-blink 7s 2s infinite; }
+    @keyframes helper-blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.1); } }
+
+    .helper-panel { @apply fixed inset-auto end-6 bottom-6 z-40 m-0 h-[min(42rem,calc(100dvh-7rem))] max-h-none w-[26rem] max-w-none flex-col overflow-hidden rounded-3xl border border-line bg-page p-0 text-ink shadow-2xl; }
+    .helper-panel[open] { @apply flex; animation: helper-open .22s ease-out; }
+    .helper-panel::backdrop { @apply bg-black/45; }
+    @keyframes helper-open { from { opacity: 0; transform: translateY(1.5rem) scale(.97); } }
+
+    /* Above the bar at the bottom, which goes up to --breakpoint-nav. */
+    @media (width < 78rem) {
+        .helper-corner { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+        .helper-panel { bottom: calc(5rem + env(safe-area-inset-bottom)); height: min(42rem, 100dvh - 9.5rem); }
+    }
+    /* On a phone the window comes up from the bottom over the whole width, and stays above the keyboard. */
+    @media (width < 48rem) {
+        .helper-panel { @apply inset-x-0 w-full rounded-b-none border-x-0 border-b-0; bottom: var(--covered, 0px); height: calc(var(--seen, 100dvh) - max(1.5rem, env(safe-area-inset-top))); }
+        html:has(.helper-panel:modal) { overflow: hidden; }
+    }
+    @media (width < 64rem) {
+        /* The last lines of a page can be scrolled clear of the button, and it makes room while someone reads on or types. */
+        body:has(.helper-corner) #page { padding-bottom: 4.5rem; }
+        .helper-corner.away, body:has(#page :is(textarea, select, input:not([type='checkbox'], [type='radio'])):focus) .helper-corner { @apply pointer-events-none translate-y-6 opacity-0; }
+        .helper-corner.away:focus-within { @apply pointer-events-auto translate-y-0 opacity-100; }
+    }
+    @media (64rem <= width < 88rem) { body:has(.helper-corner) footer { padding-inline-end: 5rem; } }
+    @media (prefers-reduced-motion: reduce) { .helper-button .eyes, .helper-panel[open] { animation: none; } }
+}
+
 /* Outside the layers, because these change spacing that the views set themselves. */
 @media (width < 64rem) {
     .app :is(.hero > *, #page > * > .max-w-page, #page > .pt-10) { padding-top: 1.25rem; padding-bottom: 1.5rem; }

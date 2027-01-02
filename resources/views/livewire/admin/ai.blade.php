@@ -26,6 +26,7 @@
             <form wire:submit="saveAsking" class="panel space-y-5">
                 <h2>{{ __('Help for members') }}</h2>
                 <x-tick :label="__('Members can use :helper, the AI helper', ['helper' => App\Support\Assistant::name()])" :help="__('On the page Ask, the site looks in the record and works out relationships itself, and the AI only puts the answer into words. In Family life, the AI can write an announcement from the facts that a member gives.')" wire:model="ask" />
+                <x-tick :label="__('Show :helper as a round button on every page', ['helper' => App\Support\Assistant::name()])" :help="__('Pressing it opens the chat over the page. Without it, members find the chat in the menu.')" wire:model="ask_button" />
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-input name="helper" :label="__('Name of the AI helper')" wire:model="helper" maxlength="30" required />
                     <x-input name="helper_ajami" :label="__('The same name in Ajami')" wire:model="helper_ajami" maxlength="30" dir="rtl" lang="ha-Arab" />

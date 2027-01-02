@@ -85,6 +85,9 @@ return [
     'ask' => true,
     'ask_limit' => 20,
 
+    // Whether the face of the AI helper stands as a round button in the corner of every page and opens the same chat there.
+    'ask_button' => true,
+
     // What the family calls its relatives, in its own language. The page shows it next to the English word. Empty means English only.
     'words' => [
         'father' => 'uba', 'mother' => 'uwa',

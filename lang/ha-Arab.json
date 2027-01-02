@@ -2672,5 +2672,12 @@
     "The name of the site, its first language, the time zone and the country code.": "سُونَنْ شَافِنْ، هَرْشٜنْسَ نَا فَرْکُواْ، یَنْکِنْ لُوکَثِی دَ لَمْبَرْ ڨَسَا.",
     "Who may join, who must use two-step sign-in, and who answers questions about privacy.": "وَطَنْدَ زَا سُو إِیَا شِغَ، وَطَنْدَ دُولٜ سُو یِی أَمْفَانِی دَ شِغَ تَا مَتَاکِی بِیُ، دَ وَنْدَ یَکٜىٰ أَمْسَا تَمْبَیُویِی کَنْ سِرِّی.",
     "Switch the market, family life, voices and other parts on or off.": "کُنَّا کُواْ کَشٜىٰ کَاسُوَا، رَایُوَرْ إِیَالِی، مُرْیُویِی دَ سَوْرَنْ سَسَّا.",
-    "What the family calls an uncle, an aunt and other relatives.": "یَدَّ إِیَالِی سُکٜىٰ کِرَنْ کَاوُ، غُوغُّواْ دَ سَوْرَنْ ۑَنْعُوَا."
+    "What the family calls an uncle, an aunt and other relatives.": "یَدَّ إِیَالِی سُکٜىٰ کِرَنْ کَاوُ، غُوغُّواْ دَ سَوْرَنْ ۑَنْعُوَا.",
+    "I am :helper, the AI helper": "نِی نٜىٰ :helper، مَتَیْمَکِنْ AI",
+    "Ask me about the family": "یِی مِنِی تَمْبَیَا غَمٜ دَ إِیَالِی",
+    "The answer is here": "أَمْسَا تَا زُواْ",
+    "AI helper": "مَتَیْمَکِنْ AI",
+    "Show :helper as a round button on every page": "نُونَا :helper أَ مَڟَیِنْ مَٻَلِّ مَیْ زَغَیٜىٰ أَ کُووَنٜىٰ شَافِ",
+    "Pressing it opens the chat over the page. Without it, members find the chat in the menu.": "دَنَّ شِی یَنَا بُوطٜىٰ هِرَا أَ کَنْ شَافِنْ. إِدَنْ بَابُ شِی، مَمْبُوبِ سُونَا سَامُنْ هِرَرْ أَ مٜنُ.",
+    "The round button with the face of :helper in the corner of a page opens the same chat there.": "مَٻَلِّ مَیْ زَغَیٜىٰ دَ فُسْکَرْ :helper أَ کُسُرْوَرْ شَافِ یَنَا بُوطٜىٰ وَنَّنْ هِرَرْ أَ نَنْ."
 }

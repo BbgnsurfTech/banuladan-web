@@ -252,7 +252,7 @@ document.addEventListener('alpine:init', () => {
             // Looking around only shows a thin line. The update page shows its own steps.
             const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', 'dropUpload', 'correct', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             // The page Ask says itself what it is doing.
-            const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step', 'hear'];
+            const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step', 'hear', '__lazyLoad'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
                 const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));
                 const heavy = names.some((name) => !name.startsWith('$') && !light.includes(name));
@@ -553,6 +553,7 @@ document.addEventListener('alpine:init', () => {
         fading: false,
         init() {
             this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.inside = this.$root.closest('.helper-panel') ? this.$root : null; // in the window over a page, the chat scrolls and not the page
         },
         destroy() {
             this.left = true;
@@ -574,7 +575,7 @@ document.addEventListener('alpine:init', () => {
         async send() {
             const question = this.$wire.question.trim();
             if (this.waiting) return;
-            if (!question) return document.getElementById('question').focus();
+            if (!question) return this.$root.querySelector('textarea').focus();
             this.finish?.();
             Object.assign(this, { waiting: true, asked: question, seen: [] });
             this.talk();
@@ -594,6 +595,7 @@ document.addEventListener('alpine:init', () => {
             this.hush();
             this.waiting = false;
             const last = [...this.$refs.talk.querySelectorAll('[data-answer]')].pop();
+            if (answered) this.$dispatch('helper-answered');
             answered && last ? this.tell(last) : this.$wire.question = question;
         },
         talk() {
@@ -610,7 +612,8 @@ document.addEventListener('alpine:init', () => {
         tell(answer) {
             const place = answer.querySelector('[data-words]'), after = answer.querySelector('[data-after]');
             const parts = place.textContent.match(/\s*\S+/g) ?? [];
-            const follow = () => { if (place.getBoundingClientRect().bottom > innerHeight - 160) scrollBy({ top: place.getBoundingClientRect().bottom - innerHeight + 220 }); };
+            const end = () => this.inside?.getBoundingClientRect().bottom ?? innerHeight, high = () => this.inside?.clientHeight ?? innerHeight;
+            const follow = () => { if (place.getBoundingClientRect().bottom > end() - 160) (this.inside ?? window).scrollBy({ top: place.getBoundingClientRect().bottom - end() + 220 }); };
             if (this.calm) return answer.scrollIntoView({ block: 'center' });
             let at = 0;
             place.setAttribute('aria-busy', 'true');
@@ -623,7 +626,7 @@ document.addEventListener('alpine:init', () => {
                 place.removeAttribute('aria-busy');
                 after.hidden = false;
                 this.finish = null;
-                if (answer.offsetHeight < innerHeight - 220) answer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (answer.offsetHeight < high() - 220) answer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             };
             // Long answers go faster, so that nobody waits for words that are already here.
             const pace = Math.max(12, Math.min(45, 4000 / parts.length));
@@ -632,6 +635,74 @@ document.addEventListener('alpine:init', () => {
                 follow();
                 if (at >= parts.length) this.finish();
             }, pace);
+        },
+    }));
+
+    // The round button of the AI helper and the window it opens (resources/views/components/helper.blade.php).
+    // Both stay when the next page opens, so a conversation goes on while the reader looks at the people in an answer.
+    window.Alpine.data('helper', () => ({
+        open: false,
+        hello: false,
+        news: false, // an answer arrived while the window was closed
+        away: false, // out of the way on a phone while the reader scrolls down
+        init() {
+            let last = scrollY;
+            this.scrolled = () => {
+                const end = innerHeight + scrollY > document.documentElement.scrollHeight - 80;
+                if (Math.abs(scrollY - last) < 8 && !end) return;
+                this.away = scrollY > last && scrollY > 80 && !end;
+                last = scrollY;
+            };
+            this.moved = () => {
+                this.away = false;
+                if (this.$refs.panel.matches(':modal')) this.close();
+            };
+            // The keyboard of a phone covers the lower part of the page, and the window has to stand above it.
+            this.fit = () => {
+                const seen = window.visualViewport, style = this.$refs.panel.style;
+                style.setProperty('--seen', seen.height + 'px');
+                style.setProperty('--covered', Math.max(0, innerHeight - seen.height - seen.offsetTop) + 'px');
+            };
+            addEventListener('scroll', this.scrolled, { passive: true });
+            document.addEventListener('livewire:navigate', this.moved);
+            window.visualViewport?.addEventListener('resize', this.fit);
+            window.visualViewport?.addEventListener('scroll', this.fit);
+            // It introduces itself once on each device.
+            let met = true;
+            try { met = Boolean(localStorage.getItem('helper-met')); } catch { /* storage is switched off */ }
+            if (!met) this.greeting = setTimeout(() => {
+                this.hello = true;
+                this.met();
+                this.greeting = setTimeout(() => { this.hello = false; }, 12000);
+            }, 1500);
+        },
+        destroy() {
+            clearTimeout(this.greeting);
+            removeEventListener('scroll', this.scrolled);
+            document.removeEventListener('livewire:navigate', this.moved);
+            window.visualViewport?.removeEventListener('resize', this.fit);
+            window.visualViewport?.removeEventListener('scroll', this.fit);
+        },
+        met() {
+            try { localStorage.setItem('helper-met', '1'); } catch { /* it says hello again on the next visit */ }
+        },
+        show() {
+            clearTimeout(this.greeting);
+            this.met();
+            Object.assign(this, { open: true, hello: false, news: false });
+            const panel = this.$refs.panel;
+            // On a phone it covers the page. On a wide screen the page beside it can still be used.
+            matchMedia('(width < 48rem)').matches ? panel.showModal() : panel.show();
+            // On a phone this would open the keyboard over the examples.
+            if (matchMedia('(pointer: fine)').matches) panel.querySelector('textarea')?.focus();
+        },
+        close() {
+            this.$refs.panel.close();
+        },
+        closed() {
+            this.open = false;
+            this.$dispatch('helper-closed'); // stops a recording
+            this.$nextTick(() => this.$refs.button.focus({ preventScroll: true }));
         },
     }));
 
