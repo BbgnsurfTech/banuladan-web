@@ -159,6 +159,8 @@
     .six .field:autofill { transition: background-color 1s 86400s; }
     @keyframes six-caret { 50% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .six-boxes i::after { animation: none !important; } }
+    /* Between two ways to sign in. */
+    .gate-or { @apply flex items-center gap-4 text-sm text-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line; }
     .link { @apply text-link underline underline-offset-4; }
     /* The tree: a column for each generation, with lines drawn by resources/js/app.js. */
     .tree { @apply overflow-auto border-y border-line; max-height: max(28rem, calc(100vh - 13rem)); }
@@ -302,6 +304,16 @@
         .app h2 { @apply text-xl; }
         .app .hero { @apply rounded-b-[1.75rem]; background: linear-gradient(var(--color-deep), var(--color-teal) 45%, light-dark(#1d8a83, #0f6462)); }
         .app .relief { display: none; }
+        /* Signing in and joining: the form stands on a wall with pinnacles, all of one height, in front of the sign of the family. */
+        .app .gate { background: linear-gradient(var(--color-deep), var(--color-teal) 9rem, light-dark(#1d8a83, #0f6462) 20rem); }
+        .app .gate .hero { @apply rounded-none; background: none; }
+        .app .gate-wall { @apply relative bg-page; }
+        .app .gate-wall::before { @apply absolute inset-x-0 bottom-full -mb-1 h-5 bg-page content-['']; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 20'%3E%3Cpath d='M0 20V16h19L26 1l7 15h19v4z'/%3E%3C/svg%3E") center bottom / 52px 20px round no-repeat; }
+        .app .gate-wall .field { background: light-dark(#f3f8f7, #0f2d2c); }
+        .app .gate-wall .field:focus-visible { @apply border-frame bg-page; outline: 2px solid var(--color-frame); outline-offset: -1px; }
+        /* The six boxes of the code show by themselves which one is next. */
+        .app .gate-wall .six:has(.six-boxes:not([x-cloak])) .field { background: none; border-color: transparent; outline: none; }
+        .app body:has(.gate) { @apply bg-page; }
         .app :is(.button, .button-plain, .button-light) { @apply min-h-12 rounded-full px-6 transition duration-150 active:scale-95; }
         .app .hero :is(.button, .button-light) { @apply min-h-11 border-[1.5px] px-4 text-[.95rem]; }
         .app .hero .button { @apply border-transparent; }
@@ -362,6 +374,8 @@
 @media (width < 64rem) {
     .app :is(.hero > *, #page > * > .max-w-page, #page > .pt-10) { padding-top: 1.25rem; padding-bottom: 1.5rem; }
     /* A row of filters slides sideways instead of taking three lines. */
+    .app body:has(.gate) footer { @apply bg-page text-soft; }
+    .app .gate .hero > * { padding-top: .5rem; padding-bottom: 2.5rem; }
     .app .chips { @apply -mx-4 flex-nowrap overflow-x-auto px-4; scrollbar-width: none; }
     .app .chips > * { @apply flex-none rounded-full border border-line bg-page; }
     .app .chips > [aria-pressed='true'] { @apply border-teal bg-teal; }

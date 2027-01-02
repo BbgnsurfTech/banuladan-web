@@ -623,7 +623,8 @@ class AccountTest extends TestCase
         Pictures::tidy();
         $this->assertSame([], $small());
 
-        $this->post('/logout')->assertRedirect('/')->assertHeader('Clear-Site-Data', '"cache"');
+        $this->post('/logout')->assertRedirect('/login')->assertHeader('Clear-Site-Data', '"cache"');
+        $this->get('/login')->assertOk()->assertSee('You are signed out.');
         File::deleteDirectory($folder);
     }
 

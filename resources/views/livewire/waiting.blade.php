@@ -1,5 +1,5 @@
 @php($title = ['refused' => __('We could not confirm you yet'), 'waiting' => __('Waiting for a custodian')][$claim?->status] ?? __('Your access is switched off'))
-<div class="flex flex-1 flex-col"><x-gate :$title>
+<div class="flex flex-1 flex-col"><x-gate compact :$title>
     @if ($claim?->status === 'refused')
         <p class="note"><bdi>{{ $claim->answer }}</bdi></p>
         <form wire:submit="again" class="mt-6 space-y-5">
