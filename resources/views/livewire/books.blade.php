@@ -20,7 +20,9 @@
                 @if ($order->isOpen())
                     <p class="mt-1">{{ __('You can download it until :day.', ['day' => $order->lastDay()]) }}</p>
                     @unless ($order->person->concealed()) <x-book-links :person="$order->person" /> @endunless
-                @else <p class="mt-1 text-soft">{{ __('The time to download it is over.') }}</p> @endif
+                @else <p class="mt-1 text-soft">{{ __('The time to download it is over.') }}</p>
+                    @if ($order->person && ! $order->person->concealed()) <p class="mt-3"><a class="button-plain" href="{{ route('branches.show', $order->person) }}#book">{{ __('Get this book again') }}<span class="sr-only"> {{ $order->title() }}</span></a></p> @endif
+                @endif
                 <dl class="facts mt-5 border-t border-line pt-4 text-sm">
                     <dt class="text-soft">{{ __('Paid') }}</dt><dd><bdi>{{ FundEntry::money($order->amount) }}</bdi></dd>
                     <dt class="text-soft">{{ __('Day') }}</dt><dd><bdi>{{ $order->paid_at->timezone(config('family.timezone'))->format('d/m/Y') }}</bdi></dd>

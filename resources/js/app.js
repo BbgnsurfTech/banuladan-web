@@ -668,6 +668,103 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // The links to a family book (resources/views/components/book-links.blade.php). The page fetches the book, and then the reader
+    // says where it goes. Phones only open their own window for that right after a press, so it always takes a press of its own.
+    window.Alpine.data('book', (words) => ({
+        apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+        sharing: false,
+        making: false,
+        part: 0,
+        file: null,
+        told: '',
+        wrong: '',
+        init() {
+            const test = new File(['%PDF'], 'book.pdf', { type: 'application/pdf' });
+            this.sharing = (this.apple || /Android/.test(navigator.userAgent)) && Boolean(navigator.canShare?.({ files: [test] }));
+        },
+        destroy() {
+            this.stop();
+        },
+        get size() {
+            return this.file ? `${Math.max(0.1, this.file.size / 1048576).toFixed(1)} MB` : '';
+        },
+        async get(event) {
+            const link = event.target.closest('a');
+            // An old iPhone, and the small browser inside another Android app, cannot keep a file from a page. There the link works by itself.
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (this.apple && !this.sharing) || /; wv\)/.test(navigator.userAgent)) return;
+            event.preventDefault();
+            if (this.making) return;
+            const off = this.off = new AbortController();
+            Object.assign(this, { making: true, part: 0, file: null, told: '', wrong: '' });
+            this.show();
+            try {
+                const answer = await fetch(link.href, { redirect: 'manual', signal: off.signal });
+                // Not paid any more, or signed out. The site says so on the page it sends the reader to.
+                if (answer.type === 'opaqueredirect') {
+                    this.making = false;
+                    return location.assign(link.href);
+                }
+                if (!answer.ok || !answer.headers.get('Content-Type')?.startsWith('application/pdf')) throw Object.assign(new Error(), { status: answer.status });
+                const all = answer.headers.get('Content-Encoding') ? 0 : Number(answer.headers.get('Content-Length'));
+                const parts = [];
+                let here = 0;
+                for (const reader = answer.body.getReader(); ;) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    parts.push(value);
+                    here += value.length;
+                    if (all) this.part = Math.min(100, Math.floor((here / all) * 100));
+                }
+                const name = answer.headers.get('Content-Disposition')?.match(/filename="?([^";]+)/)?.[1] ?? 'family.pdf';
+                this.file = new File(parts, name, { type: 'application/pdf' });
+            } catch (error) {
+                if (off.signal.aborted) return;
+                this.wrong = words.errors[error.status] ?? words.lost;
+            }
+            this.making = false;
+            this.show();
+        },
+        stop() {
+            this.off?.abort();
+            this.making = false;
+        },
+        show() {
+            this.$nextTick(() => this.$refs.box?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+        },
+        // Asks where to put the book when the browser can, and otherwise hands it to the downloads.
+        async save() {
+            const { file } = this;
+            this.told = this.wrong = '';
+            if (window.showSaveFilePicker) {
+                try {
+                    const place = await window.showSaveFilePicker({ suggestedName: file.name, types: [{ accept: { 'application/pdf': ['.pdf'] } }] });
+                    const pen = await place.createWritable();
+                    await pen.write(file);
+                    await pen.close();
+                    this.told = words.kept.replace(':name', () => place.name);
+                    this.show();
+                    return;
+                } catch (error) {
+                    if (error.name === 'AbortError') return; // The reader closed the window.
+                }
+            }
+            const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+            this.told = words.down.replace(':name', () => file.name);
+            this.show();
+        },
+        async share() {
+            this.told = this.wrong = '';
+            try {
+                await navigator.share({ files: [this.file] });
+                if (this.apple) this.told = words.shared;
+            } catch (error) {
+                if (error.name !== 'AbortError') this.wrong = words.failed;
+            }
+        },
+    }));
+
     // A form with a file, which is sent as soon as it is chosen. On a slow connection that takes a while, so the form
     // shows how much has arrived. A press on the button is kept until the file is here. See <x-file> and <x-send>.
     window.Alpine.data('upload', (name) => ({

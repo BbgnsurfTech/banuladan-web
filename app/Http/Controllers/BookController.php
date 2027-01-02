@@ -23,7 +23,10 @@ class BookController
         }
         $name = Str::slug(config('family.name').' '.($person->name_hidden ? $person->record_no : $person->name)) ?: 'family';
 
-        return response(Book::pdf($person, $request->boolean('large')))->header('Content-Type', 'application/pdf')
+        $book = Book::pdf($person, $request->boolean('large'));
+
+        // With the length, the page can show how much has arrived.
+        return response($book)->header('Content-Type', 'application/pdf')->header('Content-Length', (string) strlen($book))
             ->header('Content-Disposition', 'attachment; filename="'.$name.'.pdf"')->header('Cache-Control', 'no-store, private');
     }
 

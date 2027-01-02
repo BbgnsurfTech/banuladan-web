@@ -51,7 +51,7 @@ class Pages
     /** The reader is on this page, or on one that belongs to it. */
     public static function here(string $page): bool
     {
-        return request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*', 'news' => 'news*', 'voices' => 'voices*', 'branches' => ['branches*', 'books'], 'opportunities' => ['opportunities*', 'guides']][$page] ?? $page);
+        return request()->routeIs(['admin.overview' => 'admin.*', 'market' => 'market*', 'news' => 'news*', 'voices' => 'voices*', 'branches' => 'branches*', 'opportunities' => ['opportunities*', 'guides']][$page] ?? $page);
     }
 
     /**
@@ -72,7 +72,7 @@ class Pages
     public static function up(): string
     {
         $name = (string) request()->route()?->getName();
-        $up = ['people' => 'people', 'news' => 'news', 'voices' => 'voices', 'market' => 'market', 'branches' => 'branches', 'opportunities' => 'opportunities', 'guides' => 'opportunities', 'fathers' => 'requests', 'books' => 'branches', 'admin' => 'admin.overview'][strtok($name, '.')] ?? 'more';
+        $up = ['people' => 'people', 'news' => 'news', 'voices' => 'voices', 'market' => 'market', 'branches' => 'branches', 'opportunities' => 'opportunities', 'guides' => 'opportunities', 'fathers' => 'requests', 'admin' => 'admin.overview'][strtok($name, '.')] ?? 'more';
 
         return route(auth()->user()?->isMember() ? ($up === $name ? 'more' : $up) : 'login');
     }
