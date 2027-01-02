@@ -1,3 +1,5 @@
+import passkey from './passkeys';
+
 // Android says early that it can install the site, before the page is ready to offer it.
 let offer = null;
 addEventListener('beforeinstallprompt', (event) => {
@@ -115,6 +117,8 @@ document.addEventListener('livewire:navigated', () => {
 let teller = null;
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('passkey', passkey);
+
     window.Alpine.data('installer', () => ({
         open: false,
         steps: false,
