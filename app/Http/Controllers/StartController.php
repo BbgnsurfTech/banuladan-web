@@ -32,14 +32,9 @@ class StartController extends Controller
     public function more(): View
     {
         $user = auth()->user();
-        $open = Pages::open();
-        $some = fn (array $pages) => array_intersect_key($open, array_flip($pages));
 
-        return view('app.more', [...$this->reader($user), 'waiting' => $user->requestsWaiting(), 'fresh' => Post::newFor($user), 'groups' => [
-            __('The family') => $some(['related', 'ask', 'branches', 'records']),
-            __('Together') => $some(['news', 'voices', 'market', 'skills', 'opportunities', 'fund', 'ideas']),
-            __('Your work') => ($user->decides() ? ['requests' => __('Requests')] : []) + Pages::forDeciders($user) + ($user->isAdmin() ? ['admin.overview' => __('Administration')] : []),
-        ]]);
+        return view('app.more', [...$this->reader($user), 'waiting' => $user->requestsWaiting(), 'fresh' => Post::newFor($user),
+            'groups' => Pages::groups() + [__('Your work') => Pages::work($user)]]);
     }
 
     /** @return array<string, mixed> */

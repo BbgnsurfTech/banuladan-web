@@ -27,6 +27,27 @@ class Pages
         return $user->decides() && config('family.employment') ? ['employment' => __('Who has work')] : [];
     }
 
+    /** What someone has to do for the family, for those who have a task. @return array<string, string> */
+    public static function work(User $user): array
+    {
+        return ($user->decides() ? ['requests' => __('Requests')] : []) + self::forDeciders($user) + ($user->isAdmin() ? ['admin.overview' => __('Administration')] : []);
+    }
+
+    /**
+     * The pages that are not in the first row of a menu, under a title each.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function groups(): array
+    {
+        $some = fn (string ...$pages) => array_intersect_key(self::open(), array_flip($pages));
+
+        return [
+            __('The family') => $some('related', 'ask', 'branches', 'records'),
+            __('Together') => $some('news', 'voices', 'market', 'skills', 'opportunities', 'fund', 'ideas'),
+        ];
+    }
+
     /** The reader is on this page, or on one that belongs to it. */
     public static function here(string $page): bool
     {
