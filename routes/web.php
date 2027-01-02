@@ -50,6 +50,7 @@ use App\Models\Person;
 use App\Models\Post;
 use App\Support\FrontPage;
 use App\Support\HowTo;
+use App\Support\Pictures;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -124,7 +125,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/records', RecordsOffice::class)->name('records');
     Route::livewire('/skills', Skills::class)->name('skills');
     Route::get('/how-to', fn () => view('how-to', ['parts' => HowTo::for(auth()->user())]))->name('how-to');
-    Route::get('/pictures/{name}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->name('picture');
+    Route::get('/pictures/{name}/{size?}', PictureController::class)->where('name', '[a-z0-9]{40}\.jpg')->whereIn('size', Pictures::SIZES)->name('picture');
     Route::livewire('/news', News::class)->name('news');
     Route::livewire('/news/new', EditPost::class)->name('news.new');
     Route::livewire('/news/{post}', ShowPost::class)->whereNumber('post')->name('news.show');

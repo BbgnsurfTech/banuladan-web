@@ -30,7 +30,7 @@
         </div>
         <p class="text-soft">{{ __('Every member sees what you write here, also a number that you hide on My page. Leave a number empty if you do not want to be reached that way.') }}</p>
         <div wire:key="picture-{{ $round }}">
-            <x-photo name="picture" :label="__('Picture of the business')" :current="$shop?->picture ? route('picture', $shop->picture) : null">
+            <x-photo name="picture" :label="__('Picture of the business')" :current="$shop?->picture ? route('picture', [$shop->picture, App\Support\Pictures::CARD]) : null">
                 @if ($shop?->picture) <button type="button" class="link mt-2 min-h-11 cursor-pointer" wire:click="removePicture" wire:confirm="{{ __('Remove this picture?') }}">{{ __('Remove this picture') }}</button> @endif
             </x-photo>
         </div>
@@ -46,7 +46,7 @@
             <ul class="mt-4 space-y-3">
                 @foreach ($wares as $item)
                     <li class="flex items-center gap-4 rounded-xl border-[1.5px] border-line p-3 wrap-anywhere" wire:key="ware-{{ $item->id }}">
-                        <span class="w-20 flex-none"><x-shop-picture :name="$item->name" :picture="$item->picture" class="aspect-square rounded-lg text-3xl!" /></span>
+                        <span class="w-20 flex-none"><x-shop-picture :name="$item->name" :picture="$item->picture" :size="App\Support\Pictures::LARGE" class="aspect-square rounded-lg text-3xl!" /></span>
                         <span class="min-w-0 flex-1"><span class="block font-semibold"><bdi>{{ $item->name }}</bdi></span>
                             <span class="block text-sm text-soft">{{ $item->kind === 'service' ? __('Service') : __('Product') }}@if ($item->price), <bdi>{{ $item->price }}</bdi>@endif</span>
                             <button class="link me-4 min-h-11 cursor-pointer" wire:click="change({{ $item->id }})" @click="document.getElementById('ware').scrollIntoView()">{{ __('Change') }}</button>
@@ -61,7 +61,7 @@
                 <x-input name="ware.price" :label="__('Price, in your own words')" wire:model="ware.price" dir="auto" maxlength="60" :placeholder="__('For example 5,000 a yard')" />
                 <x-textarea name="ware.about" :label="__('More about it')" wire:model="ware.about" maxlength="600" />
                 @php($now = $wares->firstWhere('id', $changing)?->picture)
-                <div wire:key="ware-picture-{{ $round }}"><x-photo name="ware_picture" :label="__('Picture')" :current="$now ? route('picture', $now) : null" /></div>
+                <div wire:key="ware-picture-{{ $round }}"><x-photo name="ware_picture" :label="__('Picture')" :current="$now ? route('picture', [$now, App\Support\Pictures::CARD]) : null" /></div>
                 <div class="flex flex-wrap items-center gap-4">
                     <button class="button disabled:opacity-60" :disabled="sending > 0">{{ $changing ? __('Save') : __('Add it') }}</button>
                     @if ($changing) <button type="button" class="link min-h-11 cursor-pointer" wire:click="clearWare">{{ __('Cancel') }}</button> @endif

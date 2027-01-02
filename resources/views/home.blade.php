@@ -21,7 +21,7 @@
                         @endif
                     </div>
                 </div>
-                <img src="{{ asset('brand/logo.webp') }}" alt="{{ __('Logo of the :family family', $family) }}" width="800" height="800" class="size-36 shrink-0 md:size-64 lg:size-76">
+                <img src="{{ asset('brand/logo.webp') }}" srcset="{{ asset('brand/logo-medium.webp') }} 480w, {{ asset('brand/logo.webp') }} 800w" sizes="(min-width: 64rem) 19rem, (min-width: 48rem) 16rem, 9rem" alt="{{ __('Logo of the :family family', $family) }}" width="800" height="800" class="size-36 shrink-0 md:size-64 lg:size-76">
             </div>
         </div>
         @if ($branches->isNotEmpty())

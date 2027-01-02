@@ -1,0 +1,4 @@
+# These keep their names when the logo changes, so a browser asks again after a day.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=86400"
+</IfModule>

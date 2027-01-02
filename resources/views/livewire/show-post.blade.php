@@ -28,7 +28,7 @@
         </div>
     @endif
     <section>
-        @if ($post->picture) <a href="{{ route('picture', $post->picture) }}" target="_blank" aria-label="{{ __('Larger picture of :name', ['name' => $words['title']]) }}"><img src="{{ route('picture', $post->picture) }}" alt="" class="mb-6 max-h-[36rem] max-w-full rounded-xl"></a> @endif
+        @if ($post->picture) <a href="{{ route('picture', $post->picture) }}" target="_blank" aria-label="{{ __('Larger picture of :name', ['name' => $words['title']]) }}"><img src="{{ route('picture', [$post->picture, App\Support\Pictures::PAGE]) }}" alt="" class="mb-6 max-h-[36rem] max-w-full rounded-xl"></a> @endif
         <p class="max-w-2xl text-lg whitespace-pre-line wrap-anywhere" dir="auto">{{ $words['text'] }}</p>
     </section>
 
