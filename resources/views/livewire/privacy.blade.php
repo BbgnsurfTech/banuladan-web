@@ -41,6 +41,7 @@
                 <li>{{ __('Emails go through a mail service, and a WhatsApp button opens WhatsApp. Both see only what is sent through them.') }}</li>
                 @if (config('family.weekly')) <li>{{ __('The weekly email holds names that were added and the titles of news. Hidden names are never in it. You can stop it on My page.') }}</li> @endif
                 @if ($ai) <li>{{ __(':helper is an AI, not a person. What you write, say or photograph for :helper is sent to the company that runs the AI. So are the names it needs to answer you. Hidden names and contact details are not looked up for it.', ['helper' => App\Support\Assistant::name()]) }}</li> @endif
+                @if ($ai && App\Support\Assistant::hears()) <li>{{ __('What you speak on the page Ask becomes text, and the sound is not kept on this site.') }}</li> @endif
                 <li>{{ __('The family book prints names that are not hidden. It also prints your picture, whoever may see it on the site, and the few words you wrote for the book. You can say no to that on My page.') }}</li>
                 @if ($pays) <li>{{ __('When you pay for a family book, your email address and the amount go to Paystack, which takes the payment. Your card and bank details are typed there and never reach this site.') }}</li> @endif
                 <li>{{ __('The site keeps a small note (cookie) on your phone or computer, to know that you are signed in and which language you read.') }}</li>

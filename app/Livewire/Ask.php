@@ -7,6 +7,8 @@ use App\Models\Person;
 use App\Support\Answerer;
 use App\Support\Assistant;
 use App\Support\Kinship;
+use App\Support\SpokenQuestion;
+use App\Support\Voices;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -28,11 +30,52 @@ class Ask extends Component
     #[Locked]
     public array $turns = [];
 
+    /** The words in the box were spoken, and the member has not sent them yet. */
+    #[Locked]
+    public bool $spoken = false;
+
     public string $problem = '';
 
     public function boot(): void
     {
         abort_unless(Answerer::open(), 404);
+    }
+
+    /** What was spoken is here as an upload. It becomes words in the box, which the member reads and sends. The sound is deleted. */
+    public function hear(string $token): void
+    {
+        $user = auth()->user();
+        abort_unless(Assistant::hears() && Voices::has($user->id, $token), 404);
+        $file = Voices::part($user->id, $token);
+        $sound = filesize($file) <= (SpokenQuestion::LONGEST + 5) * 32000 ? (string) file_get_contents($file) : '';
+        Voices::forget($user->id, $token);
+        if (Voices::typeOf($sound) !== 'audio/wav') {
+            $this->problem = __('The recording did not arrive. Please try again, or type it.');
+
+            return;
+        }
+        if (! Answerer::spend($user)) {
+            $this->problem = __('You have used :helper as often as you can for one day. Please come back tomorrow.', ['helper' => Assistant::name()]);
+
+            return;
+        }
+
+        try {
+            $words = SpokenQuestion::write($sound);
+        } catch (RuntimeException $e) {
+            $this->problem = Answerer::failed($user, $e).' '.__('You can also type it.');
+
+            return;
+        }
+        if ($words === '') {
+            $this->problem = __(':helper could not understand the words. Try again in a quiet place, or type it.', ['helper' => Assistant::name()]);
+
+            return;
+        }
+        $this->resetValidation();
+        // Someone can speak again to add something.
+        $this->question = mb_substr(trim(trim($this->question).' '.$words), 0, 1000);
+        $this->spoken = true;
     }
 
     /** The page shows the question at once, and then calls step() until there is an answer. */
@@ -45,6 +88,7 @@ class Ask extends Component
 
             return false;
         }
+        $this->spoken = false;
         // What was found stays on the server.
         Cache::put($this->place(), Answerer::start($this->question, $this->before()), 900);
 
@@ -107,7 +151,7 @@ class Ask extends Component
 
     public function clear(): void
     {
-        $this->reset('turns', 'question');
+        $this->reset('turns', 'question', 'spoken');
         Cache::forget($this->place());
         $this->resetValidation();
     }
@@ -132,6 +176,7 @@ class Ask extends Component
             'people' => Person::with('parents')->findMany([...array_merge([], ...array_column($this->turns, 'people')), ...array_merge([], ...$pairs)])->keyBy('id'),
             'kinship' => $kinship,
             'service' => config('family.ai.providers.'.(Assistant::service()['provider'] ?? '').'.name'),
+            'hears' => Assistant::hears(),
             'examples' => [...(auth()->user()->person_id ? [__('Who are my grandparents?')] : []), __('How did our family begin?'), __('What is not clear yet in the family record?')],
         ])->title(__('Ask about the family'));
     }
