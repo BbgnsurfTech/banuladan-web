@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\User;
+
 /** The pages for members that are switched on, for the menu of the site and for the bars and screens of the installed app. */
 class Pages
 {
@@ -16,6 +18,12 @@ class Pages
             + $on('news', 'news', __('Family life')) + $on('voices', 'voices', __('Voices')) + $on('market', 'market', __('Market'))
             + $on('directory', 'skills', __('Skills')) + $on('opportunities', 'opportunities', __('Opportunities'))
             + $on('fund', 'fund', __('Support fund')) + $on('office', 'records', __('Records office'));
+    }
+
+    /** What those who care for a house find besides. @return array<string, string> */
+    public static function forDeciders(User $user): array
+    {
+        return $user->decides() && config('family.employment') ? ['employment' => __('Who has work')] : [];
     }
 
     /** The reader is on this page, or on one that belongs to it. */

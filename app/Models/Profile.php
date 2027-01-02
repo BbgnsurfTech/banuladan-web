@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Audience;
+use App\Enums\Employment;
 use App\Support\Kinship;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ class Profile extends Model
 
     protected function casts(): array
     {
-        return ['birth_date' => 'date', 'audiences' => 'array', 'advises' => 'boolean', 'in_book' => 'boolean'];
+        return ['birth_date' => 'date', 'audiences' => 'array', 'advises' => 'boolean', 'in_book' => 'boolean', 'employment' => Employment::class, 'employment_at' => 'datetime'];
     }
 
     public function user(): BelongsTo
@@ -31,13 +32,40 @@ class Profile extends Model
 
     public function shows(string $part, User $viewer): bool
     {
+        return filled($this->$part) && $this->seen($part, $viewer);
+    }
+
+    private function seen(string $part, User $viewer): bool
+    {
         $person = $this->user->person_id;
 
-        return filled($this->$part) && ($viewer->id === $this->user_id || match ($this->audience($part)) {
+        return $viewer->id === $this->user_id || match ($this->audience($part)) {
             Audience::OnlyMe => false,
             Audience::Close => $viewer->person_id && $person && app(Kinship::class)->close($viewer->person_id, $person),
             Audience::Members => true,
-        });
+        };
+    }
+
+    /** Keeps whether someone has work. Who else may see it only changes when they say so. */
+    public static function answerEmployment(User $user, Employment $answer, ?Audience $audience = null): void
+    {
+        $profile = self::firstOrNew(['user_id' => $user->id]);
+        $profile->fill(['employment' => $answer, 'employment_at' => now()]);
+        if ($audience) {
+            $profile->audiences = [...$profile->audiences ?? [], 'employment' => $audience->value];
+        }
+        $profile->save();
+        $user->unsetRelation('profile');
+    }
+
+    /** The answer for this viewer: their own, what was shared with them, or for those who care for the person. */
+    public function employmentFor(User $viewer): ?Employment
+    {
+        if (! config('family.employment') || ! $this->employment || $this->employment === Employment::Unsaid) {
+            return null;
+        }
+
+        return $this->seen('employment', $viewer) || ($this->user->person && $viewer->caresFor($this->user->person)) ? $this->employment : null;
     }
 
     /** @return array<string, string> the parts this viewer may see */

@@ -7,6 +7,7 @@
             <x-input name="email" type="email" :label="__('Email')" wire:model="email" autocomplete="username" required />
             <x-input name="password" type="password" :label="__('Choose a password')" wire:model="password" autocomplete="new-password" required />
             <x-input name="password_confirmation" type="password" :label="__('Repeat the password')" wire:model="password_confirmation" autocomplete="new-password" required />
+            @if (config('family.employment')) <x-employment wire:model="employment" /> @endif
             <x-adult />
             <button class="button">{{ __('Open my account') }}</button>
         </form>

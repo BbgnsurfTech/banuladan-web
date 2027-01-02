@@ -2,13 +2,16 @@
 
 namespace App\Livewire;
 
+use App\Enums\Employment;
 use App\Enums\Role;
 use App\Livewire\Concerns\Tells;
 use App\Models\Custodian;
 use App\Models\Invitation;
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -26,6 +29,9 @@ class AcceptInvitation extends Component
 
     public string $password_confirmation = '';
 
+    /** Whether they have work at the moment. */
+    public string $employment = '';
+
     public bool $adult = false;
 
     public function mount(string $token): void
@@ -40,6 +46,7 @@ class AcceptInvitation extends Component
         $data = $this->validate([
             'email' => 'required|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Password::default()],
+            'employment' => config('family.employment') ? ['required', Rule::enum(Employment::class)] : 'nullable',
             'adult' => 'accepted',
         ]);
 
@@ -56,6 +63,10 @@ class AcceptInvitation extends Component
             $user->save();
             if ($invitation->role === Role::Custodian && $invitation->head_person_id) {
                 Custodian::create(['user_id' => $user->id, 'head_person_id' => $invitation->head_person_id]);
+            }
+
+            if (config('family.employment')) {
+                Profile::answerEmployment($user, Employment::from($data['employment']));
             }
 
             return $user;

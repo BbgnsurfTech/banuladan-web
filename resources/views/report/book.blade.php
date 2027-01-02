@@ -177,7 +177,7 @@
 {{-- Faces --}}
 @if ($portraits)
 <!-- part --><pagebreak />
-{!! $open(__('Faces of the house'), __('Members who chose to be in this book.')) !!}
+{!! $open(__('Faces of the house'), __('Members who shared their picture with the family.')) !!}
 @foreach (array_chunk($portraits, 3) as $row)
     <table style="border-collapse: separate; border-spacing: 2mm; page-break-inside: avoid"><tr>
         @foreach ($row as $one)
@@ -241,7 +241,7 @@
 {!! $open(__('What is missing or wrong?')) !!}
 <p style="margin: 0">{{ __('Write it here with the number of the person, and give the page to a custodian of the family.') }}</p>
 @for ($i = 0; $i < 13; $i++) <div class="line"></div> @endfor
-<div style="margin-top: 7mm; padding: 3mm 4mm; background-color: #e3f1ef">{!! $text(__('Your face is missing here? Open My page on the site, add a picture, and allow it under "In the family book".')) !!}</div>
+<div style="margin-top: 7mm; padding: 3mm 4mm; background-color: #e3f1ef">{!! $text(__('Your face is missing here? Open My page on the site, add a picture, and let all members see it.')) !!}</div>
 <!-- part --><pagebreak /><sethtmlpagefooter value="off" />
 {!! $at(0, 0, 210, 297, BookArt::image(BookArt::back(), 210, 297)) !!}
 {!! $at(70, 112, 70, 72, '<div style="padding-top: 6mm"><img src="'.public_path('brand/logo-mail.png').'" style="width: 44mm; height: 44mm"></div><div style="font-family: familykufi; font-weight: bold; font-size: 15pt; color: #084f4f; margin-top: 2mm">'.e(config('family.name')).'</div>', 'background-color: #ffffff; text-align: center') !!}

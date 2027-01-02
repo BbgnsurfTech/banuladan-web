@@ -44,6 +44,7 @@ use App\Livewire\SuggestChange;
 use App\Livewire\TwoStep;
 use App\Livewire\VoiceList;
 use App\Livewire\Waiting;
+use App\Livewire\WhoWorks;
 use App\Models\Person;
 use App\Models\Post;
 use App\Support\FrontPage;
@@ -138,6 +139,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/market/new', EditShop::class)->name('market.new');
     Route::livewire('/market/{shop}', ShowShop::class)->whereNumber('shop')->name('market.show');
     Route::livewire('/market/{shop}/edit', EditShop::class)->whereNumber('shop')->name('market.edit');
+    Route::livewire('/employment', WhoWorks::class)->name('employment');
     Route::livewire('/opportunities', Opportunities::class)->name('opportunities');
     Route::livewire('/opportunities/new', EditOpening::class)->name('opportunities.new');
     Route::livewire('/opportunities/guides', Guides::class)->name('guides');

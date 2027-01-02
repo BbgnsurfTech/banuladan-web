@@ -230,24 +230,24 @@ class BookTest extends TestCase
         $this->assertLessThan(strrpos($html, 'The house in numbers'), strpos($html, 'أَوْدُ'));
     }
 
-    public function test_a_face_is_only_printed_after_its_owner_agreed(): void
+    public function test_a_face_is_printed_unless_its_owner_says_no(): void
     {
         [$user, $old, $branch, $house] = $this->family();
         $user->forceFill(['person_id' => $house->id])->save();
         $file = Pictures::path('test-'.Str::random(12).'.jpg');
         File::ensureDirectoryExists(dirname($file), 0700);
         imagejpeg(imagecreatetruecolor(20, 20), $file);
-        $user->profile()->create(['picture' => basename($file), 'audiences' => ['picture' => 'members']]);
+        $user->profile()->create(['picture' => basename($file), 'audiences' => ['picture' => 'members'], 'employment' => 'own']);
         $faces = fn () => (new Book(app(Kinship::class), $old))->contents()['portraits'];
 
         try {
-            $this->assertSame([], $faces(), 'nobody is in the book without saying yes');
-            $question = Livewire::actingAs($user->fresh())->test(Question::class)->assertSee('Yes, print it');
-            $question->call('later')->assertDontSee('Yes, print it');
-            session()->forget('later.book');
-            Livewire::actingAs($user->fresh())->test(Question::class)->call('book', true)->assertDontSee('Yes, print it');
-            Livewire::actingAs($user->fresh())->test(MyPage::class)->assertSet('in_book', true)->set('brief', str_repeat('a', 161))->call('saveBook')->assertHasErrors('brief')
+            $this->assertNotNull($faces()[0]['face'], 'printed without being asked');
+            Livewire::actingAs($user->fresh())->test(Question::class)->assertSee('your picture will be printed')->call('book', false)->assertDontSee('your picture will be printed');
+            $this->assertSame([], $faces(), 'a no counts');
+            Livewire::actingAs($user->fresh())->test(MyPage::class)->assertSet('in_book', false)->set('brief', str_repeat('a', 161))->call('saveBook')->assertHasErrors('brief')
                 ->set('brief', 'Teacher')->call('saveBook')->assertHasNoErrors();
+            $this->assertSame([], $faces());
+            Livewire::actingAs($user->fresh())->test(MyPage::class)->set('in_book', true)->call('saveBook');
             $this->assertSame('Teacher', $faces()[0]['brief']);
             $this->assertStringStartsWith('data:image/jpeg', $faces()[0]['face']);
 

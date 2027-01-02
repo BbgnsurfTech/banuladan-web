@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Audience;
+use App\Enums\Employment;
 use App\Enums\Role;
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\KeepsDraft;
@@ -32,10 +33,15 @@ class MyPage extends Component
     /** Empty until the member has chosen who sees their picture. */
     public string $picture_for = '';
 
-    /** Whether the picture and the few words may be printed in the family book. Nobody is in it without saying yes. */
-    public bool $in_book = false;
+    /** Whether the picture and the few words may be printed in the family book. It is, unless they say no. */
+    public bool $in_book = true;
 
     public string $brief = '';
+
+    /** Whether they have work, and who sees it besides those who care for their house. */
+    public string $employment = '';
+
+    public string $employment_for = 'me';
 
     public array $profile = [];
 
@@ -53,8 +59,10 @@ class MyPage extends Component
     {
         $this->startOver();
         $this->picture_for = auth()->user()->profile?->picture ? auth()->user()->profile->audience('picture')->value : '';
-        $this->in_book = (bool) auth()->user()->profile?->in_book;
+        $this->in_book = auth()->user()->profile?->in_book ?? true;
         $this->brief = (string) auth()->user()->profile?->brief;
+        $this->employment = (string) auth()->user()->profile?->employment?->value;
+        $this->employment_for = auth()->user()->profile?->audience('employment')->value ?? 'me';
         $this->openDraft();
     }
 
@@ -157,6 +165,14 @@ class MyPage extends Component
         }
         $user->refresh();
         $this->say(__('Your picture is saved.'));
+    }
+
+    public function saveEmployment(): void
+    {
+        abort_unless(config('family.employment'), 404);
+        $this->validate(['employment' => ['required', Rule::enum(Employment::class)], 'employment_for' => ['required', Rule::enum(Audience::class)]]);
+        Profile::answerEmployment(auth()->user(), Employment::from($this->employment), Audience::from($this->employment_for));
+        $this->say(__('Saved.'));
     }
 
     public function saveBook(): void

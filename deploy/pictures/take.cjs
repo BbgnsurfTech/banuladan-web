@@ -79,6 +79,7 @@ const [, , site, language, folder] = process.argv;
     await guest.fill('#email', 'maaruf@example.com');
     await guest.fill('#password', 'invented-password');
     await guest.fill('#password_confirmation', 'invented-password');
+    await guest.selectOption('#employment', 'employed');
     await guest.check('main input[type=checkbox]');
     await shot(guest, 'invite-4', [[4, 'form[wire\\:submit=accept]']], ['h1']);
     await go(guest, '/login');

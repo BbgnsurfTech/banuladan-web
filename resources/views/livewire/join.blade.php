@@ -8,6 +8,7 @@
         <x-input name="grandparents" :label="__('Your grandparents\' names, if you know them')" wire:model="grandparents" dir="auto" />
         <x-phone name="phone" key="phone" :label="__('Phone, so that a custodian can call you')" autocomplete="tel" />
         <x-textarea name="note" :label="__('Anything else that helps us know you')" wire:model="note" />
+        @if (config('family.employment')) <x-employment wire:model="employment" /> @endif
         <x-input name="email" type="email" :label="__('Email')" wire:model="email" autocomplete="username" required />
         <x-input name="password" type="password" :label="__('Password')" narrow wire:model="password" autocomplete="new-password" required />
         <x-input name="password_confirmation" type="password" :label="__('Repeat the password')" narrow wire:model="password_confirmation" autocomplete="new-password" required />

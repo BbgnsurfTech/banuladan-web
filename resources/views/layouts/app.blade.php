@@ -49,7 +49,7 @@
                     @if (auth()->user()?->isMember())
                         @php($open = App\Support\Pages::open())
                         @php($first = array_intersect_key($open, array_flip(['tree', 'people', 'related', 'ask'])))
-                        @php($pages = $first + ['more' => array_diff_key($open, $first)]
+                        @php($pages = $first + ['more' => array_diff_key($open, $first) + App\Support\Pages::forDeciders(auth()->user())]
                             + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
                         @php($now = App\Support\Pages::here(...))
                         @foreach ($pages as $page => $text)

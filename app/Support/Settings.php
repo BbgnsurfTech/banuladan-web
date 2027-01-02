@@ -16,7 +16,7 @@ use Throwable;
 class Settings
 {
     private const KEYS = [
-        'family.name', 'family.timezone', 'family.joining', 'family.two_step', 'family.privacy_days', 'family.privacy_contact', 'family.choosing', 'family.market', 'family.directory', 'family.opportunities', 'family.fund', 'family.book.whole', 'family.book.branch', 'family.book.house', 'family.book.days', 'family.paystack.key', 'family.through', 'family.currency', 'family.office', 'family.news', 'family.voices', 'family.voices_size', 'family.voices_space', 'family.calling_code', 'family.words', 'app.locale',
+        'family.name', 'family.timezone', 'family.joining', 'family.two_step', 'family.privacy_days', 'family.privacy_contact', 'family.choosing', 'family.market', 'family.directory', 'family.employment', 'family.opportunities', 'family.fund', 'family.book.whole', 'family.book.branch', 'family.book.house', 'family.book.days', 'family.paystack.key', 'family.through', 'family.currency', 'family.office', 'family.news', 'family.voices', 'family.voices_size', 'family.voices_space', 'family.calling_code', 'family.words', 'app.locale',
         'family.notify.join', 'family.notify.join_roles', 'family.notify.suggestion', 'family.notify.decision', 'family.notify.market', 'family.notify.guidance', 'family.notify.backup_failed', 'family.notify.update', 'family.weekly', 'family.weekly_day', 'family.weekly_hourly',
         'family.backups.every', 'family.backups.keep',
         'family.ai.service', 'family.ai.key', 'family.ai.model', 'family.ask', 'family.ask_limit', 'family.helper', 'family.helper_ajami',

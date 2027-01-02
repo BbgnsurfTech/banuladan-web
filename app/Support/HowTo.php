@@ -31,6 +31,12 @@ class HowTo
             }
         }
 
+        if (! config('family.employment')) {
+            foreach ($parts as &$part) {
+                $part['topics'] = array_diff_key($part['topics'], array_flip(['employment', 'who-works']));
+            }
+        }
+
         if (! config('family.opportunities')) {
             foreach ($parts as &$part) {
                 $part['topics'] = array_diff_key($part['topics'], array_flip(['opening', 'opening-down', 'guidance']));
@@ -156,6 +162,11 @@ class HowTo
                 __('Write a short reason under {For custodians}, and press {Take this advert down}. The seller gets your reason by email.'),
                 __('When the seller has put it right, open the advert again from the bottom of the {Market} and press {Put it back in the market}.'),
             ]],
+            'who-works' => ['title' => __('See who has work and who is looking for it'), 'page' => 'employment', 'steps' => [
+                __('Open {Who has work}. The numbers at the top show how many have work, have none, are looking for it or have not answered.'),
+                __('Press a number, or choose under {Show}, to see only those people. You can also search for a name.'),
+                __('Open the page of the person to see how to reach them. Under {Opportunities} you can share a job or a course.'),
+            ], 'note' => __('Treat the answers with care. They were given so that relatives can help each other, not to be passed on.')],
             'opening-down' => ['title' => __('Take an opportunity down'), 'page' => 'opportunities', 'steps' => [
                 __('Open it in {Opportunities}. You can do this for writers of the houses you look after.'),
                 __('Write a short reason under {For custodians}, and press {Take it down}. Do this at once when something asks for money first.'),
@@ -310,6 +321,11 @@ class HowTo
                 __('Choose for each detail who may see it. Until you choose, only you see it.'),
                 __('Press {Save}.'),
             ]],
+            'employment' => ['title' => __('Say whether you have work'), 'page' => 'me', 'steps' => [
+                __('When you join, choose an answer under {Do you have work at the moment?}. Older members see the question once at the top of the page.'),
+                __('When something changes, open {My page}, choose a new answer and press {Save}.'),
+                __('To let more relatives know, for example when you look for work, choose {Close family} or {All members} under {Who else may see it}.'),
+            ], 'note' => __('Without that, only the custodians of your house, the elders and the administrators see it.')],
             'picture' => ['title' => __('Add your picture'), 'page' => 'me', 'steps' => [
                 __('Open {My page}. Under {My picture}, press {Choose a photo}.'),
                 __('Drag the picture until your face is in the middle. You can make it larger or smaller.'),
@@ -355,7 +371,7 @@ class HowTo
                 __('Open the branch or house. The whole family in one book is at the bottom of {Branches}.'),
                 __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
-                __('To be in the book yourself, open {My page}, add a picture that all members may see, and tick {Print my picture and these words in the family book}.'),
+                __('Your own picture is in the book when all members may see it. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [

@@ -148,7 +148,7 @@ class AdminTest extends TestCase
 
         auth()->logout();
         Livewire::test(AcceptInvitation::class, ['token' => basename($link)])
-            ->set('email', 'bala@example.com')->set('password', 'a long password 77')->set('password_confirmation', 'a long password 77')->set('adult', true)
+            ->set('email', 'bala@example.com')->set('password', 'a long password 77')->set('password_confirmation', 'a long password 77')->set('adult', true)->set('employment', 'employed')
             ->call('accept')->assertHasNoErrors();
         $user = User::where('person_id', $this->child->id)->firstOrFail();
         $this->assertSame(Role::Custodian, $user->role);

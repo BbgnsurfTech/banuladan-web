@@ -7,7 +7,7 @@
 <section id="book" {{ $attributes->class('card scroll-mt-24') }}>
     <h2>{{ $title }}</h2>
     <p class="mt-2">{{ $text }}</p>
-    <p class="mt-2">{{ __('Inside: a summary in numbers, the tree as a picture, faces of members who agreed, and every name.') }}</p>
+    <p class="mt-2">{{ __('Inside: a summary in numbers, the tree as a picture, faces of members, and every name.') }}</p>
     @if (! $price || $order)
         <x-book-links :$person />
         @if ($order) <p class="mt-3 font-semibold">{{ __('Paid. You can download it until :day.', ['day' => $order->lastDay()]) }}</p> @endif

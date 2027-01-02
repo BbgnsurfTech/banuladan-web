@@ -89,6 +89,8 @@
         </dl>
     @endif
 
+    @if ($employment) <dl class="card facts"><dt class="text-soft">{{ __('Work at the moment') }}</dt><dd>{{ $employment->label() }}</dd></dl> @endif
+
     @if ($talents->isNotEmpty())
         <section class="panel">
             <h2>{{ __('Work, education and skills') }}</h2>

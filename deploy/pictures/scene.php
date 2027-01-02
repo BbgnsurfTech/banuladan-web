@@ -2,6 +2,7 @@
 
 /** Accounts, a request and a correction from the invented family, for the pictures of the How to page. Started by take.sh. */
 
+use App\Enums\Employment;
 use App\Enums\Role;
 use App\Models\BookOrder;
 use App\Models\ChangeRequest;
@@ -98,5 +99,8 @@ app(Settings::class)->put(['family.fund' => true, 'family.paystack.key' => 'sk_l
 // A family book that is paid, for the page with the books of this reader.
 BookOrder::begin($member, $person(2))->forceFill(['by' => BookOrder::PAYSTACK, 'paid_at' => now(), 'until' => now()->addDays(30)])->save();
 
-// Already asked, so that the question does not stand in every picture.
+// Already asked, so that the questions do not stand in every picture.
+foreach (User::whereNotNull('person_id')->get() as $i => $user) {
+    Profile::answerEmployment($user, Employment::cases()[$i % 5]);
+}
 Profile::query()->update(['in_book' => false]);

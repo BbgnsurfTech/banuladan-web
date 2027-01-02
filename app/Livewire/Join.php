@@ -2,15 +2,18 @@
 
 namespace App\Livewire;
 
+use App\Enums\Employment;
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
 use App\Models\Claim;
+use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\FamilyMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
@@ -35,6 +38,9 @@ class Join extends Component
 
     public string $password_confirmation = '';
 
+    /** Whether they have work at the moment. */
+    public string $employment = '';
+
     public bool $adult = false;
 
     public function mount(): void
@@ -51,14 +57,14 @@ class Join extends Component
     /** Never the password. */
     protected function draftData(): ?array
     {
-        $data = $this->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email');
+        $data = $this->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email', 'employment');
 
         return trim(implode('', array_filter($data, is_string(...)))) !== '' ? $data : null;
     }
 
     protected function useDraft(array $data): void
     {
-        $this->fill(collect($data)->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email')->all());
+        $this->fill(collect($data)->only('full_name', 'parents', 'grandparents', 'country', 'phone', 'note', 'email', 'employment')->all());
     }
 
     protected function startOver(): void
@@ -79,6 +85,7 @@ class Join extends Component
             'note' => 'nullable|string|max:1000',
             'email' => 'required|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Password::default()],
+            'employment' => config('family.employment') ? ['required', Rule::enum(Employment::class)] : 'nullable',
             'adult' => 'accepted',
         ]);
         $data['phone'] = $this->fullPhone('phone', $data['phone']);
@@ -87,6 +94,10 @@ class Join extends Component
         $user = DB::transaction(function () use ($data) {
             $user = User::create(['name' => $data['full_name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
             Claim::create(['user_id' => $user->id, ...collect($data)->only('full_name', 'parents', 'grandparents', 'phone', 'note')->map(fn ($v) => $v ?: null)]);
+
+            if (config('family.employment')) {
+                Profile::answerEmployment($user, Employment::from($data['employment']));
+            }
 
             return $user;
         });

@@ -41,6 +41,9 @@ return [
     // Whether members can write about their work, education and skills, and find each other by them.
     'directory' => true,
 
+    // Whether members are asked if they have work. Those who care for their house see the answers on the page "Who has work".
+    'employment' => true,
+
     // Whether members can share jobs, scholarships and training, and ask an experienced relative to guide them.
     'opportunities' => true,
 

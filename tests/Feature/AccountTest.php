@@ -95,14 +95,14 @@ class AccountTest extends TestCase
 
         $this->get($link)->assertOk()->assertSee('Kande');
         $page = Livewire::test(AcceptInvitation::class, ['token' => $token])->assertSet('email', 'kande@example.com')
-            ->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->call('accept')->assertHasErrors('adult');
-        $page->set('adult', true)->call('accept')->assertRedirect('/me');
+            ->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->call('accept')->assertHasErrors(['adult', 'employment']);
+        $page->set('adult', true)->set('employment', 'student')->call('accept')->assertRedirect('/me');
         $user = User::where('email', 'kande@example.com')->first();
         $this->assertTrue($user->isMember());
         $this->assertSame([$this->grandchild->id, Role::Member], [$user->person_id, $user->fresh()->role]);
         auth()->logout();
         $this->get($link)->assertOk()->assertDontSee('Kande')->assertSee('no longer works');
-        Livewire::test(AcceptInvitation::class, ['token' => $token])->set('email', 'x@example.com')->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->set('adult', true)->call('accept')->assertNoRedirect();
+        Livewire::test(AcceptInvitation::class, ['token' => $token])->set('email', 'x@example.com')->set('password', 'a long secret')->set('password_confirmation', 'a long secret')->set('adult', true)->set('employment', 'own')->call('accept')->assertNoRedirect();
         $this->assertGuest();
     }
 
@@ -120,7 +120,7 @@ class AccountTest extends TestCase
     {
         $custodian = $this->user(Role::Custodian, null, $this->head);
         $stranger = $this->user(Role::Custodian, null, $this->outsider);
-        Livewire::test(Join::class)->set(['full_name' => 'Kande Bala', 'parents' => 'Bala, Ladi', 'email' => 'new@example.com', 'password' => 'a long secret', 'password_confirmation' => 'a long secret', 'adult' => true])
+        Livewire::test(Join::class)->set(['full_name' => 'Kande Bala', 'parents' => 'Bala, Ladi', 'email' => 'new@example.com', 'password' => 'a long secret', 'password_confirmation' => 'a long secret', 'adult' => true, 'employment' => 'looking'])
             ->assertSet('country.phone', 'NG')->set('phone', '0800 000')->call('send')->assertHasErrors('phone')->assertDispatched('told', good: false)->assertSee('not a valid phone number for Nigeria')
             ->set('phone', '07400 123456')->set('country.phone', 'GB')->call('send')->assertHasNoErrors()->assertRedirect('/waiting');
         $user = User::where('email', 'new@example.com')->first();

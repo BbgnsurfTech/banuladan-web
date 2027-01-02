@@ -32,6 +32,8 @@ class Site extends Component
 
     public bool $directory = true;
 
+    public bool $employment = true;
+
     public bool $through = true;
 
     public bool $opportunities = true;
@@ -57,7 +59,7 @@ class Site extends Component
 
     public function mount(): void
     {
-        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'two_step' => (string) config('family.two_step'), 'privacy_days' => (string) config('family.privacy_days'), 'privacy_contact' => (string) config('family.privacy_contact'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'through' => (bool) config('family.through'), 'opportunities' => (bool) config('family.opportunities'), 'fund' => (bool) config('family.fund'), 'currency' => (string) config('family.currency'), 'office' => (bool) config('family.office'), 'news' => (bool) config('family.news'), 'voices' => (bool) config('family.voices'), 'voices_size' => (string) config('family.voices_size'), 'voices_space' => (string) config('family.voices_space'), 'calling_code' => (string) config('family.calling_code')]);
+        $this->fill(['name' => config('family.name'), 'locale' => config('family.locale'), 'timezone' => config('family.timezone'), 'joining' => (bool) config('family.joining'), 'choosing' => (bool) config('family.choosing'), 'two_step' => (string) config('family.two_step'), 'privacy_days' => (string) config('family.privacy_days'), 'privacy_contact' => (string) config('family.privacy_contact'), 'market' => (bool) config('family.market'), 'directory' => (bool) config('family.directory'), 'employment' => (bool) config('family.employment'), 'through' => (bool) config('family.through'), 'opportunities' => (bool) config('family.opportunities'), 'fund' => (bool) config('family.fund'), 'currency' => (string) config('family.currency'), 'office' => (bool) config('family.office'), 'news' => (bool) config('family.news'), 'voices' => (bool) config('family.voices'), 'voices_size' => (string) config('family.voices_size'), 'voices_space' => (string) config('family.voices_space'), 'calling_code' => (string) config('family.calling_code')]);
         foreach (self::words() as $key => $label) {
             $this->words[$key] = (string) (config('family.words')[$key] ?? '');
         }
@@ -75,6 +77,7 @@ class Site extends Component
             'privacy_contact' => 'nullable|string|max:200',
             'market' => 'boolean',
             'directory' => 'boolean',
+            'employment' => 'boolean',
             'through' => 'boolean',
             'opportunities' => 'boolean',
             'fund' => 'boolean',
@@ -91,7 +94,7 @@ class Site extends Component
             'joining' => 'boolean',
             'choosing' => 'boolean',
         ]);
-        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.two_step' => $this->two_step, 'family.privacy_days' => (int) $this->privacy_days, 'family.privacy_contact' => trim($this->privacy_contact), 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.through' => $this->through, 'family.opportunities' => $this->opportunities, 'family.fund' => $this->fund, 'family.currency' => trim($this->currency), 'family.office' => $this->office, 'family.news' => $this->news, 'family.voices' => $this->voices, 'family.voices_size' => (int) $this->voices_size, 'family.voices_space' => (int) $this->voices_space, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
+        $this->keep(['family.name' => $this->name, 'app.locale' => $this->locale, 'family.timezone' => $this->timezone, 'family.joining' => $this->joining, 'family.choosing' => $this->choosing, 'family.two_step' => $this->two_step, 'family.privacy_days' => (int) $this->privacy_days, 'family.privacy_contact' => trim($this->privacy_contact), 'family.market' => $this->market, 'family.directory' => $this->directory, 'family.employment' => $this->employment, 'family.through' => $this->through, 'family.opportunities' => $this->opportunities, 'family.fund' => $this->fund, 'family.currency' => trim($this->currency), 'family.office' => $this->office, 'family.news' => $this->news, 'family.voices' => $this->voices, 'family.voices_size' => (int) $this->voices_size, 'family.voices_space' => (int) $this->voices_space, 'family.calling_code' => $this->calling_code, 'family.words' => array_map('strval', $this->words)]);
     }
 
     /** @return array<string, string> */
