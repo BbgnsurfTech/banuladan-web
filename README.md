@@ -128,6 +128,8 @@ Opened from that picture, on a screen narrower than 64rem, the site looks like a
 
 Pictures of members, posts and the market go through `App\Support\Pictures`. `of($person)` gives the address of a small face, or nothing when this reader may not see it, with one query for a whole page. Small copies (`Pictures::SIZES`) are drawn when someone first asks for them and stand in `storage/framework/pictures`, outside the backups. `PictureController` checks the reader before it sends any size. The browser keeps a small copy for a week, which is safe because a new picture has a new name, and signing out empties it.
 
+A form that takes a file uses `<x-file>` and `<x-send>` inside `x-data="upload('file')"`. It shows how much of the file has been sent, and a press on the button before the file has arrived is kept and carried out afterwards. A plain `wire:loading` without `wire:target` would switch the button off during the whole upload.
+
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.

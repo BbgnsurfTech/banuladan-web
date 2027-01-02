@@ -516,10 +516,73 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // A form with a file, which is sent as soon as it is chosen. On a slow connection that takes a while, so the form
+    // shows how much has arrived. A press on the button is kept until the file is here. See <x-file> and <x-send>.
+    window.Alpine.data('upload', (name) => ({
+        sending: 0,
+        part: 0,
+        waiting: false,
+        here: false,
+        lost: false,
+        init() {
+            const form = this.$root;
+            const off = new AbortController();
+            this.off = () => off.abort();
+            const on = (event, what, capture = false) => form.addEventListener(event, what, { capture, signal: off.signal });
+            on('livewire-upload-start', () => {
+                this.sending++;
+                Object.assign(this, { part: 0, here: false, lost: false });
+            });
+            on('livewire-upload-progress', (event) => { this.part = event.detail.progress; });
+            on('livewire-upload-finish', () => this.end(true));
+            on('livewire-upload-error', () => this.end(false)); // the server says what is wrong with the file
+            on('livewire-upload-cancel', () => this.end(false));
+            on('submit', (event) => {
+                if (!this.sending) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                this.waiting = true;
+            }, true);
+            // Another file can be chosen once this one is here, or after "Cancel".
+            on('click', (event) => {
+                if (!this.sending || event.target.type !== 'file') return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+            // Without a connection Livewire would wait for the file for ever.
+            this.free = window.Livewire.interceptRequest(({ request, onError, onFailure }) => {
+                const ours = () => [...request.messages].some((message) => message.component.id === this.$wire.$id && [...message.actions].some((action) => ['_startUpload', '_finishUpload', '_uploadErrored'].includes(action.name)));
+                const lose = () => {
+                    if (!this.sending || !ours()) return;
+                    this.stop();
+                    this.lost = true;
+                };
+                onError(lose);
+                onFailure(lose);
+            });
+        },
+        destroy() {
+            this.off();
+            this.free();
+        },
+        stop() {
+            for (let left = this.sending; left > 0; left--) this.$wire.$cancelUpload(name);
+        },
+        end(here) {
+            this.sending = Math.max(0, this.sending - 1);
+            if (this.sending) return;
+            const go = here && this.waiting;
+            Object.assign(this, { here, waiting: false });
+            // Livewire first finishes the request that brought the file.
+            if (go) setTimeout(() => this.$root?.isConnected && this.$root.requestSubmit());
+        },
+    }));
+
     // A photo in a form. It is made smaller here and sent at once, and the form keeps it when it is saved.
     window.Alpine.data('photo', (name, longest = 1200) => ({
         preview: null,
         busy: false,
+        part: 0,
         wrong: false,
         async open(event) {
             const file = event.target.files[0];
@@ -527,6 +590,7 @@ document.addEventListener('alpine:init', () => {
             if (!file || this.busy) return;
             this.busy = true;
             this.wrong = false;
+            this.part = 0;
             this.$dispatch('photo-start');
             try {
                 const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -538,7 +602,7 @@ document.addEventListener('alpine:init', () => {
                 pen.imageSmoothingQuality = 'high';
                 pen.drawImage(image, 0, 0, canvas.width, canvas.height);
                 const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-                await new Promise((done, fail) => this.$wire.upload(name, new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                await new Promise((done, fail) => this.$wire.upload(name, new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail, (event) => { this.part = event.detail.progress; }));
                 this.preview = canvas.toDataURL('image/jpeg', 0.8);
             } catch {
                 this.wrong = true;
@@ -889,6 +953,7 @@ document.addEventListener('alpine:init', () => {
         y: 0.5,
         held: null,
         busy: false,
+        part: 0,
         wrong: false,
         async open(event) {
             const file = event.target.files[0];
@@ -944,11 +1009,12 @@ document.addEventListener('alpine:init', () => {
         },
         async save() {
             this.busy = true;
+            this.part = 0;
             this.wrong = false;
             try {
                 if (this.photo) {
                     const blob = await new Promise((done) => this.$refs.canvas.toBlob(done, 'image/jpeg', 0.88));
-                    await new Promise((done, fail) => this.$wire.upload('picture', new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                    await new Promise((done, fail) => this.$wire.upload('picture', new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail, (event) => { this.part = event.detail.progress; }));
                 }
                 await this.$wire.savePicture();
                 if (!this.$root.querySelector('.error[role=alert]:not([x-show])')) this.stop();

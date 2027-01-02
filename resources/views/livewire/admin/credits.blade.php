@@ -37,12 +37,10 @@
         </section>
     @endforeach
 
-    <form wire:submit="bringIn" class="card mt-10 max-w-2xl space-y-4">
+    <form wire:submit="bringIn" x-data="upload('file')" class="card mt-10 max-w-2xl space-y-4">
         <h2>{{ __('Bring many in from a file') }}</h2>
-        <div><label for="file" class="mb-1 block font-semibold">{{ __('File with the credits (JSON)') }}</label>
-            <input id="file" type="file" accept=".json,application/json" class="field" wire:model="file">
-            @error('file') <p class="error" role="alert">{{ $message }}</p> @enderror</div>
+        <x-file :label="__('File with the credits (JSON)')" accept=".json,application/json" />
         <p class="text-soft">{{ __('New names are added at the end. For a name that is already here, only the words about it change.') }}</p>
-        <button class="button" wire:loading.attr="disabled">{{ __('Bring it in') }}</button>
+        <x-send for="bringIn">{{ __('Bring it in') }}</x-send>
     </form>
 </x-admin>
