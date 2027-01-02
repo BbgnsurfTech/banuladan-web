@@ -30,7 +30,7 @@
     <div class="min-w-0">
         <h1 class="sm:text-4xl!">{{ $title }}</h1>
         @if ($intro) <p class="mt-3 max-w-2xl text-lg text-soft">{{ $intro }}</p> @endif
-        @php($topic = ['admin.overview' => 'start', 'admin.access' => 'custodian', 'admin.books' => 'paid-books', 'admin.history' => 'history', 'admin.credits' => 'credits', 'admin.email' => 'email', 'admin.list' => 'list', 'admin.questions' => 'questions', 'admin.men-and-women' => 'sexes', 'admin.removed' => 'remove', 'admin.backups' => 'backup', 'admin.updates' => 'update'][$now ?: 'admin.overview'] ?? null)
+        @php($topic = ['admin.overview' => 'start', 'admin.access' => 'custodian', 'admin.books' => 'paid-books', 'admin.sales' => 'book-sales', 'admin.history' => 'history', 'admin.credits' => 'credits', 'admin.email' => 'email', 'admin.list' => 'list', 'admin.questions' => 'questions', 'admin.men-and-women' => 'sexes', 'admin.removed' => 'remove', 'admin.backups' => 'backup', 'admin.updates' => 'update'][$now ?: 'admin.overview'] ?? null)
         @if ($topic) <p class="mt-1"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#{{ $topic }}">{{ __('Read how to do this') }}</a></p> @endif
         <div>@if ($done) <p class="note mt-5 font-semibold">{{ $done }}</p> @endif</div>
         <div>@if ($problem) <p class="mt-5 card border-hot! wrap-anywhere">{{ $problem }}</p> @endif</div>

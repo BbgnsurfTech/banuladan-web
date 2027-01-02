@@ -7,9 +7,9 @@
             </ul>
         </section>
     @endif
-    <ul class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <ul class="grid grid-cols-2 gap-4 xl:grid-cols-3">
         @foreach ($numbers as [$text, $count, $url])
-            <li><a href="{{ $url }}" class="surface block h-full p-5"><span class="display block text-4xl">{{ number_format($count) }}</span>{{ $text }}</a></li>
+            <li><a href="{{ $url }}" class="surface block h-full p-5"><span class="display block text-4xl wrap-anywhere"><bdi>{{ is_int($count) ? number_format($count) : $count }}</bdi></span>{{ $text }}</a></li>
         @endforeach
     </ul>
     <h2 class="mt-12">{{ __('What you can do') }}</h2>
@@ -21,7 +21,8 @@
             'admin.parts' => [__('Parts of the site'), __('Switch the market, family life, voices and other parts on or off.')],
             'admin.words' => [__('Words for relatives'), __('What the family calls an uncle, an aunt and other relatives.')],
             'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],
-            'admin.books' => [__('Paid family books'), __('What a book costs, the Paystack account, and who has paid.')],
+            'admin.sales' => [__('Book sales'), __('How many books were paid, how much money came in, and who paid.')],
+            'admin.books' => [__('Paid family books'), __('What a book costs, and the Paystack account.')],
             'admin.history' => [__('History in the book'), __('The history that opens every family book, in each language.')],
             'admin.credits' => [__('Credits'), __('Thank those who helped, in the order you choose.')],
             'admin.email' => [__('Email'), __('The mailbox that invitations and other emails are sent from.')],
