@@ -1,0 +1,4 @@
+# The address of each picture ends in the time it was made, so a browser may keep it.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=2592000, immutable"
+</IfModule>
