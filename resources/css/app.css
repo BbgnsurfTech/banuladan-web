@@ -63,6 +63,22 @@
     .facts dd { @apply -mt-3 wrap-anywhere; }
     .card { @apply rounded-xl border-[1.5px] border-line bg-page p-5 sm:p-6; }
     .panel { @apply rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page p-5 sm:p-7; }
+    /* The menu at the top. Narrow: one list under the bar. Wide: a row of pages in a frame, and small menus that open. */
+    .menu { @apply hidden nav:flex nav:min-w-0 nav:flex-1 nav:items-center nav:justify-between nav:gap-3 max-nav:data-[open=true]:block max-nav:absolute max-nav:inset-x-0 max-nav:top-full max-nav:max-h-[calc(100dvh-4rem)] max-nav:overflow-y-auto max-nav:overscroll-contain max-nav:border-b max-nav:border-line max-nav:bg-page max-nav:px-3 max-nav:py-3 max-nav:text-ink max-nav:shadow-2xl; }
+    .menu-pages { @apply nav:mx-auto nav:flex nav:items-center nav:gap-0.5 nav:rounded-full nav:border nav:border-white/20 nav:bg-black/20 nav:p-1; }
+    .menu-tools { @apply nav:flex nav:flex-none nav:items-center nav:gap-2; }
+    .menu-row, .menu-page { @apply flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start hover:bg-tint; }
+    .menu-row svg, .menu-page svg { @apply size-5; }
+    .menu-row > svg, .menu-page > svg { @apply max-nav:text-link; }
+    .menu-row > svg { @apply text-link; }
+    :is(.menu-row, .menu-page):is([aria-current], [aria-pressed='true']) { @apply bg-tint font-semibold text-link; }
+    .menu-page { @apply nav:w-auto nav:gap-1.5 nav:rounded-full nav:px-3 nav:font-semibold nav:whitespace-nowrap nav:hover:bg-white/15; }
+    .menu-page[aria-current] { @apply nav:bg-white nav:text-[#084f4f]; }
+    .menu-tool { @apply min-h-11 min-w-11 cursor-pointer place-items-center items-center gap-2 rounded-full border border-white/25 px-2.5 font-semibold whitespace-nowrap hover:bg-white/15; }
+    .menu-tool:is([aria-current], [aria-expanded='true']) { @apply border-white bg-white/15; }
+    .menu-page[aria-expanded='true']:not([aria-current]) { @apply nav:bg-white/15; }
+    .menu-title { @apply px-3 pt-3 pb-1 text-sm font-semibold text-soft nav:pt-2; }
+    .menu-panel { @apply nav:absolute nav:top-full nav:mt-3 nav:hidden nav:rounded-xl nav:border nav:border-line nav:bg-page nav:p-2 nav:text-ink nav:shadow-2xl nav:data-[open=true]:block; }
     /* The middle of the page: the site is working, it worked, or it did not. */
     .teller-card { @apply fixed top-1/2 right-auto bottom-auto left-1/2 flex w-[min(24rem,calc(100vw-2rem))] -translate-1/2 flex-col items-center gap-3 rounded-2xl border-t-[6px] border-clay bg-page p-6 text-center text-ink shadow-2xl; }
     dialog.teller-card:not([open]) { display: none; }
