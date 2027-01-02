@@ -53,6 +53,24 @@ class PhoneTest extends TestCase
         $this->get('/more')->assertOk()->assertSee(route('admin.overview'))->assertSee(route('requests'));
     }
 
+    public function test_the_menu_and_the_bars_can_stay_in_place_on_every_page(): void
+    {
+        $this->withoutVite();
+        $this->seed();
+        $parts = function (string $address): array {
+            preg_match_all('/data-stays="(\w+)"/', $this->get($address)->assertOk()->getContent(), $found);
+
+            return $found[1];
+        };
+        $this->assertSame(['bar', 'install'], $parts('/login'));
+        $this->actingAs(User::factory()->create(['person_id' => Person::where('record_no', 54)->sole()->id]));
+        foreach (['/home', '/tree', '/people', '/people/54', '/news', '/more', '/me'] as $page) {
+            $this->assertSame(['bar', 'install', 'tabs'], $parts($page), $page);
+        }
+        // The mark for what is new is always there, so that the bar keeps its shape when nothing is new.
+        $this->assertMatchesRegularExpression('/data-fresh\s+hidden/', $this->get('/home')->getContent());
+    }
+
     public function test_every_member_reads_how_to_install_it(): void
     {
         $this->withoutVite();

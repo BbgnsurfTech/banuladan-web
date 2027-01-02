@@ -324,7 +324,7 @@ class HowTo
                 __('Press {Show in the tree} on their page to see the family around them.'),
                 __('Press {How are we related?} to see the line between the two of you.'),
                 __('The answer gives the family word first, and the exact term below it.'),
-            ]],
+            ], 'note' => __('On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.')],
             ...config('family.through') ? ['through' => ['title' => __('See who belongs through the father or the mother'), 'page' => 'people', 'steps' => [
                 __('Open {Names} and choose under {Belongs to the family}: {Through the father}, {Through the mother} or {Not known yet}.'),
                 __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),
@@ -416,8 +416,8 @@ class HowTo
                 __('Write who told you and press {Send the names to a custodian}. Nothing enters the tree before they agree.'),
             ], 'note' => __('The list goes to an AI service outside this site, so leave out phone numbers and addresses. When a name or number is on the list twice, ask the family before you add it twice.')],
             'ask' => ['title' => __('Ask a question about the family'), 'page' => 'ask', 'steps' => [
-                __('Open {Ask :helper} and write your question in Hausa, English or Ajami. Write the name of the father too, so that the right person is found.'),
-                __('Press {Ask}. The page shows what it is looking up, and then the answer appears.'),
+                __('Open {Ask :helper} and type your question in Hausa, English or Ajami. If the page shows {Speak}, you can also say it. Add the name of the father, so that the right person is found.'),
+                __('If you spoke, press {I have finished} and check the words, above all the names. Then press the arrow. The page shows what it is looking up, and then the answer appears.'),
                 __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
             ], 'note' => __('You can go on asking about the same people. :helper is an AI and can be wrong, so ask an elder about anything important.', ['helper' => Assistant::name()])],
             'idea' => ['title' => __('Suggest something for the site'), 'page' => 'ideas', 'steps' => [

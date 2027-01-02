@@ -51,7 +51,7 @@ const [, , site, language, folder] = process.argv;
             }
         }, { frames, site });
         const top = Math.max(0, Math.min(...around.map((b) => b.y)) - 46), bottom = Math.max(...around.map((b) => b.y + b.h)) + 28;
-        await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, clip: { x: 0, y: top, width: 480, height: bottom - top }, style: 'header, footer { visibility: hidden; } header { position: static !important; }' });
+        await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, clip: { x: 0, y: top, width: 480, height: bottom - top }, style: 'header, footer, .app-tabs { visibility: hidden; } header { position: static !important; }' });
         await page.evaluate(() => document.getElementById('marks').remove());
     };
     const find = async (page, field, name) => { await field.fill(name); await page.locator('main ul.absolute li button').first().waitFor(); };
@@ -192,7 +192,7 @@ const [, , site, language, folder] = process.argv;
     await shot(page, 'paper-4', [[4, '#names .panel button.button']], ['label[for=note]']);
     await go(page, '/ask');
     await page.fill('#question', { en: 'How is Idris related to Halima?', ha: 'Yaya Idris yake da Halima?', 'ha-Arab': 'Yaya Idris yake da Halima?' }[language]);
-    await shot(page, 'ask-1', [[1, '#question'], [2, 'main form button.button']], ['h1']);
+    await shot(page, 'ask-1', [[1, '#question', '[data-speak]'], [2, '[data-ask]']], ['h1']);
     await go(page, '/suggestions');
     await shot(page, 'idea-1', [[1, 'main form .bg-tint .button', '#text']], ['main form h2']);
     await shot(page, 'idea-3', [[3, page.locator('main li.card button').first()]], [page.locator('main li.card').first()]);
