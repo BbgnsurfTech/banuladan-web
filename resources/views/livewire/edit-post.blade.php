@@ -56,7 +56,7 @@
         </section>
 
         <section class="panel">
-            <x-photo name="picture" :label="$kind === 'photograph' ? __('The photograph') : __('A picture, if you have one')" :current="$post?->picture ? route('picture', $post->picture) : null" :help="__('Ask the people in it first. A draft does not keep the picture.')">
+            <x-photo name="picture" :label="$kind === 'photograph' ? __('The photograph') : __('A picture, if you have one')" :current="$post?->picture ? route('picture', [$post->picture, App\Support\Pictures::CARD]) : null" :help="__('Ask the people in it first. A draft does not keep the picture.')">
                 @if ($post?->picture && $kind !== 'photograph') <button type="button" class="link mt-2 min-h-11 cursor-pointer" wire:click="removePicture" wire:confirm="{{ __('Remove this picture?') }}">{{ __('Remove this picture') }}</button> @endif
             </x-photo>
         </section>

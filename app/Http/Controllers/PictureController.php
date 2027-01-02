@@ -12,13 +12,21 @@ use Illuminate\Http\Request;
 class PictureController extends Controller
 {
     /** Someone who may not see it gets the same answer as for a picture that does not exist. */
-    public function __invoke(Request $request, string $name)
+    public function __invoke(Request $request, string $name, ?int $size = null)
     {
         $seen = $this->ofProfile($request->user(), $name) || (config('family.market') && $this->ofMarket($request->user(), $name))
             || (config('family.news') && Post::where('picture', $name)->first()?->seenBy($request->user()));
         abort_unless($seen && is_file(Pictures::path($name)), 404);
 
-        return response()->file(Pictures::path($name), ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=600', 'X-Content-Type-Options' => 'nosniff']);
+        // A new picture always has a new name, so a small copy never changes and the browser of this viewer may keep it. Who may see it
+        // is decided again for every page, which leaves the address out for others, and signing out empties what the browser kept.
+        $file = $size ? Pictures::small($name, $size) : Pictures::path($name);
+        $keep = $file === Pictures::path($name) ? 'private, max-age=600' : 'private, max-age=604800, immutable';
+        $answer = response()->file($file, ['Content-Type' => str_ends_with($file, '.webp') ? 'image/webp' : 'image/jpeg', 'Cache-Control' => $keep, 'X-Content-Type-Options' => 'nosniff']);
+        // Laravel marks every file as public unless it is told here, and then a server in between could keep it for everybody.
+        $answer->setPrivate()->setEtag(md5(basename($file)))->isNotModified($request);
+
+        return $answer;
     }
 
     private function ofProfile(User $viewer, string $name): bool

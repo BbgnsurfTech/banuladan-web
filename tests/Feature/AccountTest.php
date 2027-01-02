@@ -578,6 +578,55 @@ class AccountTest extends TestCase
         File::deleteDirectory($folder);
     }
 
+    public function test_small_copies_of_pictures_are_kept_by_the_browser_and_follow_the_same_rules(): void
+    {
+        $this->app->useStoragePath($folder = sys_get_temp_dir().'/family-test-'.bin2hex(random_bytes(6)));
+        File::makeDirectory($folder.'/framework/views', 0755, true);
+        $owner = $this->user(person: $this->child);
+        $close = $this->user(person: $this->grandchild);
+        $far = $this->user(person: $this->outsider);
+        Pictures::keep($owner, UploadedFile::fake()->image('me.jpg', 600, 600));
+        $name = $owner->profile()->value('picture');
+        $allow = function (string $audience) use ($owner) {
+            $owner->profile()->first()->update(['audiences' => ['picture' => $audience]]);
+            $this->app->forgetScopedInstances();
+        };
+        $small = fn () => File::glob($folder.'/framework/pictures/*');
+
+        $allow('close');
+        $this->actingAs($far)->get(route('picture', [$name, Pictures::FACE]))->assertNotFound();
+        $this->assertSame([], $small(), 'Nothing is drawn for someone who may not see it.');
+        $this->app->forgetScopedInstances();
+        $this->actingAs($close);
+        $url = app(Pictures::class)->of($this->child);
+        $this->assertSame(route('picture', [$name, Pictures::FACE]), $url);
+        $answer = $this->get($url)->assertOk();
+        $this->assertSame([Pictures::FACE, Pictures::FACE], array_slice(getimagesize($answer->baseResponse->getFile()->getPathname()), 0, 2));
+        $this->assertStringContainsString('private', $answer->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=604800', $answer->headers->get('Cache-Control'));
+        $tag = ['If-None-Match' => $answer->headers->get('ETag')];
+        $this->get($url, $tag)->assertStatus(304);
+        $this->assertStringContainsString('private', $this->get(route('picture', $name))->headers->get('Cache-Control'));
+        $this->get(route('picture', $name).'/33')->assertNotFound();
+        $this->get(route('picture', [$name, Pictures::LARGE]))->assertOk();
+        $this->assertCount(2, $small());
+
+        // Someone who loses the right to see it gets no address on a page, and no "still the same" from the server either.
+        $allow('me');
+        $this->assertNull(app(Pictures::class)->of($this->child));
+        $this->get($url, $tag)->assertNotFound();
+
+        Pictures::remove($owner->fresh());
+        $this->assertSame([], $small());
+        File::put($folder.'/framework/pictures/'.$name.'-192.webp', 'left behind');
+        touch($folder.'/framework/pictures/'.$name.'-192.webp', time() - 7200);
+        Pictures::tidy();
+        $this->assertSame([], $small());
+
+        $this->post('/logout')->assertRedirect('/')->assertHeader('Clear-Site-Data', '"cache"');
+        File::deleteDirectory($folder);
+    }
+
     public function test_the_first_administrator_is_made_from_the_command_line(): void
     {
         $this->artisan('family:user')
