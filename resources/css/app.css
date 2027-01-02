@@ -249,6 +249,13 @@
     .tree-face .name:lang(ha-Arab) { @apply text-lg leading-snug; }
     [dir='rtl'] .tree-face .latin { @apply text-center text-xs; }
 
+    /* A family at a glance, drawn by resources/js/whole-tree.js. The buttons stand at the top, away from what floats at the bottom of a page. */
+    .whole-tree { @apply relative mt-3 overflow-hidden rounded-2xl border border-line bg-page; height: max(24rem, calc(100dvh - 15rem)); }
+    .whole-tree canvas { @apply block size-full cursor-grab touch-none rounded-2xl -outline-offset-3 select-none active:cursor-grabbing; -webkit-touch-callout: none; }
+    .whole-tree-tools { @apply absolute end-3 top-3 flex flex-col overflow-hidden rounded-xl border border-line bg-page shadow-lg; }
+    .whole-tree-tools button { @apply grid size-12 cursor-pointer place-items-center text-link not-first:border-t not-first:border-line hover:bg-tint; }
+    .whole-tree-one { @apply absolute start-3 top-3 w-72 rounded-xl border border-line bg-page py-3 ps-4 pe-12 shadow-lg; max-width: calc(100% - 5.25rem); }
+
     /* A round mark with the first letters of a name. */
     .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full font-display font-bold; background: light-dark(#f6ddd0, #4c2f20); color: light-dark(#6f3517, #f6cdb4); }
     :is(header, .hero) .face { @apply bg-brick; color: #2a1207; }

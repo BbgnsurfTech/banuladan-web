@@ -43,6 +43,7 @@ use App\Livewire\ShowPerson;
 use App\Livewire\ShowPost;
 use App\Livewire\ShowShop;
 use App\Livewire\ShowVoice;
+use App\Livewire\ShowWholeTree;
 use App\Livewire\Skills;
 use App\Livewire\SuggestChange;
 use App\Livewire\TwoStep;
@@ -120,6 +121,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/people/{person:record_no}/list', ReadList::class)->name('people.list');
     Route::livewire('/people/{person:record_no}/suggest', SuggestChange::class)->name('people.suggest');
     Route::livewire('/tree', FamilyTree::class)->name('tree');
+    Route::livewire('/tree/whole', ShowWholeTree::class)->name('tree.whole');
     Route::livewire('/branches', Branches::class)->name('branches');
     Route::livewire('/branches/{person:record_no}', ShowBranch::class)->name('branches.show');
     Route::get('/branches/{person:record_no}/book', [BookController::class, 'download'])->middleware('throttle:20,60,book')->name('branches.book');

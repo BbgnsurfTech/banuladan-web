@@ -37,7 +37,9 @@ class Parts extends Component
 
     public bool $through = true;
 
-    private const SWITCHES = ['news', 'voices', 'market', 'ideas', 'fund', 'directory', 'employment', 'opportunities', 'office', 'through'];
+    public bool $tree_export = true;
+
+    private const SWITCHES = ['news', 'voices', 'market', 'ideas', 'fund', 'directory', 'employment', 'opportunities', 'office', 'through', 'tree_export'];
 
     public function mount(): void
     {
