@@ -311,7 +311,8 @@
         .app .gate-wall::before { @apply absolute inset-x-0 bottom-full -mb-1 h-5 bg-page content-['']; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 20'%3E%3Cpath d='M0 20V16h19L26 1l7 15h19v4z'/%3E%3C/svg%3E") center bottom / 52px 20px round no-repeat; }
         .app .gate-wall .field { background: light-dark(#f3f8f7, #0f2d2c); }
         .app .gate-wall .field:focus-visible { @apply border-frame bg-page; outline: 2px solid var(--color-frame); outline-offset: -1px; }
-        .app .gate-wall .six .field { background: none; }
+        /* The six boxes of the code show by themselves which one is next. */
+        .app .gate-wall .six:has(.six-boxes:not([x-cloak])) .field { background: none; border-color: transparent; outline: none; }
         .app body:has(.gate) { @apply bg-page; }
         .app :is(.button, .button-plain, .button-light) { @apply min-h-12 rounded-full px-6 transition duration-150 active:scale-95; }
         .app .hero :is(.button, .button-light) { @apply min-h-11 border-[1.5px] px-4 text-[.95rem]; }
