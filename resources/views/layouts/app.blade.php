@@ -35,64 +35,86 @@
     <x-teller />
     @php($fresh = auth()->user() ? App\Models\Post::newFor(auth()->user()) : 0)
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
-    <header class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false" x-on:livewire:navigate.document="menu = false">
-        <x-app-bar :title="$title ?? config('family.name')" :$waiting />
-        <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5 app:hidden">
+    @php($face = auth()->user()?->person ? app(App\Support\Pictures::class)->of(auth()->user()->person) : null)
+    <header class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="if (menu) { menu = false; $refs.menu.focus() }" x-on:livewire:navigate.document="menu = false">
+        <x-app-bar :title="$title ?? config('family.name')" :$waiting :$face />
+        @php($user = auth()->user())
+        @php($member = (bool) $user?->isMember())
+        @php($now = App\Support\Pages::here(...))
+        <div class="mx-auto flex max-w-page items-center gap-x-3 px-4 py-1.5 app:hidden">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-display text-xl font-bold min-[24rem]:gap-2.5 min-[24rem]:text-2xl whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>
-            <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/10 nav:hidden" @click="menu = ! menu" :aria-expanded="menu" aria-controls="menu">
-                <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{ __('Menu') }}
-                @if (auth()->user()?->decides()) <x-count :count="$waiting" /> @endif
+            <button type="button" class="ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/35 px-4 font-semibold hover:bg-white/10 nav:hidden" x-ref="menu" @click="menu = ! menu" :aria-expanded="menu" aria-expanded="false" aria-controls="menu">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path x-show="! menu" d="M4 7h16M4 12h16M4 17h16"/><path x-show="menu" x-cloak d="M6 6l12 12M18 6 6 18"/></svg>{{ __('Menu') }}
+                @if ($user?->decides()) <x-count :count="$waiting" /> @endif
             </button>
-            <div id="menu" class="hidden w-full flex-col gap-1 pb-3 nav:ms-auto nav:flex nav:w-auto nav:flex-row nav:items-center nav:pb-0 max-nav:data-[open=true]:flex" :data-open="menu">
-                <nav class="flex flex-col nav:flex-row nav:items-center" aria-label="{{ __('Pages') }}">
-                    @php($here = 'relative flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-[#084f4f] nav:px-1.5')
-                    @if (auth()->user()?->isMember())
+            {{-- On a narrow screen one list under the bar. On a wide one a row of pages, with the rest in small menus that open. --}}
+            <div id="menu" class="menu" :data-open="menu">
+                <nav class="menu-pages" aria-label="{{ __('Pages') }}">
+                    @if ($member)
                         @php($open = App\Support\Pages::open())
                         @php($first = array_intersect_key($open, array_flip(['tree', 'people', 'related', 'ask'])))
-                        @php($pages = $first + ['more' => array_diff_key($open, $first) + App\Support\Pages::forDeciders(auth()->user())]
-                            + (auth()->user()->decides() ? ['requests' => __('Requests')] : []) + (auth()->user()->isAdmin() ? ['admin.overview' => __('Administration')] : []) + ['how-to' => __('How to')])
-                        @php($now = App\Support\Pages::here(...))
-                        @foreach ($pages as $page => $text)
-                            @if (is_array($text))
-                                <x-menu-group name="more" :text="__('More')" :count="$fresh" :$here :open="(bool) array_filter(array_keys($text), $now)">
-                                    @foreach ($text as $inner => $name) <a href="{{ route($inner) }}" class="{{ $here }} nav:px-3!" @if ($now($inner)) aria-current="page" @endif>{{ $name }}@if ($inner === 'news') <x-fresh :count="$fresh" class="ms-2" /> @endif</a> @endforeach
-                                </x-menu-group>
-                                @continue
-                            @endif
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if ($now($page)) aria-current="page" @endif>@if ($page === 'how-to')<span class="nav:sr-only">{{ $text }}</span><span class="hidden size-7 items-center justify-center rounded-full border-2 border-current font-bold nav:flex" title="{{ $text }}" aria-hidden="true">?</span>@else{{ $text }}@endif @if ($page === 'requests')<x-count :count="$waiting" class="ms-2 nav:absolute nav:-end-1.5 nav:-top-1 nav:ms-0" />@endif</a>
+                        @php($groups = array_filter(array_map(fn ($rows) => array_diff_key($rows, $first), App\Support\Pages::groups())))
+                        @foreach ($first as $page => $text)
+                            <a href="{{ route($page) }}" class="menu-page" @if ($now($page)) aria-current="page" @endif><x-icon :name="$page" />{{ $text }}</a>
                         @endforeach
+                        @if ($groups)
+                            <x-menu-group name="more" end :wide="count($groups) > 1" :here="(bool) array_filter(array_keys(array_merge(...array_values($groups))), $now)">
+                                <x-slot:button class="menu-page">{{ __('More') }} <x-fresh :count="$fresh" /></x-slot:button>
+                                @foreach ($groups as $group => $rows)
+                                    <div>
+                                        <p class="menu-title">{{ $group }}</p>
+                                        @foreach ($rows as $page => $text) <a href="{{ route($page) }}" class="menu-row" @if ($now($page)) aria-current="page" @endif><x-icon :name="$page" />{{ $text }}@if ($page === 'news') <x-fresh :count="$fresh" class="ms-auto border-transparent!" /> @endif</a> @endforeach
+                                    </div>
+                                @endforeach
+                            </x-menu-group>
+                        @endif
                     @endif
                     @guest
-                        @foreach (['login' => __('Sign in')] + (config('family.joining') ? ['join' => __('Ask to join')] : []) as $page => $text)
-                            <a href="{{ route($page) }}" class="{{ $here }}" @if (request()->routeIs($page)) aria-current="page" @endif>{{ $text }}</a>
+                        @foreach (['login' => ['me', __('Sign in')]] + (config('family.joining') ? ['join' => ['share', __('Ask to join')]] : []) as $page => [$icon, $text])
+                            <a href="{{ route($page) }}" class="menu-page" @if (request()->routeIs($page)) aria-current="page" @endif><x-icon :name="$icon" />{{ $text }}</a>
                         @endforeach
                     @endguest
-                    @auth
-                        @if (auth()->user()->isMember())
-                            <x-menu-group name="mine" :text="__('My page')" :$here :open="request()->routeIs('me')">
-                                <a href="{{ route('me') }}" class="{{ $here }} nav:px-3!" @if (request()->routeIs('me')) aria-current="page" @endif>{{ __('My page') }}</a>
-                            <form method="post" action="{{ route('logout') }}">
-                                @csrf
-                                <button class="{{ $here }} w-full cursor-pointer nav:px-3!">{{ __('Sign out') }}</button>
-                            </form>
-                            </x-menu-group>
-                        @else
-                            <form method="post" action="{{ route('logout') }}">
-                                @csrf
-                                <button class="{{ $here }} w-full cursor-pointer">{{ __('Sign out') }}</button>
-                            </form>
-                        @endif
-                    @endauth
-                    <button type="button" class="{{ $here }} w-full cursor-pointer nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')">{{ __('Install the app') }}</button>
                 </nav>
-                <div class="flex gap-0.5 border-t border-white/25 pt-2 nav:ms-2 nav:border-0 nav:pt-0" role="group" aria-label="{{ __('Language') }}">
-                    @foreach ($locales as $code => $locale)
-                        <form method="post" action="{{ route('language', $code) }}">
-                            @csrf
-                            <button lang="{{ $code }}" dir="{{ $locale['dir'] }}" aria-pressed="{{ app()->getLocale() === $code ? 'true' : 'false' }}"
-                                @class(['min-h-11 cursor-pointer rounded-lg px-2.5', 'text-base' => $code !== 'ha-Arab', 'text-xl leading-none' => $code === 'ha-Arab', 'bg-[#d98a5f] font-semibold text-[#2a1207]' => app()->getLocale() === $code])>{{ $locale['label'] }}</button>
-                        </form>
-                    @endforeach
+                <div class="menu-tools">
+                    @if ($user?->decides())
+                        <a href="{{ route('requests') }}" class="menu-tool relative hidden nav:grid" title="{{ __('Requests') }}" @if ($now('requests')) aria-current="page" @endif><span class="sr-only">{{ __('Requests') }}</span><x-icon name="requests" /><x-count :count="$waiting" class="absolute -end-1 -top-0.5" /></a>
+                    @endif
+                    <x-menu-group name="languages" end>
+                        <x-slot:button class="menu-tool" title="{{ __('Language') }}"><x-icon name="site" class="size-5!" /><span class="sr-only">{{ __('Language') }}:</span>{{ $locales[app()->getLocale()]['label'] }}</x-slot:button>
+                        <div role="group" aria-label="{{ __('Language') }}">
+                            <p class="menu-title nav:hidden">{{ __('Language') }}</p>
+                            <div class="max-nav:grid max-nav:grid-cols-3 max-nav:gap-1">
+                                @foreach ($locales as $code => $locale)
+                                    <form method="post" action="{{ route('language', $code) }}">
+                                        @csrf
+                                        <button lang="{{ $code }}" dir="{{ $locale['dir'] }}" aria-pressed="{{ app()->getLocale() === $code ? 'true' : 'false' }}" class="menu-row max-nav:justify-center {{ $code === 'ha-Arab' ? 'text-xl leading-none' : 'text-base' }}">{{ $locale['label'] }}</button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        </div>
+                    </x-menu-group>
+                    @if ($member)
+                        @php($work = App\Support\Pages::work($user))
+                        <x-menu-group name="mine" end :here="(bool) array_filter(['me', 'how-to', ...array_keys($work)], $now)">
+                            <x-slot:button class="menu-tool gap-1! ps-1!" title="{{ __('My page') }}"><x-face :name="$user->shownName()" :picture="$face" class="size-9! text-sm" /><span class="sr-only">{{ __('My page') }}</span></x-slot:button>
+                            <p class="max-w-64 truncate px-3 pt-2 font-semibold max-nav:hidden"><bdi>{{ $user->shownName() }}</bdi></p>
+                            @if ($work)
+                                <div>
+                                    <p class="menu-title">{{ __('Your work') }}</p>
+                                    @foreach ($work as $page => $text) <a href="{{ route($page) }}" class="menu-row" @if ($now($page)) aria-current="page" @endif><x-icon :name="$page" />{{ $text }}@if ($page === 'requests') <x-count :count="$waiting" class="ms-auto border-transparent!" /> @endif</a> @endforeach
+                                </div>
+                            @endif
+                            <div @class(['border-t border-line pt-1.5 nav:mt-1.5' => $work])>
+                                <a href="{{ route('me') }}" class="menu-row" @if ($now('me')) aria-current="page" @endif><x-icon name="me" />{{ __('My page') }}</a>
+                                <a href="{{ route('how-to') }}" class="menu-row" @if ($now('how-to')) aria-current="page" @endif><x-icon name="how-to" />{{ __('How to') }}</a>
+                                <button type="button" class="menu-row nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')"><x-icon name="share" />{{ __('Install the app') }}</button>
+                                <form method="post" action="{{ route('logout') }}">@csrf <button class="menu-row"><x-icon name="leave" class="rtl:-scale-x-100" />{{ __('Sign out') }}</button></form>
+                            </div>
+                        </x-menu-group>
+                    @else
+                        <button type="button" class="menu-row nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')"><x-icon name="share" />{{ __('Install the app') }}</button>
+                        @auth <form method="post" action="{{ route('logout') }}">@csrf <button class="menu-page"><x-icon name="leave" class="rtl:-scale-x-100" />{{ __('Sign out') }}</button></form> @endauth
+                    @endif
                 </div>
             </div>
         </div>
@@ -100,7 +122,7 @@
     <x-install />
     @if (auth()->user()?->isMember() && ! request()->routeIs('me')) <livewire:question /> @endif
     <main id="page" tabindex="-1" class="outline-none flex flex-1 flex-col *:w-full">{{ $slot }}</main>
-    <footer class="bg-deep text-white app:hidden"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></footer>
+    <footer class="bg-deep text-white app:hidden"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><div class="flex flex-wrap gap-x-6">@if (App\Models\Credit::linkedFor(auth()->user()))<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('credits') }}">{{ __('Credits') }}</a>@endif<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></div></footer>
     @if (auth()->user()?->isMember() && ! request()->routeIs('ask')) <x-app-tabs :$fresh /> @endif
     @livewireScripts
 </body>
