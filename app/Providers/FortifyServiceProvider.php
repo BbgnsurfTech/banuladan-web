@@ -24,7 +24,7 @@ class FortifyServiceProvider extends ServiceProvider
         {
             public function toResponse($request)
             {
-                return redirect(Fortify::redirects('logout', '/'))->header('Clear-Site-Data', '"cache"');
+                return redirect(Fortify::redirects('logout', route('login')))->with('status', __('You are signed out.'))->header('Clear-Site-Data', '"cache"');
             }
         });
     }

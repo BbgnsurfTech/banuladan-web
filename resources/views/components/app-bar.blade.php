@@ -5,10 +5,10 @@
 @php($root = $member ? collect(App\Support\Pages::tabs())->keys()->contains(fn ($tab) => request()->routeIs($tab)) : ! request()->routeIs('privacy', 'credits', 'join', 'password.*', 'two-step'))
 <div class="hidden h-14 items-center gap-1 px-2 app:flex" x-data="appBar">
     {{-- The logo only hides, so that it is not drawn again when the bar stays for the next page. --}}
-    <img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" @class(['ms-2 me-1 size-10', 'hidden' => ! $root])>
+    <img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" @class(['ms-2 me-1 size-10', 'hidden' => ! $root || request()->routeIs('login', 'two-factor.login')])>
     <span class="contents">@if (! $root) <a href="{{ App\Support\Pages::up() }}" class="grid size-12 flex-none place-items-center rounded-full active:bg-white/15" aria-label="{{ __('Back') }}" @click="back($event)"><x-icon name="back" class="rtl:-scale-x-100" /></a> @endif</span>
     <div class="relative grid min-w-0 flex-1 items-center *:col-start-1 *:row-start-1 *:truncate *:transition *:duration-200">
-        <span class="font-display text-xl font-bold [word-spacing:.14em]" lang="en" dir="ltr" :class="past && 'opacity-0 -translate-y-2'" @if (app()->getLocale() === 'ha-Arab') style="text-align: right" @endif>{{ config('family.name') }}</span>
+        <span @class(['font-display text-xl font-bold [word-spacing:.14em]', 'px-3' => request()->routeIs('login', 'two-factor.login')]) lang="en" dir="ltr" :class="past && 'opacity-0 -translate-y-2'" @if (app()->getLocale() === 'ha-Arab') style="text-align: right" @endif>{{ config('family.name') }}</span>
         <span class="text-lg font-semibold opacity-0" aria-hidden="true" :class="past ? 'opacity-100!' : 'translate-y-2'">{{ $title }}</span>
     </div>
     @if ($member)
