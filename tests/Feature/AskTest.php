@@ -11,7 +11,9 @@ use App\Models\User;
 use App\Support\Assistant;
 use App\Support\Kinship;
 use App\Support\Lookup;
+use App\Support\Voices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -174,5 +176,44 @@ class AskTest extends TestCase
         $this->assertSame(['Malama', 'Malama'], [Assistant::name('en'), Assistant::name('ha-Arab')]);
         $this->actingAs($admin)->get('/ask')->assertOk()->assertSee('Malama is the AI helper of this site, not a relative.')->assertDontSee('Ladani')->assertDontSee(':helper');
         $this->actingAs($admin)->get('/how-to')->assertOk()->assertSee('<strong>Ask Malama</strong>', false)->assertDontSee(':helper');
+    }
+
+    /** Sends a short sound in the way the page does. @return string its token */
+    private function speaks(string $sound = "RIFF\x24\x00\x00\x00WAVEfmt the words"): string
+    {
+        $token = str_repeat('a1', 16);
+        $this->actingAs($this->member)->post(route('voices.part', $token), ['at' => 0, 'piece' => UploadedFile::fake()->createWithContent('piece', $sound)])->assertOk();
+
+        return $token;
+    }
+
+    public function test_a_spoken_question_is_written_in_the_box_and_the_member_sends_it(): void
+    {
+        $this->says(['question' => 'Who is the father of Halima?'], ['question' => 'And her mother?'], ['answer' => 'The record says Idris.'], ['question' => '']);
+        $page = Livewire::actingAs($this->member)->test(Ask::class)->assertSee('dictation(', false)
+            ->call('hear', $this->speaks())->assertSet('question', 'Who is the father of Halima?')->assertSet('turns', [])->assertSee('Check the words');
+        $this->assertSame('input_audio', Http::recorded()[0][0]['messages'][1]['content'][1]['type']);
+        $this->assertFalse(Voices::has($this->member->id, str_repeat('a1', 16)), 'the sound is deleted');
+
+        // What was there stays when someone speaks again.
+        $page->call('hear', $this->speaks())->assertSet('question', 'Who is the father of Halima? And her mother?');
+        $this->ask($page, 'Who is the father of Halima?')->assertSee('The record says Idris.')->assertSet('spoken', false)->assertDontSee('Check the words');
+
+        $page->set('question', 'Typed')->call('hear', $this->speaks())->assertSet('question', 'Typed')->assertDispatched('told', fn ($name, $told) => str_contains($told['text'], 'could not understand') && ! $told['good']);
+        $page->call('hear', $this->speaks('ID3 no wav'))->assertDispatched('told', fn ($name, $told) => str_contains($told['text'], 'did not arrive'));
+        $page->call('hear', str_repeat('b2', 16))->assertNotFound();
+    }
+
+    public function test_speaking_counts_as_a_question_and_needs_a_service_that_hears(): void
+    {
+        config(['family.ask_limit' => 1]);
+        $this->says(['question' => 'Who?']);
+        Livewire::actingAs($this->member)->test(Ask::class)->call('hear', $this->speaks())->assertSet('question', 'Who?')
+            ->call('hear', $this->speaks())->assertDispatched('told', fn ($name, $told) => str_contains($told['text'], 'come back tomorrow'));
+        Http::assertSentCount(1);
+
+        config(['family.ai.service' => ['provider' => 'anthropic', 'url' => 'https://api.anthropic.com', 'key' => 'k', 'model' => 'm']]);
+        $token = $this->speaks();
+        Livewire::actingAs($this->member)->test(Ask::class)->assertDontSee('dictation(', false)->assertSee('microphone on the keyboard')->call('hear', $token)->assertNotFound();
     }
 }

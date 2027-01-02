@@ -196,7 +196,7 @@ document.addEventListener('alpine:init', () => {
             // Looking around only shows a thin line. The update page shows its own steps.
             const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', 'dropUpload', 'correct', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             // The page Ask says itself what it is doing.
-            const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step'];
+            const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step', 'hear'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
                 const names = [...message.actions].map((action) => action.name).filter((name) => !silent.includes(name));
                 const heavy = names.some((name) => !name.startsWith('$') && !light.includes(name));
@@ -488,6 +488,7 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // A question on the page Ask. The words change while the site works, and the answer then appears word by word.
+    // The page Ask. The box with the question holds a "dictation", so no name here may be one of its names.
     window.Alpine.data('chat', (words) => ({
         waiting: false,
         asked: '',
@@ -498,20 +499,26 @@ document.addEventListener('alpine:init', () => {
             this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         },
         destroy() {
-            this.gone = true;
-            this.quiet();
+            this.left = true;
+            this.hush();
             clearInterval(this.writing);
         },
         enter(event) {
             // On a phone the key makes a new line, because there is a button right beside it.
             if (event.shiftKey || event.isComposing || matchMedia('(pointer: coarse)').matches) return;
             event.preventDefault();
-            this.send();
+            event.target.form.requestSubmit();
+        },
+        // The box is as high as its words. Newer browsers do this by themselves.
+        grow(box) {
+            if (CSS.supports('field-sizing', 'content')) return;
+            box.style.height = 'auto';
+            box.style.height = box.scrollHeight + 2 + 'px';
         },
         async send() {
             const question = this.$wire.question.trim();
             if (this.waiting) return;
-            if (!question) return this.$wire.ask();
+            if (!question) return document.getElementById('question').focus();
             this.finish?.();
             Object.assign(this, { waiting: true, asked: question, seen: [] });
             this.talk();
@@ -520,18 +527,18 @@ document.addEventListener('alpine:init', () => {
             try {
                 let more = await this.$wire.ask();
                 this.$wire.question = '';
-                while (more && !this.gone) {
+                while (more && !this.left) {
                     const step = await this.$wire.step();
                     this.seen = [...new Set([...this.seen, ...step.seen])];
                     more = step.more;
                     answered = step.answered;
                 }
             } catch { /* What went wrong opens in the middle of the page. */ }
-            if (this.gone) return;
-            this.quiet();
+            if (this.left) return;
+            this.hush();
             this.waiting = false;
             const last = [...this.$refs.talk.querySelectorAll('[data-answer]')].pop();
-            answered && last ? this.write(last) : this.$wire.question = question;
+            answered && last ? this.tell(last) : this.$wire.question = question;
         },
         talk() {
             let at = 0;
@@ -541,10 +548,10 @@ document.addEventListener('alpine:init', () => {
                 setTimeout(() => { at = at < words.length - 1 ? at + 1 : 1; this.word = words[at]; this.fading = false; }, 200);
             }, 2400);
         },
-        quiet() {
+        hush() {
             clearInterval(this.turning);
         },
-        write(answer) {
+        tell(answer) {
             const place = answer.querySelector('[data-words]'), after = answer.querySelector('[data-after]');
             const parts = place.textContent.match(/\s*\S+/g) ?? [];
             const follow = () => { if (place.getBoundingClientRect().bottom > innerHeight - 160) scrollBy({ top: place.getBoundingClientRect().bottom - innerHeight + 220 }); };
@@ -850,6 +857,7 @@ document.addEventListener('alpine:init', () => {
             this.recorder.start();
             this.time = 0;
             this.state = 'recording';
+            this.show(stream);
             const began = performance.now();
             this.ticking = setInterval(() => {
                 this.time = (performance.now() - began) / 1000;
@@ -863,8 +871,27 @@ document.addEventListener('alpine:init', () => {
             this.quiet();
             this.state = 'empty';
         },
+        // Where the page has a place for it, small bars show that the microphone hears something.
+        show(stream) {
+            const bars = [...(this.$refs.bars?.children ?? [])], Sound = window.AudioContext;
+            if (!bars.length || !Sound) return;
+            try {
+                const context = this.hearing = new Sound(), ear = context.createAnalyser(), heard = new Uint8Array(ear.fftSize = 512), loud = bars.map(() => 0);
+                context.createMediaStreamSource(stream).connect(ear);
+                context.resume?.().catch(() => {});
+                this.moving = setInterval(() => {
+                    ear.getByteTimeDomainData(heard);
+                    loud.push(Math.min(1, Math.max(...heard.map((n) => Math.abs(n - 128))) / 50));
+                    loud.shift();
+                    bars.forEach((bar, n) => { bar.style.height = 12 + loud[n] * 88 + '%'; });
+                }, 90);
+            } catch { /* the recording itself does not need the bars */ }
+        },
         quiet() {
             clearInterval(this.ticking);
+            clearInterval(this.moving);
+            this.hearing?.close().catch(() => {});
+            this.hearing = null;
             if (this.recorder?.state === 'recording') {
                 this.recorder.onstop = null;
                 this.recorder.stop();
@@ -893,7 +920,7 @@ document.addEventListener('alpine:init', () => {
                         await new Promise((go) => setTimeout(go, 1500 * tries));
                     }
                 }
-                if (!this.wrong) await this.$wire.listen(token);
+                if (!this.wrong) await this.$wire[words.calls ?? 'listen'](token);
             } catch {
                 this.wrong = words.broken;
             }
