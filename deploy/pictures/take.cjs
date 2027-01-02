@@ -192,7 +192,7 @@ const [, , site, language, folder] = process.argv;
     await shot(page, 'paper-4', [[4, '#names .panel button.button']], ['label[for=note]']);
     await go(page, '/ask');
     await page.fill('#question', { en: 'How is Idris related to Halima?', ha: 'Yaya Idris yake da Halima?', 'ha-Arab': 'Yaya Idris yake da Halima?' }[language]);
-    await shot(page, 'ask-1', [[1, '#question'], [2, 'main form button.button']], ['h1']);
+    await shot(page, 'ask-1', [[1, '#question', '[data-speak]'], [2, '[data-ask]']], ['h1']);
     await go(page, '/suggestions');
     await shot(page, 'idea-1', [[1, 'main form .bg-tint .button', '#text']], ['main form h2']);
     await shot(page, 'idea-3', [[3, page.locator('main li.card button').first()]], [page.locator('main li.card').first()]);
