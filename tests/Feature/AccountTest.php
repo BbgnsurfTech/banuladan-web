@@ -345,8 +345,21 @@ class AccountTest extends TestCase
 
     public function test_a_member_changes_their_password(): void
     {
-        $this->actingAs($this->user())->from('/me')->put('/user/password', ['current_password' => 'no', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSessionHasErrorsIn('updatePassword', 'current_password');
-        $this->from('/me')->followingRedirects()->put('/user/password', ['current_password' => 'password', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSee('Your password was changed.');
+        $this->actingAs($this->user())->from('/me/password')->put('/user/password', ['current_password' => 'no', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSessionHasErrorsIn('updatePassword', 'current_password');
+        $this->from('/me/password')->followingRedirects()->put('/user/password', ['current_password' => 'password', 'password' => 'another secret', 'password_confirmation' => 'another secret'])->assertSee('Your password was changed.');
+    }
+
+    public function test_my_page_lists_its_parts_and_opens_one_at_a_time(): void
+    {
+        $this->actingAs($this->user());
+        $this->get('/me')->assertOk()->assertSeeInOrder(['My details', 'About me', 'Signing in and account', 'Passkeys', 'Messages to me'])->assertDontSee('name="current_password"', false);
+        foreach (['picture', 'about', 'password', 'delete', 'weekly'] as $part) {
+            $this->get('/me')->assertSee(route('me', $part));
+            $this->get(route('me', $part))->assertOk();
+        }
+        // Passkeys have a page of their own, and a part that does not exist has none.
+        $this->get('/me/passkeys')->assertNotFound();
+        $this->get('/me/nothing')->assertNotFound();
     }
 
     private function line(array $one): array
@@ -457,7 +470,7 @@ class AccountTest extends TestCase
         $this->assertSame(['approved', [1]], [$change->fresh()->status, $change->fresh()->details['left']]);
 
         $this->actingAs($member);
-        Livewire::test(MyPage::class)->assertSee('Not added: '.$this->grandchild->name);
+        Livewire::test(MyPage::class, ['part' => 'corrections'])->assertSee('Not added: '.$this->grandchild->name);
     }
 
     public function test_one_name_that_does_not_fit_keeps_all_of_them_out(): void
@@ -484,7 +497,7 @@ class AccountTest extends TestCase
         $this->actingAs($this->user(Role::Elder));
         Livewire::test(Requests::class)->assertSee('Balarabe')->call('approve', $second->id);
         $this->assertSame(['refused', 'approved'], [$first->fresh()->status, $second->fresh()->status]);
-        $this->actingAs($member)->get('/me')->assertSee('Alhamdulillah, he is well');
+        $this->actingAs($member)->get('/me/corrections')->assertSee('Alhamdulillah, he is well');
         $this->assertSame('unknown', $this->child->fresh()->living_status->value);
     }
 

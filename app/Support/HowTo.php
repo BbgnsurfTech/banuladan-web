@@ -11,7 +11,7 @@ use Illuminate\Support\HtmlString;
  */
 class HowTo
 {
-    /** @return array<string, array{title: string, topics: array<string, array{title: string, steps: string[], note?: string, page?: string}>}> */
+    /** @return array<string, array{title: string, topics: array<string, array{title: string, steps: string[], note?: string, page?: string|string[]}>}> */
     public static function for(User $user): array
     {
         $parts = array_filter([
@@ -346,22 +346,22 @@ class HowTo
                 __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),
                 __('If the father is not recorded, open the page and press {Tell us who he is}.'),
             ], 'note' => __('It only describes the line. Everybody in the record is a relative and can use the whole site.')]] : [],
-            'profile' => ['title' => __('Fill in your own page'), 'page' => 'me', 'steps' => [
-                __('Open {My page} and write what you want to share.'),
+            'profile' => ['title' => __('Fill in your own page'), 'page' => ['me', 'about'], 'steps' => [
+                __('Open {My page}, press {About me} and write what you want to share.'),
                 __('Choose for each detail who may see it. Until you choose, only you see it.'),
                 __('Press {Save}.'),
             ]],
-            'employment' => ['title' => __('Say whether you have work'), 'page' => 'me', 'steps' => [
+            'employment' => ['title' => __('Say whether you have work'), 'page' => ['me', 'employment'], 'steps' => [
                 __('When you join, choose an answer under {Do you have work at the moment?}. Older members see the question once at the top of the page.'),
-                __('When something changes, open {My page}, choose a new answer and press {Save}.'),
+                __('When something changes, open {My page}, press {Do you have work at the moment?}, choose a new answer and press {Save}.'),
                 __('To let more relatives know, for example when you look for work, choose {Close family} or {All members} under {Who else may see it}.'),
             ], 'note' => __('Without that, only the custodians of your house, the elders and the administrators see it.')],
-            'picture' => ['title' => __('Add your picture'), 'page' => 'me', 'steps' => [
-                __('Open {My page}. Under {My picture}, press {Choose a photo}.'),
+            'picture' => ['title' => __('Add your picture'), 'page' => ['me', 'picture'], 'steps' => [
+                __('Open {My page} and press {My picture}. Then press {Choose a photo}.'),
                 __('Drag the picture until your face is in the middle. You can make it larger or smaller.'),
                 __('Choose who may see it, and press {Save my picture}.'),
             ], 'note' => __('Visitors without an account never see it. You can change or remove it at any time.')],
-            'work' => ['title' => __('Add your work, education and skills'), 'page' => 'me', 'steps' => [
+            'work' => ['title' => __('Add your work, education and skills'), 'page' => ['me', 'work'], 'steps' => [
                 __('Open {My page} and go to {Work, education and skills}.'),
                 __('Press {Add work}, {Add education} or {Add skills}, and fill in what you want to share. For more skills, press {Add another skill}.'),
                 __('Choose who sees it, and press {Save}.'),
@@ -372,8 +372,8 @@ class HowTo
                 __('Press {Workplaces} or {Skills and professions} to see the whole list, and choose one to see the people.'),
                 __('Open the page of the person. If they share a phone number or email with you, you see it there.'),
             ]],
-            'tell' => ['title' => __('Let :helper fill in your work and skills', ['helper' => Assistant::name()]), 'page' => 'me', 'steps' => [
-                __('Open {My page} and go to {Tell it in your own words}. Write what you do, studied and can do, in any language.'),
+            'tell' => ['title' => __('Let :helper fill in your work and skills', ['helper' => Assistant::name()]), 'page' => ['me', 'work'], 'steps' => [
+                __('Open {My page}, press {Work, education and skills} and go to {Tell it in your own words}. Write what you do, studied and can do, in any language.'),
                 __('Press {Put it in the right places}. Take the mark away from a line that is not right, or press {Change} to correct it.'),
                 __('Choose who sees it, and press {Save what is marked}.'),
             ], 'note' => __('Only your words go to the AI service, without your name.')],
@@ -390,7 +390,7 @@ class HowTo
                 __('Open {Opportunities} and press {Find a guide}. Search by what you need help with.'),
                 __('Press {Ask for guidance}, write what you would like help with, and press {Send my request}.'),
                 __('When they say yes, you both see how to reach each other. Under {What we will do} you write the steps together and tick what is done.'),
-                __('To guide others yourself, open {My page}, tick {Relatives may ask me for advice} and write what about.'),
+                __('To guide others yourself, open {My page}, press {Work, education and skills}, tick {Relatives may ask me for advice} and write what about.'),
             ], 'note' => __('Only the two of you read it, not even an administrator.')],
             'branches' => ['title' => __('Open the page of a branch or house'), 'page' => 'branches', 'steps' => [
                 __('Open {Branches} and choose one. You see its children, its custodians and its news.'),
@@ -403,7 +403,7 @@ class HowTo
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
                 __('When the book is ready, press {Save}. On an iPhone press {Save or share} and choose “Save to Files”.'),
                 __('On another phone or a computer, sign in with the same account. {My family books} is in the menu under your picture, and on a phone under {More}.'),
-                __('Your own picture is in the book, whoever may see it on the site. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
+                __('Your own picture is in the book, whoever may see it on the site. To stay out, open {My page}, press {In the family book} and take the mark away from {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [
@@ -472,13 +472,13 @@ class HowTo
                 __('To say more, write it under {What do you know about this?} and who told you, then press {Save my answer}.'),
             ], 'note' => __('If an elder knows the answer but does not use the site, ask them and write their name at the question who told you.')],
             'two-step' => ['title' => __('Protect your account with your phone'), 'page' => 'two-step', 'steps' => [
-                __('On {My page}, look for {Two-step sign-in} and press {Switch it on}. Type your password.'),
+                __('On {My page}, press {Two-step sign-in}. Type your password and press {Go on}.'),
                 __('On the phone itself, press {Open in the app}. From a computer, scan the picture with the app instead.'),
                 __('Type the six numbers that the app shows, and press {Switch it on}.'),
                 __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
             ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
             'passkey' => ['title' => __('Sign in with your fingerprint or face'), 'page' => 'passkeys', 'steps' => [
-                __('On your own phone, open {My page}, look for {Passkeys} and press {Add a passkey}. Type your password.'),
+                __('On your own phone, open {My page} and press {Passkeys}. Type your password and press {Go on}.'),
                 __('Press {Add this phone or computer}. Your phone asks for your fingerprint, your face or its code.'),
                 __('Next time, press {Sign in with a passkey} on the page where you sign in.'),
             ], 'note' => __('Your password keeps working. If you lose your phone, sign in with your password and remove its passkey here.')],
@@ -486,13 +486,13 @@ class HowTo
                 __('Open {Support fund} in the menu. It shows what was given, what it helped with and what is left.'),
                 __('What is written about you stands there too. Only you and those who keep the fund see it. Tell an elder if it is wrong.'),
             ]],
-            ...Push::on() ? ['phone-notes' => ['title' => __('Get notifications on your phone'), 'page' => 'me', 'steps' => [
+            ...Push::on() ? ['phone-notes' => ['title' => __('Get notifications on your phone'), 'page' => ['me', 'notifications'], 'steps' => [
                 __('On an iPhone, first put the site on your Home Screen and open it from there. On Android it also works in Chrome.'),
                 __('Open {My page}, look for {Notifications on this phone} and press {Switch on notifications}. The phone asks if you are sure. Press "Allow".'),
                 __('Press {Send me one as a test} to see that it works. Below it, choose what the notifications are about.'),
                 __('To stop them, press {Switch off on this phone}. They also stop when you sign out.'),
             ], 'note' => __('A notification says only that something is new, and never a name. Open it to read the rest on the site.')]] : [],
-            ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => 'me', 'steps' => [
+            ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => ['me', 'weekly'], 'steps' => [
                 __('Once a week the site writes what is new: names, news and adverts. When nothing is new, no email comes.'),
                 __('To stop it, open {My page}, look for {Weekly email} and press {Stop the weekly email}. The same link is at the end of the email.'),
             ]]] : [],

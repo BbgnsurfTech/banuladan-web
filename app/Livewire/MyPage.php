@@ -14,6 +14,7 @@ use App\Models\Person;
 use App\Models\Profile;
 use App\Models\User;
 use App\Support\Pictures;
+use App\Support\Push;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,10 @@ use RuntimeException;
 class MyPage extends Component
 {
     use AsksPhone, KeepsDraft, Tells, WithFileUploads;
+
+    /** Which part is open. Without one, the page lists the parts. */
+    #[Locked]
+    public ?string $part = null;
 
     /** The browser sends a small square that the member cut out of their photo. */
     public $picture = null;
@@ -55,8 +60,11 @@ class MyPage extends Component
     #[Locked]
     public string $start = '';
 
-    public function mount(): void
+    public function mount(?string $part = null): void
     {
+        $this->part = $part;
+        // Only parts that are switched on and that have a page here.
+        abort_if($part && ! isset(array_merge(...array_values($this->groups()))[$part]['page']), 404);
         $this->startOver();
         $this->picture_for = auth()->user()->profile?->picture ? auth()->user()->profile->audience('picture')->value : '';
         $this->in_book = auth()->user()->profile?->in_book ?? true;
@@ -228,14 +236,55 @@ class MyPage extends Component
         return $this->redirectRoute('home');
     }
 
+    /**
+     * The parts of the page, in groups. One without a "url" has its page here.
+     *
+     * @return array<string, array<string, array{title: string, icon: string, note?: ?string, url?: string, page?: true}>>
+     */
+    private function groups(): array
+    {
+        $user = auth()->user();
+        $profile = $user->profile;
+        $unsaved = fn (string $form) => Draft::where('user_id', $user->id)->where('form', 'like', $form)->exists() ? __('You have changes that are not saved.') : null;
+        $here = fn (string $icon, string $title, ?string $note = null) => compact('icon', 'title', 'note') + ['page' => true];
+        $on = fn (bool $yes) => $yes ? __('It is on') : __('It is off');
+        $waiting = ChangeRequest::where('user_id', $user->id)->whereIn('status', ['waiting', 'elder'])->count();
+
+        return [
+            __('My details') => array_filter([
+                'picture' => $here('picture', __('My picture'), $profile?->picture ? __('Who sees it').': '.$profile->audience('picture')->label() : __('No picture yet')),
+                'about' => $here('me', __('About me'), $unsaved('profile') ?? __('Phone, town, birthday and a few words')),
+                'work' => config('family.directory') ? $here('skills', __('Work, education and skills'), $unsaved('work-%') ?? __('Relatives find you by these')) : null,
+                'employment' => config('family.employment') ? $here('employment', __('Do you have work at the moment?'), $profile?->employment?->label() ?? __('Not answered yet')) : null,
+                'book' => $user->person_id ? $here('books', __('In the family book'), $profile?->in_book === false ? __('You are left out') : __('With your picture and a few words')) : null,
+                'corrections' => ChangeRequest::where('user_id', $user->id)->exists() ? $here('records', __('Corrections I suggested'), $waiting ? __('Waiting for an answer: :count', ['count' => $waiting]) : __('All answered')) : null,
+            ]),
+            __('Signing in and account') => [
+                'passkeys' => ['icon' => 'finger', 'title' => __('Passkeys'), 'note' => $user->hasPasskeysEnabled() ? __('It is on') : __('Sign in with your fingerprint or face'), 'url' => route('passkeys')],
+                'two-step' => ['icon' => 'privacy', 'title' => __('Two-step sign-in'), 'note' => $on($user->hasEnabledTwoFactorAuthentication()), 'url' => route('two-step')],
+                'password' => $here('key', __('Change my password')),
+                'delete' => $here('bin', __('Delete my account')),
+            ],
+            ...array_filter([__('Messages to me') => array_filter([
+                'notifications' => Push::on() ? $here('requests', __('Notifications on this phone'), __('When something is new')) : null,
+                'weekly' => config('family.weekly') ? $here('mail', __('Weekly email'), $on((bool) $user->weekly_email)) : null,
+            ])]),
+        ];
+    }
+
     public function render()
     {
+        $groups = $this->groups();
+        $title = $this->part ? array_merge(...array_values($groups))[$this->part]['title'] ?? __('My page') : __('My page');
+
         return view('livewire.my-page', [
+            'groups' => $groups,
+            'title' => $title,
             'booked' => auth()->user()->profile?->in_book !== false,
             'person' => auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null,
             'face' => auth()->user()->profile?->picture ? route('picture', auth()->user()->profile->picture) : null,
             'drafts' => Draft::listFor(auth()->user()),
             'suggestions' => ChangeRequest::where('user_id', auth()->id())->with('person')->latest('id')->limit(20)->get(),
-        ])->title(__('My page'));
+        ])->title($title);
     }
 }

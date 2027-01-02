@@ -35,7 +35,7 @@
                                 @endforeach
                             </ol>
                             @isset($topic['note']) <p class="note mt-4">{{ App\Support\HowTo::text($topic['note']) }}</p> @endisset
-                            @isset($topic['page']) <p class="mt-4"><a class="link inline-flex min-h-11 items-center" href="{{ route($topic['page']) }}">{{ __('Open this page') }}</a></p> @endisset
+                            @isset($topic['page']) <p class="mt-4"><a class="link inline-flex min-h-11 items-center" href="{{ route(...(array) $topic['page']) }}">{{ __('Open this page') }}</a></p> @endisset
                         </article>
                     @endforeach
                 </div>

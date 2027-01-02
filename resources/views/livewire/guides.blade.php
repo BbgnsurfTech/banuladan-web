@@ -113,7 +113,7 @@
     <section class="rounded-2xl bg-tint p-5">
         <h2>{{ __('Can you guide someone?') }}</h2>
         <p class="mt-1 max-w-2xl">{{ $advises ? __('You offer advice, so relatives can ask you here. You say yes or no each time.') : __('Tick “Relatives may ask me for advice” on My page and write what about. You say yes or no each time.') }}</p>
-        <p class="mt-3"><a class="button-plain" href="{{ route('me') }}#work">{{ $advises ? __('Change what I offer') : __('Offer my advice') }}</a></p>
+        <p class="mt-3"><a class="button-plain" href="{{ route('me', 'work') }}">{{ $advises ? __('Change what I offer') : __('Offer my advice') }}</a></p>
     </section>
 </div>
 </div>

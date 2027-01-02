@@ -79,7 +79,7 @@ class WeeklyTest extends TestCase
         $this->travelTo('2027-01-22 08:00:00');
         $this->assertSame(0, Weekly::send());
         Person::create(['record_no' => 3, 'name' => 'Bala', 'sex' => 'm', 'position' => 3]);
-        Livewire::actingAs($this->reader)->test(MyPage::class)->assertSee('Stop the weekly email')->call('switchWeekly')->assertSee('Send me the weekly email');
+        Livewire::actingAs($this->reader)->test(MyPage::class, ['part' => 'weekly'])->assertSee('Stop the weekly email')->call('switchWeekly')->assertSee('Send me the weekly email');
         $this->travelTo('2027-01-29 08:00:00');
         $this->assertSame([1, 0], [Weekly::send(), Weekly::send()]);
         Notification::assertSentToTimes($this->reader, FamilyMail::class, 1);

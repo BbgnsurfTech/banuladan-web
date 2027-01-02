@@ -5,7 +5,7 @@
             <h1>{{ __('Skills and workplaces') }}</h1>
             <p class="mt-3 max-w-2xl text-lg">{{ __('Find a relative who can help: by profession, skill, course, workplace or town. Everyone here chose to be listed.') }}</p>
         </div>
-        <a class="button flex-none self-start md:self-auto" href="{{ route('me') }}#work">{{ $mine ? __('Change what I wrote') : __('Add what I do') }}</a>
+        <a class="button flex-none self-start md:self-auto" href="{{ route('me', 'work') }}">{{ $mine ? __('Change what I wrote') : __('Add what I do') }}</a>
     </div>
 </section>
 <div class="mx-auto max-w-page px-4 py-10">

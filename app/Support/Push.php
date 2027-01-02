@@ -230,7 +230,7 @@ class Push
     /** One for the member who asks for it, at once. Says whether the service took it. */
     public static function test(Device $device): bool
     {
-        return self::deliver(collect([(object) ['device' => $device, 'text' => __('Notifications work on this phone.'), 'path' => route('me', absolute: false).'#phone-notes']]))[0] === true;
+        return self::deliver(collect([(object) ['device' => $device, 'text' => __('Notifications work on this phone.'), 'path' => route('me', 'notifications', false)]]))[0] === true;
     }
 
     private static function sendThese(Collection $notes): int

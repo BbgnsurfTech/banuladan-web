@@ -136,6 +136,8 @@ A form that takes a file uses `<x-file>` and `<x-send>` inside `x-data="upload('
 
 A family book is fetched by the page and then offered to keep (`<x-book-links>`, `book` in `app.js`), because an installed iPhone app would open the file with no way back. An iPhone gets its share window with “Save to Files”. Other devices ask for a place when the browser can (`showSaveFilePicker`), and otherwise use the downloads. The book is only in the memory of the open page and is never stored by the site on the phone. Without JavaScript the links still download it. A paid book belongs to the account, so `/books` stands in the menu of the reader and under More, and `<x-my-book>` leads there from the home of the app, My page and Branches.
 
+My page (`/me`, `MyPage`) is a list of rows, and each opens a page of its own (`/me/about`, `/me/work` and so on, in `livewire/my-page`). `MyPage::groups()` says which rows there are and what stands below each, such as whether something is on. Add a new choice of a member there as a row, not as another card.
+
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Parts of the site.
