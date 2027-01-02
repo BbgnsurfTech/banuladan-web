@@ -2543,5 +2543,9 @@
     "Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page, and the names on the page Credits.": "'Yan'uwan da aka bari su shiga ne kawai suke iya karanta kundin. Baƙi suna ganin sunayen kakannin da suke shafin farko, da sunayen da suke shafin Waɗanda suka taimaka kawai.",
     "Once there is a name, a link to the page stands at the bottom of the site, and in the app under {More}. Visitors can read it too, unless you switch that off. Ask people first if you are not sure that they want to be named.": "Da zarar akwai suna, za a ga hanyar shafin a ƙasan shafi, kuma a manhaja a ƙarƙashin {More}. Baƙi ma za su iya karanta shi, sai dai idan ka kashe hakan. Ka fara tambayar mutane idan ba ka tabbata suna so a rubuta sunansu ba.",
     "Visitors without an account may read this page": "Baƙi marasa asusu za su iya karanta wannan shafi",
-    "Everybody then sees the names on it. When this is off, only members do.": "Kowa zai ga sunayen da suke ciki. Idan an kashe wannan, mambobi ne kawai za su gani."
+    "Everybody then sees the names on it. When this is off, only members do.": "Kowa zai ga sunayen da suke ciki. Idan an kashe wannan, mambobi ne kawai za su gani.",
+    "Show all :count": "Nuna duka :count",
+    "Show in one row": "Nuna a layi ɗaya",
+    "Press a face to see the children, and slide a row sideways to see everyone in it. The number is how many children are recorded. Without a number, pressing opens the page of that person.": "Taɓa fuska domin ganin 'ya'yan mutum. Ja layi gefe domin ganin kowa a ciki. Lambar ita ce yawan 'ya'ya da aka rubuta. Idan babu lamba, za a buɗe shafin mutumin.",
+    "On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.": "A waya, bishiyar tana da layin fuskoki na kowane ƙarni. Taɓa fuska domin ganin 'ya'ya a layin ƙasa."
 }

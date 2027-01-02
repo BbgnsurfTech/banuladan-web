@@ -10,7 +10,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * The tree, one generation to a column on a wide screen and one under the other on a phone.
+ * The tree, with a picture or a drawn figure for everyone. On a wide screen each generation is a column. On a phone it is a
+ * row that slides sideways, with the children of the chosen person in the row below.
  * It starts from the founder of the whole family, never from one house.
  */
 class FamilyTree extends Component
@@ -97,7 +98,6 @@ class FamilyTree extends Component
             'top' => $top,
             'me' => $me,
             'open' => $path,
-            'children' => $people->map(fn (Person $person) => $person->children),
             'columns' => $top ? $this->columns($top, $path, $people) : [],
         ])->title(__('Family tree'));
     }
@@ -120,6 +120,12 @@ class FamilyTree extends Component
         }
 
         return $columns;
+    }
+
+    /** Whether the mark for those who belong to the family through the mother stands beside this name. */
+    public static function mothers(Person $person): bool
+    {
+        return config('family.through') && ! $person->concealed() && (app(Kinship::class)->through($person->id)['by'] ?? '') === 'mother';
     }
 
     public static function late(Person $person): ?string

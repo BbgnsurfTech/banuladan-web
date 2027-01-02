@@ -31,9 +31,33 @@
                 @endforeach
             </div>
         </div>
+        <div class="tree-rows mt-6 md:hidden" x-data="familyRows" role="region" aria-label="{{ __('Family tree') }}">
+            @foreach ($columns as $level => $column)
+                @continue($column['people']->isEmpty())
+                <section class="tree-row" wire:key="row-{{ $level }}-{{ $open[$level - 1] ?? 0 }}" x-data="{ all: false }" :data-all="all">
+                    <h2 class="sr-only">{{ $column['title'] }}</h2>
+                    @if ($column['after'])
+                        <svg class="stem" aria-hidden="true" wire:ignore><path fill="none" stroke="var(--color-clay)" stroke-width="2"/></svg>
+                        <div class="tree-family">
+                            @if ($column['people']->count() > 4)
+                                <button type="button" @click="all = ! all" x-text="all ? @js(__('Show in one row')) : @js($every = __('Show all :count', ['count' => $column['people']->count()]))">{{ $every }}</button>
+                            @else
+                                <span>{{ __('Children') }}: {{ $column['people']->count() }}</span>
+                            @endif
+                            <a href="{{ route('people.show', $column['after']) }}"><span class="truncate">{{ __('Page of :name', ['name' => $column['after']->displayName()]) }}</span><x-icon name="next" class="size-4! rtl:-scale-x-100" /></a>
+                        </div>
+                    @endif
+                    <ul @click="all && $event.target.closest('button') && (all = false)">
+                        @foreach ($column['people'] as $person)
+                            <x-tree-face :$person :$marked :open="($open[$level] ?? null) === $person->id && $person->children_count > 0" wire:key="face-{{ $level }}-{{ $person->id }}" />
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
+        </div>
         <div class="mx-auto max-w-page px-4">
-            <ul class="mt-6 md:hidden"><x-branch :person="$top" :$children :$open :$marked :path="[]" /></ul>
-            <p class="mt-4 text-sm text-soft">{{ __('Press a name to see the children. Press the number or the dot to open that person\'s page.') }}</p>
+            <p class="mt-4 text-sm text-soft md:hidden">{{ __('Press a face to see the children, and slide a row sideways to see everyone in it. The number is how many children are recorded. Without a number, pressing opens the page of that person.') }}</p>
+            <p class="mt-4 hidden text-sm text-soft md:block">{{ __('Press a name to see the children. Press the number or the dot to open that person\'s page.') }}</p>
             @if (config('family.through')) <p class="mt-2 text-sm text-soft"><span class="node mothers mb-0! inline-flex! px-2 py-0.5"><i class="half"></i></span> {{ __('With this mark: belongs to the family through the mother. Without it: through the father, or not known yet.') }}</p> @endif
         </div>
     @else
