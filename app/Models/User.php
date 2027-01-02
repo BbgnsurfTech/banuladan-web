@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Audience;
+use App\Enums\Note;
 use App\Enums\Role;
 use App\Notifications\FamilyMail;
 use App\Support\Kinship;
@@ -30,7 +31,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'weekly_email' => true, 'weekly_sent_at' => null];
+    protected $attributes = ['role' => 'member', 'person_id' => null, 'approved_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null, 'weekly_email' => true, 'weekly_sent_at' => null, 'notes_off' => null];
 
     /**
      * Get the attributes that should be cast.
@@ -46,6 +47,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'two_factor_confirmed_at' => 'datetime',
             'weekly_email' => 'boolean',
             'weekly_sent_at' => 'datetime',
+            'notes_off' => 'array',
             'password' => 'hashed',
             'role' => Role::class,
         ];
@@ -189,6 +191,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         $this->forceFill(['two_factor_recovery_codes' => Fortify::currentEncrypter()->encrypt(json_encode($left))])->save();
         RecoveryCodeReplaced::dispatch($this, $code);
         FamilyMail::deliver($this, fn () => ['subject' => __('A recovery code was used'), 'lines' => [__('Someone signed in to your account with one of your recovery codes. Codes left: :count.', ['count' => count($left)]), __('If this was not you, change your password and make new recovery codes.')], 'button' => __('Open two-step sign-in'), 'url' => route('two-step')]);
+    }
+
+    /** Whether they want this kind of notification on their phones. */
+    public function wantsNote(Note $kind): bool
+    {
+        return ! in_array($kind->value, $this->notes_off ?? [], true);
     }
 
     /** Custodians, elders and administrators decide on requests. */

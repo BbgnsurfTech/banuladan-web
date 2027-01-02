@@ -12,6 +12,7 @@ use App\Support\Announcer;
 use App\Support\Answerer;
 use App\Support\Assistant;
 use App\Support\Pictures;
+use App\Support\Push;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -189,6 +190,11 @@ class EditPost extends Component
         if ($this->picture) {
             Pictures::erase($old);
         }
+        $post = $this->post;
+        $new && defer(fn () => rescue(function () use ($post) {
+            Push::news($post);
+            Push::send(10);
+        }));
         $this->sayNext($new ? __('Your relatives can read it now.') : __('Saved.'));
 
         return $this->redirectRoute('news.show', $this->post, navigate: true);

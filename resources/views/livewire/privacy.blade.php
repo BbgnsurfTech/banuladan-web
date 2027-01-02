@@ -16,6 +16,7 @@
                 <li>{{ __('Your account: your name, email and language. Your password is stored so that nobody can read it.') }}</li>
                 <li>{{ __('What you add yourself: phone, birthday, picture, work, news, adverts, recordings, answers and suggestions.') }}</li>
                 <li>{{ __('While you are signed in: the internet address and the kind of browser you use. This keeps your account safe.') }}</li>
+                @if (App\Support\Push::on()) <li>{{ __('If you switch on notifications: the address at which your phone can be reached. It is stored encrypted, and goes when you switch them off or sign out there.') }}</li> @endif
                 <li>{{ __('Who changed the family record, and when.') }}</li>
             </ul>
         </section>
@@ -40,6 +41,7 @@
                 <li>{{ __('Nothing is sold. There are no advertisements from outside, and nobody follows what you read.') }}</li>
                 <li>{{ __('Emails go through a mail service, and a WhatsApp button opens WhatsApp. Both see only what is sent through them.') }}</li>
                 @if (config('family.weekly')) <li>{{ __('The weekly email holds names that were added and the titles of news. Hidden names are never in it. You can stop it on My page.') }}</li> @endif
+                @if (App\Support\Push::on()) <li>{{ __('A notification on your phone goes through the company that made your browser, such as Google or Apple. It is encrypted, so that company sees only that something came and when. It never says a name, because others may see your phone.') }}</li> @endif
                 @if ($ai) <li>{{ __(':helper is an AI, not a person. What you write, say or photograph for :helper is sent to the company that runs the AI. So are the names it needs to answer you. Hidden names and contact details are not looked up for it.', ['helper' => App\Support\Assistant::name()]) }}</li> @endif
                 @if ($ai && App\Support\Assistant::hears()) <li>{{ __('What you speak on the page Ask becomes text, and the sound is not kept on this site.') }}</li> @endif
                 <li>{{ __('The family book prints names that are not hidden. It also prints your picture, whoever may see it on the site, and the few words you wrote for the book. You can say no to that on My page.') }}</li>

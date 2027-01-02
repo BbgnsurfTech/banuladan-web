@@ -228,7 +228,7 @@ class HowTo
                 __('Remind them of their recovery codes first. With one of them they can sign in without the phone. They should not tell you the code.'),
                 __('No codes either? Call them yourself, on a number you know, to be sure that it is them.'),
                 __('Find them in {Access and custodians} and press {Switch off their two-step sign-in}. Their password is then enough, and they can switch it on with the new phone.'),
-                __('Under {Site settings} you can say who must use two-step sign-in. Switch it on for your own account first.'),
+                __('Under {Joining and privacy} you can say who must use two-step sign-in. Switch it on for your own account first.'),
             ], 'note' => __('If you are the only administrator and lost your phone and your codes, open the terminal in cPanel, go to the folder of the site and type: php artisan family:two-step-off your@email')],
             'paid-books' => ['title' => __('Let members pay for a family book'), 'page' => 'admin.books', 'steps' => [
                 __('Open {Paid family books}. Write what a book costs and for how many days it can be downloaded, and press {Save}.'),
@@ -450,6 +450,12 @@ class HowTo
                 __('Open {Support fund} in the menu. It shows what was given, what it helped with and what is left.'),
                 __('What is written about you stands there too. Only you and those who keep the fund see it. Tell an elder if it is wrong.'),
             ]],
+            ...Push::on() ? ['phone-notes' => ['title' => __('Get notifications on your phone'), 'page' => 'me', 'steps' => [
+                __('On an iPhone, first put the site on your Home Screen and open it from there. On Android it also works in Chrome.'),
+                __('Open {My page}, look for {Notifications on this phone} and press {Switch on notifications}. The phone asks if you are sure. Press "Allow".'),
+                __('Press {Send me one as a test} to see that it works. Below it, choose what the notifications are about.'),
+                __('To stop them, press {Switch off on this phone}. They also stop when you sign out.'),
+            ], 'note' => __('A notification says only that something is new, and never a name. Open it to read the rest on the site.')]] : [],
             ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => 'me', 'steps' => [
                 __('Once a week the site writes what is new: names, news and adverts. When nothing is new, no email comes.'),
                 __('To stop it, open {My page}, look for {Weekly email} and press {Stop the weekly email}. The same link is at the end of the email.'),

@@ -2,11 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
+use App\Enums\Role;
 use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Person;
 use App\Models\PrivacyRequest;
+use App\Models\User;
 use App\Notifications\FamilyMail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
@@ -143,8 +146,27 @@ class Requests extends Component
 
     public function passOn(int $id): void
     {
-        $this->change($id)->update(['status' => 'elder']);
+        $change = $this->change($id);
+        $news = $change->status !== 'elder';
+        $change->update(['status' => 'elder']);
+        $news && $this->tellElders();
         $this->say(__('An elder will decide this now.'));
+    }
+
+    /** The elders, or the administrators while the family has no elder on the site. */
+    private function tellElders(): void
+    {
+        if (! config('family.notify.suggestion')) {
+            return;
+        }
+        $with = fn (Role $role) => User::whereNotNull('approved_at')->where('role', $role)->get();
+        $elders = $with(Role::Elder);
+        FamilyMail::deliver(($elders->isNotEmpty() ? $elders : $with(Role::Admin))->reject(fn (User $user) => $user->is(auth()->user())), fn () => [
+            'subject' => __('A correction for an elder to decide'),
+            'lines' => [__('A custodian was not sure about a correction in the family record, and passed it on.')],
+            'button' => __('Open the requests'),
+            'url' => route('requests'),
+        ], [Note::Work, fn () => __('A correction for an elder to decide')]);
     }
 
     /** Hides the name that a privacy request is about. */
@@ -207,7 +229,7 @@ class Requests extends Component
                 'quote' => $answer ?: null,
                 'button' => __('My page'),
                 'url' => route('me'),
-            ]);
+            ], [Note::Mine, fn () => $answer ? __('About your correction') : __('Your correction is in the record')]);
         }
     }
 

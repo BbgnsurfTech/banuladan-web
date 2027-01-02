@@ -58,6 +58,7 @@
     .button { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-hot px-5 py-2 font-semibold text-white hover:brightness-110 cursor-pointer; }
     .button-plain { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-soft px-5 py-2 font-semibold text-link hover:bg-tint; }
     .button-light { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-white px-5 py-2 font-semibold text-white hover:bg-white/10; }
+    :is(.button, .button-plain, .button-light):disabled { @apply cursor-default opacity-60; }
     .facts { @apply grid gap-y-3; }
     .facts dt { @apply text-sm text-soft; }
     .facts dd { @apply -mt-3 wrap-anywhere; }
@@ -79,6 +80,10 @@
     .menu-page[aria-expanded='true']:not([aria-current]) { @apply nav:bg-white/15; }
     .menu-title { @apply px-3 pt-3 pb-1 text-sm font-semibold text-soft nav:pt-2; }
     .menu-panel { @apply nav:absolute nav:top-full nav:mt-3 nav:hidden nav:rounded-xl nav:border nav:border-line nav:bg-page nav:p-2 nav:text-ink nav:shadow-2xl nav:data-[open=true]:block; }
+    /* The menu beside the pages of the administration. */
+    .admin-menu { @apply lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto; }
+    .admin-menu a[aria-current] { @apply bg-teal text-white; }
+    .admin-menu a[aria-current] > svg { @apply text-white; }
     /* The middle of the page: the site is working, it worked, or it did not. */
     .teller-card { @apply fixed top-1/2 right-auto bottom-auto left-1/2 flex w-[min(24rem,calc(100vw-2rem))] -translate-1/2 flex-col items-center gap-3 rounded-2xl border-t-[6px] border-clay bg-page p-6 text-center text-ink shadow-2xl; }
     dialog.teller-card:not([open]) { display: none; }
