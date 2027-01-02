@@ -391,6 +391,7 @@ class HowTo
                 __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
                 __('When the book is ready, press {Save}. On an iPhone press {Save or share} and choose “Save to Files”.'),
+                __('On another phone or a computer, sign in with the same account. {My family books} is in the menu under your picture, and on a phone under {More}.'),
                 __('Your own picture is in the book, whoever may see it on the site. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],

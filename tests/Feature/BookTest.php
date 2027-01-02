@@ -157,11 +157,20 @@ class BookTest extends TestCase
         $this->post('/branches/5/book')->assertRedirect('/books');
         $this->assertSame(1, BookOrder::count(), 'nobody pays twice');
         $this->get('/branches/3/book')->assertRedirect();
+        // It is easy to find again.
+        foreach (['/home', '/me', '/branches'] as $page) {
+            $this->get($page)->assertOk()->assertSee('You can download it until');
+        }
+        $this->get('/more')->assertSee('My family books');
         // Not for another member, and not for ever.
         $this->actingAs($other = User::factory()->create())->get('/branches/5/book')->assertRedirect();
+        $this->get('/home')->assertDontSee('You can download it until');
         $this->get('/books/paid?reference='.$order->reference)->assertNotFound();
         $this->actingAs($user)->travel(31)->days();
         $this->get('/branches/5/book')->assertRedirect();
+        $this->get('/home')->assertDontSee('The time to download it is over.');
+        $this->get('/me')->assertSee('The time to download it is over.');
+        $this->get('/books')->assertSee('Get this book again')->assertDontSee('Download the PDF');
     }
 
     public function test_paystack_can_report_a_payment_when_the_payer_does_not_come_back(): void
