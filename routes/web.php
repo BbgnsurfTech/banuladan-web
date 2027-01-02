@@ -30,6 +30,7 @@ use App\Livewire\Market;
 use App\Livewire\MyPage;
 use App\Livewire\News;
 use App\Livewire\Opportunities;
+use App\Livewire\Passkeys;
 use App\Livewire\People;
 use App\Livewire\Privacy;
 use App\Livewire\ReadList;
@@ -113,6 +114,7 @@ Route::livewire('/two-step', TwoStep::class)->middleware('auth')->name('two-step
 Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::get('/home', [StartController::class, 'start'])->name('start');
     Route::get('/more', [StartController::class, 'more'])->name('more');
+    Route::livewire('/passkeys', Passkeys::class)->name('passkeys');
     Route::livewire('/people', People::class)->name('people');
     Route::livewire('/people/{person:record_no}', ShowPerson::class)->name('people.show');
     Route::livewire('/list', ReadList::class)->name('list');

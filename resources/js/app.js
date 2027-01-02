@@ -1,4 +1,5 @@
 import { keeps } from './keep-file';
+import passkey from './passkeys';
 import phoneNotes from './phone-notes';
 import wholeTree from './whole-tree';
 
@@ -120,6 +121,8 @@ document.addEventListener('livewire:navigated', () => {
 let teller = null;
 
 document.addEventListener('alpine:init', () => {
+    window.Alpine.data('passkey', passkey);
+
     window.Alpine.data('installer', () => ({
         open: false,
         steps: false,
@@ -209,6 +212,44 @@ document.addEventListener('alpine:init', () => {
         again() {
             if (this.$refs.field.value.length === 6) this.$refs.field.select();
             this.look();
+        },
+    }));
+
+    // Asking to join on a phone: three short steps of one form. Each is checked before the next one opens.
+    window.Alpine.data('joinSteps', () => ({
+        step: 0,
+        init() {
+            this.free = window.Livewire.interceptMessage(({ message, onFinish }) => {
+                if ([...message.actions].some((action) => action.name === 'send')) onFinish(() => setTimeout(() => this.wrong()));
+            });
+        },
+        destroy() {
+            this.free?.();
+        },
+        part(step) {
+            return this.$root.querySelector(`[data-step="${step}"]`);
+        },
+        next() {
+            const bad = [...this.part(this.step).querySelectorAll('input, select, textarea')].find((field) => !field.checkValidity());
+            bad ? bad.reportValidity() : this.go(this.step + 1);
+        },
+        go(step) {
+            this.step = step;
+            this.$nextTick(() => {
+                this.part(step).querySelector('h2').focus({ preventScroll: true });
+                document.querySelector('#page h1').scrollIntoView({ block: 'start' });
+            });
+        },
+        // The key "Go" of a phone's keyboard opens the next step. Only the last one sends.
+        enter(event) {
+            if (this.step === 2 || !event.target.matches('input') || !matchMedia('(width < 64rem)').matches) return;
+            event.preventDefault();
+            this.next();
+        },
+        // The server found something in an earlier step.
+        wrong() {
+            const step = this.$root?.querySelector('[data-step]:has(.error, .text-alert)')?.dataset.step;
+            if (step !== undefined && Number(step) !== this.step) this.go(Number(step));
         },
     }));
 

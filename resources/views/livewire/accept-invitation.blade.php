@@ -1,4 +1,4 @@
-<div class="flex flex-1 flex-col"><x-gate :title="$invitation ? __('Your invitation') : __('This link no longer works')">
+<div class="flex flex-1 flex-col"><x-gate compact :title="$invitation ? __('Your invitation') : __('This link no longer works')">
     @if (! $invitation)
         <p>{{ __('It was used already, or it is older than 14 days. Ask the custodian for a new one.') }}</p>
     @else

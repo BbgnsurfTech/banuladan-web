@@ -2,6 +2,11 @@
 
 use Laravel\Fortify\Features;
 
+$site = parse_url((string) env('APP_URL', 'http://localhost')) ?: [];
+$scheme = $site['scheme'] ?? 'https';
+$domain = preg_replace('/^www\./', '', strtolower($site['host'] ?? 'localhost'));
+$port = isset($site['port']) ? ':'.$site['port'] : '';
+
 return [
 
     /*
@@ -117,6 +122,23 @@ return [
     'limiters' => [
         'login' => 'login',
         'two-factor' => 'two-factor',
+        'passkeys' => 'passkeys',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Passkeys
+    |--------------------------------------------------------------------------
+    |
+    | A passkey belongs to one domain. It is worked out from APP_URL, without
+    | "www.", so that the same passkey works with and without it. After a move
+    | to another domain, members have to add their passkeys again.
+    |
+    */
+
+    'passkeys' => [
+        'relying_party_id' => $domain,
+        'allowed_origins' => ["$scheme://$domain$port", "$scheme://www.$domain$port"],
     ],
 
     /*
@@ -149,6 +171,7 @@ return [
         Features::resetPasswords(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true]),
+        Features::passkeys(['confirmPassword' => true]),
     ],
 
 ];
