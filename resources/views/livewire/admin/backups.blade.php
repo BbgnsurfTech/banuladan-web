@@ -39,7 +39,7 @@
                             <h3 class="font-semibold">{{ __('Put this backup back') }}</h3>
                             <p class="text-soft">{{ __('The record, accounts and settings become what they were then. What is there now is copied first. Everyone has to sign in again.') }}</p>
                             <label class="mb-1 block font-semibold" for="restore-password">{{ __('Your password') }}</label>
-                            <input id="restore-password" type="password" class="field" wire:model="password" autocomplete="current-password" required>
+                            <x-password id="restore-password" wire:model="password" autocomplete="current-password" required />
                             @if ($problem) <p class="error" role="alert">{{ $problem }}</p> @endif
                             <button class="button-plain text-hot!" wire:loading.attr="disabled" wire:target="restore">{{ __('Put it back') }}</button>
                         </form>
