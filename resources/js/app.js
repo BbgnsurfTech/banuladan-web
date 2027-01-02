@@ -94,6 +94,7 @@ document.addEventListener('livewire:navigate', (event) => {
     back = event.detail.history;
     if (!event.detail.history || !(whole() || withDrafts.has(event.detail.url.pathname + event.detail.url.search))) return;
     event.preventDefault();
+    if (!whole()) teller?.go(); // A page marked data-whole may ask the reader to stay.
     location.reload();
 });
 
@@ -182,6 +183,7 @@ document.addEventListener('alpine:init', () => {
         reload: false,
         text: '',
         leaving: false,
+        going: false,
         timers: [],
         init() {
             const watching = teller;
@@ -225,6 +227,9 @@ document.addEventListener('alpine:init', () => {
                 // A request also stops when the reader goes to another page. That is not a problem.
                 onFailure(() => draft || setTimeout(() => teller.leaving || teller.tell(words.offline, false), 200));
             });
+            // A page that is kept for "Back" opens at once. A place on the same page opens without a new teller.
+            document.addEventListener('livewire:navigate', (event) => event.defaultPrevented || event.detail.cached || teller.go());
+            document.addEventListener('livewire:navigated', () => teller.going && teller.reset());
             addEventListener('pagehide', () => { teller.leaving = true; });
             document.addEventListener('submit', (event) => {
                 if (event.defaultPrevented || event.target.matches('[data-quiet], [target=_blank]')) return;
@@ -237,6 +242,12 @@ document.addEventListener('alpine:init', () => {
             this.busy++;
             this.later(() => { this.slow = true; }, 250);
             this.later(() => { this.long = true; }, 8000);
+        },
+        // The next page is on its way. Until it is there, the reader can still choose another one.
+        go() {
+            if (this.busy) return; // It was saved and now opens the next page, or another link was chosen.
+            this.start();
+            this.going = true;
         },
         // While the next page loads, the ring keeps turning.
         stop() {
@@ -268,7 +279,7 @@ document.addEventListener('alpine:init', () => {
         },
         reset() {
             this.timers.forEach(clearTimeout);
-            Object.assign(this, { timers: [], good: false, slow: false, long: false, reload: false, busy: 0, leaving: false });
+            Object.assign(this, { timers: [], good: false, slow: false, long: false, reload: false, busy: 0, leaving: false, going: false });
         },
     }));
 
