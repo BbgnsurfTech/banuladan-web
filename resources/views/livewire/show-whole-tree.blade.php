@@ -1,11 +1,18 @@
 <div class="pb-6">
-    <x-hero :title="__('The family at a glance')" :intro="$people ? ($whole ? __('This is the whole family, from the founder down.') : __('This is the family of :name.', ['name' => $name])) : null" />
+    <x-hero :title="__('The family at a glance')" :intro="match (true) {
+        ! $people => null,
+        $whole => __('This is the whole family, from the founder down.'),
+        (bool) $last => __('This is the line down to :name, with brothers, sisters and all descendants.', ['name' => $name]),
+        default => __('This is the family of :name.', ['name' => $name]),
+    }">
+        @unless ($whole || ! $people) <a class="button-light" href="{{ route('tree.whole') }}">{{ __('The whole family') }}</a> @endunless
+    </x-hero>
     @unless ($people) <div class="mx-auto max-w-page px-4"><p class="note mt-6">{{ __('There are no names in the record yet.') }}</p></div> @endunless
     @if ($people)
     <div wire:ignore class="mx-auto mt-5 max-w-page px-4" x-data="wholeTree(@js([
-            'you' => $you, 'file' => $file, 'person' => route('people.show', '000'), 'family' => route('tree.whole', ['from' => '000']),
+            'marks' => $marks, 'file' => $file, 'person' => route('people.show', '000'), 'family' => route('tree.whole', ['from' => '000']),
             'title' => config('family.name'),
-            'about' => $whole ? __('Family tree') : __('The family of :name', ['name' => $name]),
+            'about' => $whole ? __('Family tree') : ($last ? __('The line down to :name', ['name' => $name]) : __('The family of :name', ['name' => $name])),
             'day' => now(config('family.timezone'))->format('d/m/Y'),
             'size' => __('People: :people. Generations: :generations.'),
             'more' => __('A number beside someone: children who are recorded but not drawn there.'),
@@ -79,8 +86,7 @@
     <div class="mx-auto max-w-page px-4">
         <div class="mt-5 flex flex-wrap items-end gap-3">
             <div class="w-full max-w-md"><livewire:person-picker wire:model.live="find" :label="__('Show only the family of')" key="find" /></div>
-            @unless ($whole) <a class="button-plain" href="{{ route('tree.whole') }}">{{ __('The whole family') }}</a> @endunless
-            <a class="button-plain" href="{{ $whole ? route('tree') : route('tree', ['show' => $people[0][0]]) }}">{{ __('Back to the tree') }}</a>
+            <a class="button-plain" href="{{ $whole ? route('tree') : route('tree', ['show' => $last ?? $people[0][0]]) }}">{{ __('Back to the tree') }}</a>
         </div>
     </div>
     @endif

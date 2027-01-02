@@ -450,7 +450,7 @@ export default (words) => {
             for (const node of tree.nodes) {
                 if (node.x + WIDE < part.x || node.x - WIDE > part.x + part.w || node.y + node.tall < part.y || node.y - 10 > part.y + part.h) continue;
                 const middle = node.y + FACE / 2;
-                if (screened && (node.number === words.you || node.number === this.one?.number)) {
+                if (screened && (words.marks.includes(node.number) || node.number === this.one?.number)) {
                     pen.fillStyle = paint.hot;
                     pen.beginPath();
                     pen.arc(node.x, middle, FACE / 2 + Math.max(3.5, 2.5 / scale), 0, 7);

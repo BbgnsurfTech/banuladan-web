@@ -16,10 +16,13 @@ class WholeTree
     /**
      * Everyone stands in it once, beside the parent who is nearest to the start. Parents always come before their children.
      *
+     * With a line from the start down to someone, it holds only that line, the brothers and sisters of the last person, and all who descend from that person.
+     *
+     * @param  int[]  $line
      * @return list<array{int, int, string, string, int}> the record number, the place of the parent in this list (-1 for the first), the name,
      *                                                    the figure ("m", "f" or nothing), and how many children are recorded
      */
-    public function of(int $start): array
+    public function of(int $start, array $line = []): array
     {
         $people = Person::whereIn('id', [$start, ...$this->kinship->descendants($start)])->toBase()
             ->get(['id', 'record_no', 'name', 'sex', 'name_hidden', 'position'])->keyBy('id');
@@ -40,7 +43,14 @@ class WholeTree
                 $person->name_hidden ? $hidden : ($ajami ? NameSpelling::ajami($person->name) : $person->name),
                 $person->name_hidden ? '' : (string) $person->sex, count($children),
             ];
-            foreach ($children as $child) {
+            $on = array_search($id, $line, true);
+            $beside = $line && $parent >= 0 && $next[$parent][0] === ($line[count($line) - 2] ?? null) && $on === false;
+            $shown = match (true) {
+                $beside => [],
+                $on !== false && $on < count($line) - 2 => [$line[$on + 1]],
+                default => $children,
+            };
+            foreach ($shown as $child) {
                 if (! isset($seen[$child])) {
                     $seen[$child] = true;
                     $next[] = [$child, $at];

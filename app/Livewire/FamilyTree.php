@@ -98,8 +98,15 @@ class FamilyTree extends Component
             'top' => $top,
             'me' => $me,
             'open' => $path,
+            'whole' => $this->whole($path, $people),
             'columns' => $top ? $this->columns($top, $path, $people) : [],
         ])->title(__('Family tree'));
+    }
+
+    /** What "See the whole tree" shows: after a choice only the line down to that person, and otherwise everyone. @return array<string, string> */
+    private function whole(array $path, Collection $people): array
+    {
+        return $path === [] || $path === [$this->start()] ? [] : ['line' => implode('.', array_map(fn (int $id) => $people[$id]->record_no, $path))];
     }
 
     /** @return array<int, array{title: string, people: Collection<int, Person>, after: ?Person}> */
