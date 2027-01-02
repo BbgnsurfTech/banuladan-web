@@ -1,12 +1,6 @@
-<div class="pt-6 pb-6 md:pt-10">
-    <div class="mx-auto max-w-page px-4">
-        <h1>{{ __('The family at a glance') }}</h1>
-        @if ($people)
-            <p class="mt-3 max-w-2xl">{{ $whole ? __('This is the whole family, from the founder down.') : __('This is the family of :name.', ['name' => $name]) }}</p>
-        @else
-            <p class="note mt-6">{{ __('There are no names in the record yet.') }}</p>
-        @endif
-    </div>
+<div class="pb-6">
+    <x-hero :title="__('The family at a glance')" :intro="$people ? ($whole ? __('This is the whole family, from the founder down.') : __('This is the family of :name.', ['name' => $name])) : null" />
+    @unless ($people) <div class="mx-auto max-w-page px-4"><p class="note mt-6">{{ __('There are no names in the record yet.') }}</p></div> @endunless
     @if ($people)
     <div wire:ignore class="mx-auto mt-5 max-w-page px-4" x-data="wholeTree(@js([
             'you' => $you, 'file' => $file, 'person' => route('people.show', '000'), 'family' => route('tree.whole', ['from' => '000']),
