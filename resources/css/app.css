@@ -188,8 +188,10 @@
     .app-tabs .pill { @apply relative grid h-8 w-15 place-items-center rounded-full transition duration-150; }
     .app-tabs .words { @apply w-full truncate text-center text-[.69rem] leading-snug; }
     .app-tabs a:active .pill { @apply scale-90 bg-tint; }
-    .app-tabs [aria-current] { @apply font-semibold text-link; }
-    .app-tabs [aria-current] .pill { @apply bg-teal text-white; animation: app-pill .25s ease-out; }
+    /* The place that was just pressed is marked at once, before its page is there (data-next, set in app.js). */
+    .app-tabs:not(:has([data-next])) [aria-current], .app-tabs [data-next] { @apply font-semibold text-link; }
+    .app-tabs:not(:has([data-next])) [aria-current] .pill, .app-tabs [data-next] .pill { @apply bg-teal text-white; }
+    .app-tabs [data-next] .pill { animation: app-pill .25s ease-out; }
     .app-tabs:lang(ha-Arab) .words { @apply text-sm leading-none; }
     .tile { @apply flex flex-col items-center gap-1.5 text-center text-[.8rem] leading-tight; -webkit-tap-highlight-color: transparent; }
     .tile > span { @apply grid size-15 place-items-center rounded-2xl border border-line bg-page text-link shadow-sm transition duration-150; }
@@ -222,7 +224,7 @@
         .app .node .count { @apply rounded-e-[.65rem]; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .app #page, .app-tabs [aria-current] .pill { animation: none; }
+        .app #page, .app-tabs [data-next] .pill { animation: none; }
     }
 }
 

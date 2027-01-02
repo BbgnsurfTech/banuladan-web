@@ -1,6 +1,6 @@
 {{-- The bar at the bottom of the installed app. Pressing the page where the reader already is goes to its top, then fetches it again. --}}
 @props(['fresh'])
-<nav class="app-tabs hidden app:flex" aria-label="{{ __('Main pages') }}">
+<nav data-stays="tabs" class="app-tabs hidden app:flex" aria-label="{{ __('Main pages') }}">
     @foreach (App\Support\Pages::tabs() as $page => [$text, $here])
         <a href="{{ route($page) }}" @if ($here) aria-current="page" @endif @if (request()->routeIs($page)) x-data @click="if (scrollY > 40) { $event.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }" @endif>
             <span class="pill"><x-icon :name="$page" />@if ($page === 'news') <x-fresh :count="$fresh" class="absolute -top-1 end-1.5 border-page!" /> @endif</span>

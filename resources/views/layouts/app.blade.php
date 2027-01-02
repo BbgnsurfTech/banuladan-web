@@ -35,7 +35,7 @@
     <x-teller />
     @php($fresh = auth()->user() ? App\Models\Post::newFor(auth()->user()) : 0)
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
-    <header class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false" x-on:livewire:navigate.document="menu = false">
+    <header data-stays="bar" class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="menu = false" x-on:livewire:navigate.document="menu = false">
         <x-app-bar :title="$title ?? config('family.name')" :$waiting />
         <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-3 px-4 py-1.5 app:hidden">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-display text-xl font-bold min-[24rem]:gap-2.5 min-[24rem]:text-2xl whitespace-nowrap [word-spacing:.14em]" lang="en" dir="ltr"><img src="{{ asset('brand/logo-small.webp') }}" alt="" width="48" height="48" class="size-12">{{ config('family.name') }}</a>

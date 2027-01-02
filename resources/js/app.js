@@ -37,6 +37,52 @@ const installed = () => {
     if (start) location.replace(start.content);
 };
 
+// The menu and the bars stay where they are when the next page opens. What is marked data-stays is not drawn again.
+// It only takes over what is different in the next page: where the reader is, the title, the counts, the language, what they may see.
+const like = (now, next) => {
+    if (now.isEqualNode(next)) return;
+    if (now.nodeType !== Node.ELEMENT_NODE) return void (now.data = next.data);
+    for (const { name } of [...now.attributes]) if (!next.hasAttribute(name)) now.removeAttribute(name);
+    // setAttribute() refuses names like "@click".
+    for (const one of next.attributes) if (now.getAttribute(one.name) !== one.value) now.setAttributeNode(one.cloneNode());
+    const [old, fresh] = [[...now.childNodes], [...next.childNodes]];
+    if (old.length !== fresh.length) return now.replaceChildren(...fresh);
+    old.forEach((part, i) => part.nodeName === fresh[i].nodeName ? like(part, fresh[i]) : part.replaceWith(fresh[i]));
+};
+const staying = () => new Map([...document.querySelectorAll('[data-stays]')].map((part) => [part.dataset.stays, part]));
+const unpress = () => document.querySelectorAll('[data-next]').forEach((link) => link.removeAttribute('data-next'));
+let kept = null; // the newest counts, because "Back" shows a page with the counts of an earlier moment
+document.addEventListener('livewire:navigate', (event) => {
+    unpress();
+    kept = event.detail.cached ? {} : null;
+    if (event.defaultPrevented || event.detail.history) return;
+    const { origin, pathname } = event.detail.url;
+    [...document.querySelectorAll('.app-tabs a')].find((link) => link.href === origin + pathname)?.setAttribute('data-next', '');
+});
+document.addEventListener('livewire:navigating', (event) => {
+    unpress();
+    const before = staying();
+    const bar = before.get('bar');
+    if (kept && bar) kept.waiting = window.Alpine.$data(bar).waiting;
+    event.detail.onSwap(() => staying().forEach((next, name) => {
+        const now = before.get(name);
+        if (!now) return;
+        if (kept) {
+            const counts = [now, next].map((part) => [...part.querySelectorAll('[data-fresh]')]);
+            counts[1].forEach((count, i) => counts[0][i] && count.replaceWith(counts[0][i].cloneNode(true)));
+        }
+        like(now, next);
+        // Alpine starts again in what stayed. A part inside another would still see the old data of the outer one.
+        now.querySelectorAll('*').forEach((part) => delete part._x_dataStack);
+        next.replaceWith(now);
+    }));
+});
+document.addEventListener('livewire:navigated', () => {
+    unpress();
+    if (kept?.waiting !== undefined) dispatchEvent(new CustomEvent('requests-counted', { detail: { count: kept.waiting } }));
+    kept = null;
+});
+
 // "Back" shows a page as it was left. A page with a saved draft is fetched again, because the draft is newer than that copy.
 const withDrafts = new Set();
 document.addEventListener('livewire:navigating', (event) => {
