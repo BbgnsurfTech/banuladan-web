@@ -27,6 +27,6 @@
             <x-tick :label="__('Show visitors the names of the branches')" :help="__('Members always see them. The name of a living person is never shown to visitors.')" wire:model="names" />
         </div>
         <button class="button mt-8">{{ __('Save') }}</button>
-        <a class="link ms-4" href="{{ route('home') }}" target="_blank">{{ __('Look at the front page') }}</a>
+        <a class="link ms-4 inline-flex min-h-11 items-center" href="{{ route('home') }}" target="_blank">{{ __('Look at the front page') }}</a>
     </form>
 </x-admin>

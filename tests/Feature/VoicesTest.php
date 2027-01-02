@@ -87,7 +87,7 @@ class VoicesTest extends TestCase
         $this->send('later', 5000)->assertOk()->assertJson(['at' => 1000]);
         $this->send('again', 990)->assertOk()->assertJson(['at' => 995]);
         $this->send('x', 0, '../../etc')->assertNotFound();
-        $this->get('/voices/parts/'.self::TOKEN)->assertOk()->assertHeader('Content-Type', 'audio/webm');
+        $this->get('/voices/parts/'.self::TOKEN)->assertOk()->assertHeader('Content-Type', 'audio/webm')->assertHeader('Cache-Control', 'no-store, private');
         $this->actingAs($this->relative)->get('/voices/parts/'.self::TOKEN)->assertNotFound();
 
         $this->actingAs($this->writer);
@@ -159,14 +159,14 @@ class VoicesTest extends TestCase
         $this->get("/voices/$house->id/play")->assertNotFound();
         $this->get("/voices/$all->id/edit")->assertNotFound();
         $this->get("/voices/$all->id/play?download=1")->assertNotFound();
-        $this->get("/voices/$all->id/play")->assertOk()->assertHeader('Content-Type', 'audio/webm');
-        $this->get("/voices/$all->id/play", ['Range' => 'bytes=0-3'])->assertStatus(206)->assertHeader('Content-Range', 'bytes 0-3/3000');
+        $this->get("/voices/$all->id/play")->assertOk()->assertHeader('Content-Type', 'audio/webm')->assertHeader('Cache-Control', 'max-age=600, private');
+        $this->get("/voices/$all->id/play", ['Range' => 'bytes=0-3'])->assertStatus(206)->assertHeader('Content-Range', 'bytes 0-3/3000')->assertHeader('Cache-Control', 'max-age=600, private');
         Livewire::test(ShowVoice::class, ['recording' => $all])->call('delete')->assertForbidden();
         $this->assertSame([$all->id], Livewire::test(VoiceList::class)->set('search', 'river')->viewData('voices')->pluck('id')->all());
         $this->assertSame([], Livewire::test(VoiceList::class)->set('search', 'camel')->viewData('voices')->pluck('id')->all());
         $this->get('/people/'.$this->elder->record_no)->assertSee('For everyone')->assertDontSee('For the house');
         $this->get('/branches/'.$this->branch->record_no)->assertSee('For everyone')->assertDontSee('For the house');
-        $this->actingAs($elder)->get("/voices/$kept->id/play?download=1")->assertOk()->assertDownload('not-yet.webm');
+        $this->actingAs($elder)->get("/voices/$kept->id/play?download=1")->assertOk()->assertDownload('not-yet.webm')->assertHeader('Cache-Control', 'max-age=600, private');
 
         $this->elder->update(['name_hidden' => true]);
         $this->assertSame([], $sees($this->outsider));

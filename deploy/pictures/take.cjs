@@ -51,7 +51,7 @@ const [, , site, language, folder] = process.argv;
             }
         }, { frames, site });
         const top = Math.max(0, Math.min(...around.map((b) => b.y)) - 46), bottom = Math.max(...around.map((b) => b.y + b.h)) + 28;
-        await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, clip: { x: 0, y: top, width: 480, height: bottom - top }, style: 'header, footer { visibility: hidden; } header { position: static !important; }' });
+        await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, clip: { x: 0, y: top, width: 480, height: bottom - top }, style: 'header, footer, .app-tabs { visibility: hidden; } header { position: static !important; }' });
         await page.evaluate(() => document.getElementById('marks').remove());
     };
     const find = async (page, field, name) => { await field.fill(name); await page.locator('main ul.absolute li button').first().waitFor(); };

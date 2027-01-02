@@ -23,7 +23,7 @@
         <div class="bars mt-4">
             @foreach ($rows as $at => $row)
                 <div class="bar-row">
-                    <div class="bar-name">@if (($chart['go'] ?? false) && ($row['id'] ?? null)) <button type="button" class="link cursor-pointer py-1 text-start" wire:click="go({{ $row['id'] }})">{{ $row['label'] }}</button> @else <bdi>{{ $row['label'] }}</bdi> @endif</div>
+                    <div class="bar-name">@if (($chart['go'] ?? false) && ($row['id'] ?? null)) <button type="button" class="link cursor-pointer py-1 text-start max-nav:py-2.5" wire:click="go({{ $row['id'] }})">{{ $row['label'] }}</button> @else <bdi>{{ $row['label'] }}</bdi> @endif</div>
                     <div class="bar-track">
                         <div class="bar" style="width: calc((100% - 4rem) * {{ round($totals[$at] / $most, 4) }})">
                             @foreach ($row['values'] as $n => $value) @if ($value) <i data-colour="{{ $series[$n]['colour'] }}" style="flex: {{ $value }} 1 0"></i> @endif @endforeach
