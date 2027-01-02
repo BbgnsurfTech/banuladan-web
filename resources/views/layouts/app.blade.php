@@ -97,7 +97,7 @@
                     </x-menu-group>
                     @if ($member)
                         @php($work = App\Support\Pages::work($user))
-                        <x-menu-group name="mine" end :here="(bool) array_filter(['me', 'how-to', ...array_keys($work)], $now)">
+                        <x-menu-group name="mine" end :here="(bool) array_filter(['me', 'books', 'how-to', ...array_keys($work)], $now)">
                             <x-slot:button class="menu-tool gap-1! ps-1!" title="{{ __('My page') }}"><x-face :name="$user->shownName()" :picture="$face" class="size-9! text-sm" /><span class="sr-only">{{ __('My page') }}</span></x-slot:button>
                             <p class="max-w-64 truncate px-3 pt-2 font-semibold max-nav:hidden"><bdi>{{ $user->shownName() }}</bdi></p>
                             @if ($work)
@@ -108,6 +108,7 @@
                             @endif
                             <div @class(['border-t border-line pt-1.5 nav:mt-1.5' => $work])>
                                 <a href="{{ route('me') }}" class="menu-row" @if ($now('me')) aria-current="page" @endif><x-icon name="me" />{{ __('My page') }}</a>
+                                <a href="{{ route('books') }}" class="menu-row" @if ($now('books')) aria-current="page" @endif><x-icon name="books" />{{ __('My family books') }}</a>
                                 <a href="{{ route('how-to') }}" class="menu-row" @if ($now('how-to')) aria-current="page" @endif><x-icon name="how-to" />{{ __('How to') }}</a>
                                 <button type="button" class="menu-row nav:hidden" x-data="installer" x-show="phone" x-cloak @click="menu = false; $dispatch('install-help')"><x-icon name="share" />{{ __('Install the app') }}</button>
                                 <form method="post" action="{{ route('logout') }}">@csrf <button class="menu-row"><x-icon name="leave" class="rtl:-scale-x-100" />{{ __('Sign out') }}</button></form>

@@ -28,6 +28,7 @@
 <x-relief />
 <div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="space-y-8">
+    <x-my-book ended />
     @if ($drafts->isNotEmpty())
         <section class="panel" id="drafts">
             <h2>{{ __('My drafts') }}</h2>

@@ -172,6 +172,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/words', Admin\Words::class)->name('words');
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/books', Admin\Books::class)->name('books');
+            Route::livewire('/sales', Admin\Sales::class)->name('sales');
             Route::livewire('/history', Admin\HistoryEditor::class)->name('history');
             Route::livewire('/credits', Admin\CreditsEditor::class)->name('credits');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
