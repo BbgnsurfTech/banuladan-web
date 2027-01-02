@@ -19,7 +19,7 @@ class Settings
         'family.name', 'family.timezone', 'family.joining', 'family.two_step', 'family.privacy_days', 'family.privacy_contact', 'family.choosing', 'family.market', 'family.directory', 'family.employment', 'family.opportunities', 'family.ideas', 'family.credits_open', 'family.fund', 'family.book.whole', 'family.book.branch', 'family.book.house', 'family.book.days', 'family.paystack.key', 'family.through', 'family.tree_export', 'family.currency', 'family.office', 'family.news', 'family.voices', 'family.voices_size', 'family.voices_space', 'family.calling_code', 'family.words', 'app.locale',
         'family.notify.join', 'family.notify.join_roles', 'family.notify.suggestion', 'family.notify.decision', 'family.notify.market', 'family.notify.guidance', 'family.notify.backup_failed', 'family.notify.update', 'family.weekly', 'family.weekly_day', 'family.weekly_hourly', 'family.push', 'family.push_quiet_from', 'family.push_quiet_to', 'family.push_keys',
         'family.backups.every', 'family.backups.keep',
-        'family.ai.service', 'family.ai.key', 'family.ai.model', 'family.ask', 'family.ask_limit', 'family.helper', 'family.helper_ajami',
+        'family.ai.service', 'family.ai.key', 'family.ai.model', 'family.ask', 'family.ask_button', 'family.ask_limit', 'family.helper', 'family.helper_ajami',
         'mail.default', 'mail.from.address', 'mail.from.name',
         'mail.mailers.smtp.host', 'mail.mailers.smtp.port', 'mail.mailers.smtp.scheme', 'mail.mailers.smtp.username', 'mail.mailers.smtp.password',
     ];

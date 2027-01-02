@@ -178,6 +178,35 @@ class AskTest extends TestCase
         $this->actingAs($admin)->get('/how-to')->assertOk()->assertSee('<strong>Ask Malama</strong>', false)->assertDontSee(':helper');
     }
 
+    public function test_the_chat_opens_from_a_round_button_on_every_page(): void
+    {
+        $this->actingAs($this->member)->get('/people')->assertOk()->assertSee('helper-button', false)->assertSee('I am Ladani, the AI helper')->assertSee('x-persist="helper"', false)
+            ->assertDontSee('helper-question', false); // the chat itself is only fetched when someone opens it
+        $this->get('/ask')->assertOk()->assertDontSee('helper-button', false)->assertSee('id="question"', false);
+
+        $this->says(['answer' => 'The record says Idris.']);
+        $panel = Livewire::actingAs($this->member)->test(Ask::class, ['panel' => true])->assertSee('id="helper-question"', false)->assertDontSee('<h1', false);
+        $this->ask($panel, 'Who?')->assertSee('The record says Idris.');
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => Role::Admin])->save();
+        Livewire::actingAs($admin)->test(Ai::class)->assertSet('ask_button', true)->set('ask_button', false)->call('saveAsking')->assertHasNoErrors();
+        $this->actingAs($this->member)->get('/people')->assertDontSee('helper-button', false);
+        $this->get('/ask')->assertOk();
+    }
+
+    public function test_the_round_button_is_only_for_those_who_may_ask(): void
+    {
+        $this->get('/login')->assertOk()->assertDontSee('helper-button', false);
+        $waiting = User::factory()->create(['approved_at' => null]);
+        $this->actingAs($waiting)->get('/waiting')->assertDontSee('helper-button', false);
+
+        config(['family.ask' => false]);
+        $this->actingAs($this->member)->get('/people')->assertOk()->assertDontSee('helper-button', false);
+        config(['family.ask' => true, 'family.ai.service' => null, 'family.ai.key' => null]);
+        $this->get('/people')->assertOk()->assertDontSee('helper-button', false);
+    }
+
     /** Sends a short sound in the way the page does. @return string its token */
     private function speaks(string $sound = "RIFF\x24\x00\x00\x00WAVEfmt the words"): string
     {

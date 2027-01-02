@@ -24,6 +24,10 @@ class Ask extends Component
 
     private const KEPT = 20;
 
+    /** It stands in the window that opens over another page, see resources/views/components/helper.blade.php. */
+    #[Locked]
+    public bool $panel = false;
+
     public string $question = '';
 
     /** @var list<array{question: string, answer: string, people: int[], pairs: list<array{int, int}>}> */
@@ -35,6 +39,12 @@ class Ask extends Component
     public bool $spoken = false;
 
     public string $problem = '';
+
+    /** Stands in the window until someone opens it and the chat itself arrives. */
+    public function placeholder(): string
+    {
+        return '<div class="grid flex-1 place-items-center"><span class="chat-dots"><i></i><i></i><i></i></span></div>';
+    }
 
     public function boot(): void
     {
