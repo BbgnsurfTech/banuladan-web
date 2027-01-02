@@ -1,7 +1,17 @@
 <x-admin :title="__('Notifications')" :intro="__('Which emails and phone notifications go out, and to whom.')" :$done>
     <form wire:submit="save" class="panel max-w-2xl">
         <h2>{{ __('On the phone') }}</h2>
-        <x-tick :label="__('Notifications on the phones of members')" :help="__('Each member switches them on for their own phone and chooses what they are about. They come beside the emails below, and for new announcements in Family life. They never say a name.')" wire:model="push" />
+        <x-tick :label="__('Notifications on the phones of members')" :help="__('Each member switches them on for their own phone and chooses what they are about. They come beside the emails below, and for new announcements in Family life. They never say a name.')" wire:model.live="push" />
+        @if ($push)
+            @php($hours = array_map(fn ($hour) => sprintf('%02d:00', $hour), range(0, 23)))
+            <div class="ms-8 mb-3 border-s-2 border-clay ps-4">
+                <div class="grid grid-cols-2 items-end gap-4">
+                    <x-select name="quiet_from" :label="__('Nothing comes from')" :options="$hours" wire:model="quiet_from" />
+                    <x-select name="quiet_to" :label="__('until')" :options="$hours" wire:model="quiet_to" />
+                </div>
+                <p class="mt-2 text-soft">{{ __('What happens at night comes in the morning. Choose the same hour twice if it may come at any time.') }}</p>
+            </div>
+        @endif
         <p class="text-soft">{{ __('Members who get them: :count', ['count' => $readers]) }}</p>
         @if ($trouble) <p class="note mt-3">{{ __('On :day a notification could not be sent (:what). If this stays, ask the company that hosts the site whether it may connect to fcm.googleapis.com and web.push.apple.com.', ['day' => $trouble['at']->timezone(config('family.timezone'))->format('d/m/Y H:i'), 'what' => $trouble['what']]) }}</p> @endif
         <h2 class="mt-6">{{ __('By email') }}</h2>

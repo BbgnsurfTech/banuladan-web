@@ -120,6 +120,9 @@ return [
 
     // Whether members can get notifications on their phones. The site makes its own pair of keys for it and keeps them encrypted among the settings.
     'push' => true,
+    // Nothing comes at night. From this hour until that hour, in the family's time zone.
+    'push_quiet_from' => 22,
+    'push_quiet_to' => 7,
     'push_keys' => null,
 
     'backups' => [

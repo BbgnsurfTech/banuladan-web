@@ -7,12 +7,15 @@ use App\Enums\Role;
 use App\Livewire\Admin\Notifications;
 use App\Livewire\EditPost;
 use App\Livewire\PhoneNotes;
+use App\Livewire\Requests;
 use App\Livewire\ShowShop;
+use App\Models\ChangeRequest;
 use App\Models\Device;
 use App\Models\Person;
 use App\Models\Post;
 use App\Models\Shop;
 use App\Models\User;
+use App\Notifications\FamilyMail;
 use App\Support\Backup;
 use App\Support\Kinship;
 use App\Support\Push;
@@ -20,6 +23,7 @@ use App\Support\Settings;
 use Base64Url\Base64Url;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -42,6 +46,13 @@ class PhoneNotesTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         Notification::fake();
+        $this->at('12:00');
+    }
+
+    /** A day in the family's time zone, so that the tests do not depend on the hour. */
+    private function at(string $time, string $day = '2027-03-10'): void
+    {
+        $this->travelTo(Carbon::parse("$day $time", config('family.timezone'))->utc());
     }
 
     /** What a browser hands over after its reader said yes. */
@@ -267,6 +278,128 @@ class PhoneNotesTest extends TestCase
         $this->assertFalse(Push::on());
         Push::tell([$admin], Note::Work, fn () => 'x', route('requests'));
         $this->assertDatabaseCount('phone_notes', 0);
+    }
+
+    public function test_nothing_comes_at_night(): void
+    {
+        Http::fake(['*' => Http::response('', 201)]);
+        $member = User::factory()->create();
+        $this->device($member, self::CHROME.'one');
+        foreach (['21:59' => false, '22:00' => true, '00:30' => true, '06:59' => true, '07:00' => false] as $time => $quiet) {
+            $this->at($time);
+            $this->assertSame($quiet, Push::quiet(), $time);
+        }
+        $this->at('23:00');
+        Push::tell([$member], Note::Mine, fn () => 'x', route('me'));
+        $this->assertSame(0, Push::send());
+        $this->at('07:01', '2027-03-11');
+        $this->assertSame(1, Push::send());
+
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        Livewire::actingAs($admin)->test(Notifications::class)->assertSet('quiet_from', '22')->set('quiet_from', '24')->call('save')->assertHasErrors('quiet_from')
+            ->set('quiet_from', '13')->set('quiet_to', '15')->call('save')->assertHasNoErrors();
+        $this->at('14:00');
+        $this->assertTrue(Push::quiet());
+        $this->at('23:00');
+        $this->assertFalse(Push::quiet());
+        config(['family.push_quiet_from' => 23, 'family.push_quiet_to' => 23]);
+        $this->assertFalse(Push::quiet());
+    }
+
+    public function test_news_close_together_becomes_one(): void
+    {
+        Http::fake(['*' => Http::response('', 201)]);
+        $writer = User::factory()->create();
+        $reader = User::factory()->create();
+        $this->device($reader, self::CHROME.'one');
+        $share = function () use ($writer): Post {
+            $post = Post::create(['user_id' => $writer->id, 'kind' => 'naming', 'texts' => ['en' => ['title' => 'x', 'text' => 'x']]]);
+            Push::news($post);
+
+            return $post;
+        };
+        $last = fn () => $this->open(collect(Http::recorded())->last()[0]);
+
+        $first = $share();
+        $this->assertSame(1, Push::send());
+        $this->assertSame('/news/'.$first->id, $last()['path']);
+        $this->travel(10)->minutes();
+        $share();
+        $share();
+        $this->assertSame(0, Push::send());
+        $this->travel(2)->hours();
+        $this->assertSame(1, Push::send());
+        $this->assertSame(['There are several new things in Family life.', '/news'], [$last()['text'], $last()['path']]);
+
+        // Taken down, deleted or already read while it waited.
+        $share()->update(['stopped_at' => now()]);
+        $share()->delete();
+        $this->travel(3)->hours();
+        $this->assertSame(0, Push::send());
+        $share();
+        $reader->forceFill(['news_seen_at' => now()])->save();
+        $this->assertSame(0, Push::send());
+        $this->assertDatabaseCount('phone_notes', 0);
+
+        // Work that says the same comes once.
+        foreach ([1, 2, 3] as $time) {
+            Push::tell([$reader], Note::Mine, fn () => 'x', route('me'));
+        }
+        $this->assertSame(1, Push::send());
+    }
+
+    public function test_those_who_come_are_reminded_the_day_before(): void
+    {
+        Http::fake(['*' => Http::response('', 201)]);
+        $host = User::factory()->create();
+        $post = Post::create(['user_id' => $host->id, 'kind' => 'gathering', 'texts' => ['en' => ['title' => 'x', 'text' => 'x']], 'replies' => true, 'has_time' => true,
+            'starts_at' => Carbon::parse('2027-03-12 10:00', config('family.timezone'))->utc()]);
+        foreach (['yes', 'maybe', 'no'] as $coming) {
+            $this->device($user = User::factory()->create(), self::CHROME.$coming);
+            $post->answers()->create(['user_id' => $user->id, 'coming' => $coming]);
+        }
+        $send = function (): int {
+            Push::remind();
+
+            return Push::send();
+        };
+        $this->assertSame(0, $send());
+        $this->at('08:30', '2027-03-11');
+        $this->assertSame(0, $send());
+        $this->at('09:00', '2027-03-11');
+        $this->assertSame(1, $send());
+        $note = Http::recorded()->last()[0];
+        $this->assertSame([self::CHROME.'yes', 'Tomorrow is something that you said you would come to.'], [$note->url(), $this->open($note)['text']]);
+        $this->assertSame(0, $send());
+
+        $post->refresh()->update(['starts_at' => $post->starts_at->addDay()]);
+        $this->assertSame(0, $send());
+        $this->at('09:00', '2027-03-12');
+        $this->assertSame(1, $send());
+    }
+
+    public function test_elders_hear_when_a_correction_is_passed_to_them(): void
+    {
+        $this->seed();
+        $person = Person::where('record_no', 9)->sole();
+        $custodian = User::factory()->create(['role' => Role::Custodian]);
+        $custodian->custodianOf()->create(['head_person_id' => $person->id]);
+        $change = ChangeRequest::create(['person_id' => $person->id, 'user_id' => User::factory()->create()->id, 'kind' => 'other', 'status' => 'waiting', 'details' => [], 'note' => 'x']);
+        $admin = User::where('role', Role::Admin)->sole();
+        $elder = User::factory()->create(['role' => Role::Elder]);
+        foreach (['admin' => $admin, 'elder' => $elder, 'custodian' => $custodian] as $name => $user) {
+            $this->device($user, self::CHROME.$name);
+        }
+        Livewire::actingAs($custodian)->test(Requests::class)->call('passOn', $change->id)->assertHasNoErrors();
+        $this->assertSame([$elder->id], DB::table('phone_notes')->join('devices', 'devices.id', '=', 'device_id')->pluck('user_id')->all());
+        Notification::assertSentTo($elder, FamilyMail::class);
+        Notification::assertNotSentTo([$admin, $custodian], FamilyMail::class);
+
+        // Without an elder it goes to the administrators.
+        $elder->delete();
+        $change->refresh()->update(['status' => 'waiting']);
+        Livewire::actingAs($custodian)->test(Requests::class)->call('passOn', $change->id);
+        $this->assertSame([$admin->id], DB::table('phone_notes')->join('devices', 'devices.id', '=', 'device_id')->pluck('user_id')->all());
     }
 
     public function test_a_backup_does_not_hold_the_phones(): void

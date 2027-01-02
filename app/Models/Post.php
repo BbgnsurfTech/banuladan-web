@@ -21,12 +21,18 @@ class Post extends Model
 
     protected function casts(): array
     {
-        return ['kind' => Occasion::class, 'texts' => 'array', 'for_house' => 'boolean', 'replies' => 'boolean', 'has_time' => 'boolean', 'starts_at' => 'datetime', 'stopped_at' => 'datetime'];
+        return ['kind' => Occasion::class, 'texts' => 'array', 'for_house' => 'boolean', 'replies' => 'boolean', 'has_time' => 'boolean', 'starts_at' => 'datetime', 'stopped_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 
     protected static function booted(): void
     {
         static::deleting(fn (Post $post) => Pictures::erase($post->picture));
+        // On another day, those who come are reminded again.
+        static::updating(function (Post $post) {
+            if ($post->isDirty('starts_at')) {
+                $post->reminded_at = null;
+            }
+        });
     }
 
     public function user(): BelongsTo
