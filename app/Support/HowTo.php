@@ -228,6 +228,7 @@ class HowTo
                 __('Remind them of their recovery codes first. With one of them they can sign in without the phone. They should not tell you the code.'),
                 __('No codes either? Call them yourself, on a number you know, to be sure that it is them.'),
                 __('Find them in {Access and custodians} and press {Switch off their two-step sign-in}. Their password is then enough, and they can switch it on with the new phone.'),
+                __('If that phone had a passkey, ask them to remove it on {My page}, under {Passkeys}.'),
                 __('Under {Joining and privacy} you can say who must use two-step sign-in. Switch it on for your own account first.'),
             ], 'note' => __('If you are the only administrator and lost your phone and your codes, open the terminal in cPanel, go to the folder of the site and type: php artisan family:two-step-off your@email')],
             'paid-books' => ['title' => __('Let members pay for a family book'), 'page' => 'admin.books', 'steps' => [
@@ -391,6 +392,7 @@ class HowTo
                 __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
                 __('When the book is ready, press {Save}. On an iPhone press {Save or share} and choose “Save to Files”.'),
+                __('On another phone or a computer, sign in with the same account. {My family books} is in the menu under your picture, and on a phone under {More}.'),
                 __('Your own picture is in the book, whoever may see it on the site. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
@@ -452,6 +454,11 @@ class HowTo
                 __('Type the six numbers that the app shows, and press {Switch it on}.'),
                 __('Write the recovery codes on paper. If you lose your phone, choose {I do not have my phone} when you sign in, and type one of them.'),
             ], 'note' => __('The app is Passwords on an iPhone, or Google Authenticator from the Play Store on Android. It also works without internet.')],
+            'passkey' => ['title' => __('Sign in with your fingerprint or face'), 'page' => 'passkeys', 'steps' => [
+                __('On your own phone, open {My page}, look for {Passkeys} and press {Add a passkey}. Type your password.'),
+                __('Press {Add this phone or computer}. Your phone asks for your fingerprint, your face or its code.'),
+                __('Next time, press {Sign in with a passkey} on the page where you sign in.'),
+            ], 'note' => __('Your password keeps working. If you lose your phone, sign in with your password and remove its passkey here.')],
             'fund-see' => ['title' => __('See what the support fund did'), 'page' => 'fund', 'steps' => [
                 __('Open {Support fund} in the menu. It shows what was given, what it helped with and what is left.'),
                 __('What is written about you stands there too. Only you and those who keep the fund see it. Tell an elder if it is wrong.'),

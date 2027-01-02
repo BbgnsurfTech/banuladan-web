@@ -34,7 +34,7 @@ class MenuTest extends TestCase
     {
         $menu = $this->menu(Role::Member);
 
-        foreach (['tree', 'people', 'related', 'branches', 'news', 'market', 'records', 'ideas', 'me', 'how-to'] as $page) {
+        foreach (['tree', 'people', 'related', 'branches', 'news', 'market', 'records', 'ideas', 'me', 'books', 'how-to'] as $page) {
             $this->assertCount(1, array_keys($menu, route($page)), $page);
         }
         $this->assertNotContains(route('requests'), $menu);

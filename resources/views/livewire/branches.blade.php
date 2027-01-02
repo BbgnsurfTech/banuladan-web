@@ -6,6 +6,7 @@
     </div>
 </section>
 <div class="mx-auto max-w-page px-4 py-10">
+    <x-my-book class="mb-6 max-w-2xl" />
     @if ($branches->isEmpty()) <x-empty icon="branches">{{ __('The record does not show yet where the family divides into branches.') }}</x-empty> @endif
     <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($branches as $branch)

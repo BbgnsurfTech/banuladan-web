@@ -27,6 +27,7 @@
 </section>
 <div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="space-y-8">
+    <x-my-book ended />
     @if ($drafts->isNotEmpty())
         <section class="panel" id="drafts">
             <h2>{{ __('My drafts') }}</h2>
@@ -170,6 +171,12 @@
             <p class="mt-2">{{ auth()->user()->decides() ? __('Your account can change the family record. Protect it with a code from your phone, besides your password.') : __('Protect your account with a code from your phone, besides your password.') }}</p>
             <p class="mt-3"><a class="button-plain" href="{{ route('two-step') }}">{{ __('Switch it on') }}</a></p>
         @endif
+    </section>
+
+    <section class="card">
+        <h2>{{ __('Passkeys') }}</h2>
+        <p class="mt-2">{{ __('Sign in with your fingerprint, your face or the code of your phone, instead of your password.') }}</p>
+        <p class="mt-3"><a class="button-plain" href="{{ route('passkeys') }}">{{ auth()->user()->hasPasskeysEnabled() ? __('See your passkeys') : __('Add a passkey') }}</a></p>
     </section>
 
     @if (App\Support\Push::on()) <livewire:phone-notes /> @endif

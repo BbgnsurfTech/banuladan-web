@@ -13,6 +13,7 @@
             <ul>
                 <li>{{ __('The family record: names and other spellings, who is whose child or spouse, man or woman, and whether someone is late. It comes from the books of the family and from relatives.') }}</li>
                 <li>{{ __('Your account: your name, email and language. Your password is stored so that nobody can read it.') }}</li>
+                <li>{{ __('If you add a passkey: its name, when it was used, and a key that is worth nothing without your phone. Your fingerprint and your face never reach this site.') }}</li>
                 <li>{{ __('What you add yourself: phone, birthday, picture, work, news, adverts, recordings, answers and suggestions.') }}</li>
                 <li>{{ __('While you are signed in: the internet address and the kind of browser you use. This keeps your account safe.') }}</li>
                 @if (App\Support\Push::on()) <li>{{ __('If you switch on notifications: the address at which your phone can be reached. It is stored encrypted, and goes when you switch them off or sign out there.') }}</li> @endif
