@@ -72,18 +72,22 @@ class WholeTreeTest extends TestCase
         $this->get('/tree/whole')->assertDontSee('Hauwa')->assertDontSee($picture)->assertSee('[3,0,"Name hidden","",1]', false);
     }
 
-    public function test_from_the_tree_it_starts_at_the_chosen_person(): void
+    public function test_from_the_tree_it_shows_only_the_line_to_the_chosen_person(): void
     {
         $this->actingAs($this->user('Lami'));
         $link = fn (array $to) => 'href="'.e(route('tree.whole', $to)).'"';
         $tree = Livewire::test(FamilyTree::class)->assertSee($link([]), false);
-        $tree->call('showMe')->assertSee($link(['from' => 5]), false);
-        // Garba has no children, so he is shown in the family of his father.
-        $tree->set('find', $this->p['Garba']->id)->assertSee($link(['from' => 4, 'mark' => 6]), false);
-        $tree->call('toggle', $this->p['Hauwa']->id)->assertSee($link(['from' => 3]), false);
+        $tree->call('showMe')->assertSee($link(['line' => '1.3.5']), false);
         $tree->call('toggle', $this->p['Hauwa']->id)->assertSee($link([]), false);
 
-        $this->get('/tree/whole?from=4&mark=6')->assertSee('This is the family of Idi.')->assertSee($link([]), false)->assertSee(route('tree', ['show' => 6]));
+        // Neither Bala nor those below him, but Musa still counts both his children.
+        $this->get('/tree/whole?line=1.3.5')->assertSee('This is the line down to Lami')->assertSee($link([]), false)
+            ->assertSee('[[1,-1,"Musa","m",2],[3,0,"Hauwa","f",1],[5,1,"Lami","f",1],[6,2,"Garba","m",0]]', false);
+        // Hauwa is a sister of Bala, and stands there without her children.
+        $this->get('/tree/whole?line=1.2')->assertSee('[[1,-1,"Musa","m",2],[2,0,"Bala","m",1],[3,0,"Hauwa","f",1],[4,1,"Idi","m",1],[6,3,"Garba","m",0]]', false);
+        foreach (['1.5', '1.999', 'x', '1..3', '3.1'] as $wrong) {
+            $this->get('/tree/whole?line='.$wrong)->assertOk()->assertSee('This is the whole family');
+        }
     }
 
     public function test_it_is_for_members_only(): void
