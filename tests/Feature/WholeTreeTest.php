@@ -79,12 +79,12 @@ class WholeTreeTest extends TestCase
     public function test_an_administrator_can_switch_saving_and_sharing_off(): void
     {
         $this->actingAs($this->user('Musa', Role::Admin));
-        $this->get('/tree')->assertSee('See it all, save or share');
+        $this->get('/tree')->assertSee('See the whole tree');
         $this->get('/tree/whole')->assertSee('Make a PDF');
         $this->get('/how-to')->assertSee('See the whole family and share it');
 
         Livewire::test(Parts::class)->set('tree_export', false)->call('save')->assertHasNoErrors();
-        $this->get('/tree')->assertDontSee('save or share')->assertSee('See it all at a glance');
+        $this->get('/tree')->assertSee('See the whole tree');
         $this->get('/tree/whole')->assertOk()->assertDontSee('Make a PDF');
         $this->get('/how-to')->assertDontSee('See the whole family and share it');
     }

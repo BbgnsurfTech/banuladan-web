@@ -9,7 +9,7 @@
         <div class="mt-6 flex flex-wrap items-end gap-3">
             <div class="w-full max-w-md"><livewire:person-picker wire:model.live="find" :label="__('Search all names')" key="find" /></div>
             @if ($me) <button class="button-plain" wire:click="showMe">{{ __('Show where I am') }}</button> @endif
-            @if ($top) <a class="button-plain" href="{{ route('tree.whole') }}"><x-icon name="whole" class="me-2 size-5!" />{{ config('family.tree_export') ? __('See it all, save or share') : __('See it all at a glance') }}</a> @endif
+            @if ($top) <a class="button-plain" href="{{ route('tree.whole') }}"><x-icon name="whole" class="me-2 size-5!" />{{ __('See the whole tree') }}</a> @endif
         </div>
     </div>
     @if ($top)
