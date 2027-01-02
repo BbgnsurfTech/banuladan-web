@@ -14,6 +14,7 @@ use App\Livewire\Admin;
 use App\Livewire\Ask;
 use App\Livewire\Books;
 use App\Livewire\Branches;
+use App\Livewire\Credits;
 use App\Livewire\EditOpening;
 use App\Livewire\EditPost;
 use App\Livewire\EditShop;
@@ -95,6 +96,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::livewire('/privacy', Privacy::class)->name('privacy');
+// For visitors too, unless an administrator keeps it for members. The page checks that itself.
+Route::livewire('/credits', Credits::class)->name('credits');
 Route::middleware(['signed', 'throttle:30,1'])->group(function () {
     Route::get('/weekly/{user}/stop', [WeeklyController::class, 'ask'])->name('weekly.stop');
     Route::post('/weekly/{user}/stop', [WeeklyController::class, 'stop']);
@@ -162,6 +165,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/books', Admin\Books::class)->name('books');
             Route::livewire('/history', Admin\HistoryEditor::class)->name('history');
+            Route::livewire('/credits', Admin\CreditsEditor::class)->name('credits');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
             Route::livewire('/questions', Admin\Questions::class)->name('questions');
             Route::livewire('/men-and-women', Admin\MenAndWomen::class)->name('men-and-women');
