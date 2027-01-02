@@ -3,18 +3,14 @@
 namespace App\Livewire\Admin;
 
 use App\Models\BookOrder;
-use App\Models\Person;
-use App\Models\User;
 use App\Support\Paystack;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
-use Livewire\WithPagination;
 use RuntimeException;
 
-/** What a family book costs, the Paystack account that receives the money, and every payment. */
+/** What a family book costs, and the Paystack account that receives the money. The payments are on the page of Sales. */
 class Books extends Component
 {
-    use ForAdmins, WithPagination;
+    use ForAdmins;
 
     /** @var array<string, string> the price by how much of the family is in the book */
     public array $prices = [];
@@ -24,15 +20,6 @@ class Books extends Component
     public string $key = '';
 
     public string $problem = '';
-
-    /** A payment that came in another way, such as cash. */
-    public string $email = '';
-
-    public ?int $person = null;
-
-    public string $amount = '';
-
-    public string $note = '';
 
     public function mount(): void
     {
@@ -74,47 +61,12 @@ class Books extends Component
         $this->keep(['family.paystack.key' => null]);
     }
 
-    /** Opens a book for someone who paid in cash or straight into the account. */
-    public function give(): void
-    {
-        $this->email = mb_strtolower(trim($this->email));
-        $this->amount = preg_replace('/[\s,]+/', '', $this->amount);
-        $this->validate(['email' => 'required|email', 'person' => 'required|exists:people,id', 'amount' => ['required', 'regex:/^[0-9]{1,7}$/'], 'note' => 'nullable|string|max:300'],
-            ['amount.regex' => __('Write the amount in whole numbers, for example 25,000.')]);
-        $user = User::where('email', $this->email)->first();
-        $person = Person::findOrFail($this->person);
-        if (! $user?->isMember()) {
-            throw ValidationException::withMessages(['email' => __('No member has this email address.')]);
-        }
-        if (! $person->children()->exists()) {
-            throw ValidationException::withMessages(['person' => __('This person has no children in the record, so there is no book of their house.')]);
-        }
-
-        BookOrder::begin($user, $person, (int) $this->amount)->pay(['by' => BookOrder::HAND, 'given_by_id' => auth()->id(), 'note' => trim($this->note) ?: null]);
-        $this->reset('email', 'person', 'amount', 'note');
-        $this->resetPage();
-        $this->done = __('The book is open for them, and they get a receipt by email.');
-    }
-
-    /** For a payment that was given back or written down by mistake. The line stays. */
-    public function close(int $id): void
-    {
-        BookOrder::paid()->where('until', '>', now())->findOrFail($id)->update(['until' => now()]);
-        $this->done = __('The book is closed for them.');
-    }
-
     public function render()
     {
-        $real = fn () => BookOrder::paid()->where('test', false);
-
         return view('livewire.admin.books', [
             'labels' => BookOrder::levels(),
             'end' => Paystack::ready() ? mb_substr(config('family.paystack.key'), -4) : null,
             'testing' => Paystack::testing(),
-            'online' => (int) $real()->where('by', BookOrder::PAYSTACK)->sum('amount'),
-            'byHand' => (int) $real()->where('by', BookOrder::HAND)->sum('amount'),
-            'sold' => $real()->count(),
-            'orders' => BookOrder::paid()->with(['user', 'person', 'givenBy'])->latest('paid_at')->latest('id')->paginate(25),
         ])->title(__('Paid family books'));
     }
 }

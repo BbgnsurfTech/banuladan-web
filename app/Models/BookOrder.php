@@ -24,11 +24,11 @@ class BookOrder extends Model
 
     protected $guarded = [];
 
-    protected $attributes = ['paid_at' => null, 'until' => null, 'by' => null, 'test' => false, 'given_by_id' => null, 'note' => null];
+    protected $attributes = ['paid_at' => null, 'until' => null, 'by' => null, 'test' => false, 'given_by_id' => null, 'note' => null, 'cancelled_at' => null, 'cancelled_by_id' => null];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'paid_at' => 'datetime', 'until' => 'datetime', 'test' => 'boolean'];
+        return ['amount' => 'integer', 'paid_at' => 'datetime', 'until' => 'datetime', 'test' => 'boolean', 'cancelled_at' => 'datetime'];
     }
 
     public function user(): BelongsTo
@@ -46,9 +46,20 @@ class BookOrder extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function scopePaid(Builder $query): void
     {
         $query->whereNotNull('paid_at');
+    }
+
+    /** What is income: paid with real money, and not given back. The method counts() says the same about one payment. */
+    public function scopeCounted(Builder $query): void
+    {
+        $query->whereNotNull('paid_at')->where('test', false)->whereNull('cancelled_at');
     }
 
     /** @return array<string, string> */
@@ -132,6 +143,28 @@ class BookOrder extends Model
         }
 
         return true;
+    }
+
+    public function cancel(User $by): void
+    {
+        $this->update(['cancelled_at' => now(), 'cancelled_by_id' => $by->id, 'until' => now()]);
+    }
+
+    /** Takes a cancelling back. The book is open again for the rest of its days. */
+    public function restore(): void
+    {
+        $this->update(['cancelled_at' => null, 'cancelled_by_id' => null, 'until' => $this->paid_at->addDays((int) config('family.book.days'))]);
+    }
+
+    public function counts(): bool
+    {
+        return $this->paid_at && ! $this->test && ! $this->cancelled_at;
+    }
+
+    /** How the money came in. */
+    public function way(): string
+    {
+        return $this->by === self::HAND ? __('Written by :name', ['name' => $this->givenBy?->name ?? __('Someone who left')]) : 'Paystack';
     }
 
     public function isOpen(): bool
