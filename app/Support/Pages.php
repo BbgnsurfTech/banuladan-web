@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Models\User;
 
-/** The pages for members that are switched on, for the menu of the site and for the bars and screens of the installed app. */
+/** The pages for members that are switched on, for the menu of the site and for the bars and screens on a phone. */
 class Pages
 {
     /** @return array<string, string> the words on the link, by the name of the route */
@@ -55,7 +55,7 @@ class Pages
     }
 
     /**
-     * The bar at the bottom of the installed app.
+     * The bar at the bottom on a phone.
      *
      * @return array<string, array{string, bool}> the words and whether the reader is there, by the name of the route
      */
@@ -68,7 +68,7 @@ class Pages
         return $tabs + ['more' => [__('More'), ! in_array(true, array_column($tabs, 1), true)]];
     }
 
-    /** Where the arrow in the installed app goes when there is no page to go back to. */
+    /** Where the arrow at the top on a phone goes when there is no page to go back to. */
     public static function up(): string
     {
         $name = (string) request()->route()?->getName();

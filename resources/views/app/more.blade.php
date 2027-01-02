@@ -20,6 +20,7 @@
         <x-languages class="mt-2" />
     </section>
     <ul class="rows">
+        <li x-data="installer" x-show="phone" x-cloak><button type="button" class="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-2 text-start hover:bg-tint active:bg-tint" @click="$dispatch('install-help')"><span class="grid size-9 flex-none place-items-center rounded-xl bg-tint text-link"><x-icon name="share" class="size-5!" /></span>{{ __('Install the app') }}</button></li>
         @if (App\Models\Credit::linkedFor($user)) <x-app-row :href="route('credits')" icon="credits">{{ __('Credits') }}</x-app-row> @endif
         <x-app-row :href="route('how-to')" icon="how-to">{{ __('How to') }}</x-app-row>
         <x-app-row :href="route('privacy')" icon="privacy">{{ __('Your privacy') }}</x-app-row>
