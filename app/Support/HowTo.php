@@ -424,7 +424,7 @@ class HowTo
                 __('Write who told you and press {Send the names to a custodian}. Nothing enters the tree before they agree.'),
             ], 'note' => __('The list goes to an AI service outside this site, so leave out phone numbers and addresses. When a name or number is on the list twice, ask the family before you add it twice.')],
             'ask' => ['title' => __('Ask a question about the family'), 'page' => 'ask', 'steps' => [
-                __('Open {Ask :helper} and type your question in Hausa, English or Ajami. If the page shows {Speak}, you can also say it. Add the name of the father, so that the right person is found.'),
+                __('Open {Ask :helper} and type your question in Hausa, English or Ajami. If the page shows {Speak}, you can also say it. Add the name of the father, so that the right person is found.').(config('family.ask_button') ? ' '.__('The round button with the face of :helper in the corner of a page opens the same chat there.', ['helper' => Assistant::name()]) : ''),
                 __('If you spoke, press {I have finished} and check the words, above all the names. Then press the arrow. The page shows what it is looking up, and then the answer appears.'),
                 __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
             ], 'note' => __('You can go on asking about the same people. :helper is an AI and can be wrong, so ask an elder about anything important.', ['helper' => Assistant::name()])],

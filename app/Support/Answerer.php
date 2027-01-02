@@ -22,6 +22,12 @@ class Answerer
         return config('family.ask') && Assistant::ready();
     }
 
+    /** Whether the round button that opens the chat stands on this page for this reader. The page Ask is the chat itself. */
+    public static function beside(?User $user): bool
+    {
+        return config('family.ask_button') && self::open() && $user?->isMember() && ! request()->routeIs('ask');
+    }
+
     /** Counts one use of the AI by this member. False when it was the last one for today already. */
     public static function spend(User $user): bool
     {
