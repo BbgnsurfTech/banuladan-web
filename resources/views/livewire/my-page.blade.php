@@ -173,6 +173,8 @@
         @endif
     </section>
 
+    @if (App\Support\Push::on()) <livewire:phone-notes /> @endif
+
     @if (config('family.weekly'))
         <section class="card">
             <h2>{{ __('Weekly email') }}</h2>

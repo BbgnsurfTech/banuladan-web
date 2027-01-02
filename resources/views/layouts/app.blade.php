@@ -1,6 +1,6 @@
 @php($locales = config('family.locales'))
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $locales[app()->getLocale()]['dir'] ?? 'ltr' }}">
+<html class="app" lang="{{ app()->getLocale() }}" dir="{{ $locales[app()->getLocale()]['dir'] ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,17 +16,19 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    @if (request()->routeIs('home') && ! request()->query()) <meta name="app-start" content="{{ route('start', absolute: false) }}"> @endif
-    {{-- Opened from the picture on a phone's screen, the site looks like an app: see "app:" in the views and "The installed app" in resources/css/app.css. --}}
+    @if (request()->routeIs('home') && ! request()->query()) <meta name="app-start" content="{{ route('start', absolute: false) }}" @if (auth()->user()?->isMember()) data-member @endif> @endif
+    {{-- On a phone the site looks like an app, in the browser and when installed: see "app:" in the views and "On a phone" in resources/css/app.css.
+         The installed app starts at its home, and so does a member in the browser of a phone. resources/js/app.js does the same for links. --}}
     <script>
-        if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
-            document.documentElement.classList.add('app');
+        (() => {
             const start = document.querySelector('meta[name=app-start]');
-            if (start) location.replace(start.content);
-        }
+            const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+            if (start && (installed || ('member' in start.dataset && matchMedia('(max-width: 63.99rem)').matches))) location.replace(start.content);
+        })();
     </script>
     <meta name="site-version" content="{{ substr(md5(App\Support\Updates::installed()['version'].Illuminate\Support\Facades\Vite::manifestHash()), 0, 10) }}">
     <meta name="phone-worker" content="{{ route('phone.worker', absolute: false) }}">
+    @if (App\Support\Push::on() && auth()->user()?->isMember() && App\Models\Device::here(auth()->user())) <meta name="phone-notes" content="{{ App\Support\Push::key() }}"> @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -122,7 +124,7 @@
     <x-install />
     @if (auth()->user()?->isMember() && ! request()->routeIs('me')) <livewire:question /> @endif
     <main id="page" tabindex="-1" class="outline-none flex flex-1 flex-col *:w-full">{{ $slot }}</main>
-    <footer class="bg-deep text-white app:hidden"><div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><div class="flex flex-wrap gap-x-6">@if (App\Models\Credit::linkedFor(auth()->user()))<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('credits') }}">{{ __('Credits') }}</a>@endif<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></div></footer>
+    <footer @class(['bg-deep text-white', 'app:hidden' => $member])>@if (! $member && request()->routeIs('home', 'privacy', 'credits'))<div class="px-4 pt-4 text-ink lg:hidden"><x-languages class="mx-auto max-w-sm" /></div>@endif<div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 px-4 py-3 text-sm"><p class="py-2">{{ __('The :family family record. Names and details are for members only.', ['family' => config('family.name')]) }}</p><div class="flex flex-wrap gap-x-6">@if (App\Models\Credit::linkedFor(auth()->user()))<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('credits') }}">{{ __('Credits') }}</a>@endif<a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy') }}">{{ __('Your privacy') }}</a></div></div></footer>
     @if (auth()->user()?->isMember() && ! request()->routeIs('ask')) <x-app-tabs :$fresh /> @endif
     @livewireScripts
 </body>

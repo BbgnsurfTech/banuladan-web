@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Parts;
 use App\Livewire\EditVoice;
 use App\Livewire\ShowVoice;
 use App\Livewire\VoiceList;
@@ -201,7 +201,7 @@ class VoicesTest extends TestCase
     public function test_an_administrator_switches_it_off(): void
     {
         $recording = $this->recording();
-        Livewire::actingAs(User::factory()->create(['role' => Role::Admin]))->test(Site::class)->assertSet('voices_size', '30')->set('voices_size', '50')->set('voices', false)->call('save')->assertHasNoErrors();
+        Livewire::actingAs(User::factory()->create(['role' => Role::Admin]))->test(Parts::class)->assertSet('voices_size', '30')->set('voices_size', '50')->set('voices', false)->call('save')->assertHasNoErrors();
         $this->assertSame([false, 50], [config('family.voices'), config('family.voices_size')]);
         $this->actingAs($this->writer);
         foreach (['/voices', '/voices/new', "/voices/$recording->id", "/voices/$recording->id/play"] as $url) {

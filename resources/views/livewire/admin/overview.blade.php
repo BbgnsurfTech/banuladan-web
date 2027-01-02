@@ -13,17 +13,19 @@
         @endforeach
     </ul>
     <h2 class="mt-12">{{ __('What you can do') }}</h2>
-    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
-        @foreach ([
+    @php($about = [
             'admin.analytics' => [__('Analytics'), __('Charts of the family and of the use of the site, to save as PDF or Excel.')],
             'admin.access' => [__('Access and custodians'), __('Invite custodians, choose their house, and switch access on or off.')],
-            'admin.site' => [__('Site settings'), __('The name of the site, its first language, who may join, and the family market.')],
+            'admin.site' => [__('Name and language'), __('The name of the site, its first language, the time zone and the country code.')],
+            'admin.joining' => [__('Joining and privacy'), __('Who may join, who must use two-step sign-in, and who answers questions about privacy.')],
+            'admin.parts' => [__('Parts of the site'), __('Switch the market, family life, voices and other parts on or off.')],
+            'admin.words' => [__('Words for relatives'), __('What the family calls an uncle, an aunt and other relatives.')],
             'admin.front-page' => [__('Front page'), __('The title and the story that visitors read, in each language.')],
             'admin.books' => [__('Paid family books'), __('What a book costs, the Paystack account, and who has paid.')],
             'admin.history' => [__('History in the book'), __('The history that opens every family book, in each language.')],
             'admin.credits' => [__('Credits'), __('Thank those who helped, in the order you choose.')],
             'admin.email' => [__('Email'), __('The mailbox that invitations and other emails are sent from.')],
-            'admin.notifications' => [__('Notifications'), __('Which emails go out, and to whom.')],
+            'admin.notifications' => [__('Notifications'), __('Which emails and phone notifications go out, and to whom.')],
             'admin.ai' => [__('AI help'), __('Your own key for the AI service.')],
             'admin.list' => [__('Import a family list'), __('Check a list and add the new names to the record.')],
             'admin.questions' => [__('Questions about the record'), __('Bring in a list of questions for those who know the history.')],
@@ -32,13 +34,18 @@
             'admin.backups' => [__('Backups'), __('Copy the whole record, download it, or put an older copy back.')],
             'admin.updates' => [__('Updates'), __('Look for a new version and install it with one button.')],
             'how-to' => [__('How to'), __('Short steps for the work you do on this site.')],
-        ] as $page => [$name, $text])
-            <li><a href="{{ route($page) }}" class="card block h-full hover:border-frame hover:bg-tint">
-                <span class="block text-lg font-semibold">{{ $name }}</span><span class="block text-soft">{{ $text }}</span>
-                @isset($state[$page]) <span class="mt-2 block text-sm font-semibold text-teal"><bdi>{{ $state[$page] }}</bdi></span> @endisset
-            </a></li>
-        @endforeach
-    </ul>
+    ])
+    @foreach ([['analytics', ['admin.analytics' => '']], ...App\Support\AdminPages::groups(), ['how-to', ['how-to' => '']]] as $group => [$icon, $inside])
+        @if (is_string($group)) <h3 class="mt-8 flex items-center gap-2 text-lg font-semibold"><x-icon :name="$icon" class="size-5! text-link" />{{ $group }}</h3> @endif
+        <ul @class(['grid gap-4 sm:grid-cols-2', 'mt-3' => is_string($group), 'mt-8' => ! is_string($group)])>
+            @foreach ($inside as $page => $text)
+                <li><a href="{{ route($page) }}" class="card block h-full hover:border-frame hover:bg-tint">
+                    <span class="block text-lg font-semibold">{{ $about[$page][0] }}</span><span class="block text-soft">{{ $about[$page][1] }}</span>
+                    @isset($state[$page]) <span class="mt-2 block text-sm font-semibold text-link"><bdi>{{ $state[$page] }}</bdi></span> @endisset
+                </a></li>
+            @endforeach
+        </ul>
+    @endforeach
     @if ($changes->isNotEmpty())
         <h2 class="mt-12">{{ __('Latest changes in the record') }}</h2>
         <ul class="mt-3 divide-y divide-line">

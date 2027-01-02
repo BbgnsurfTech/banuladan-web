@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Words;
 use App\Livewire\FamilyTree;
 use App\Livewire\Related;
 use App\Models\Marriage;
@@ -145,7 +145,7 @@ class KinshipTest extends TestCase
     {
         $admin = User::factory()->create();
         $admin->forceFill(['role' => 'admin', 'approved_at' => now()])->save();
-        Livewire::actingAs($admin)->test(Site::class)->assertSet('words.fathers_brother', 'Baba')
+        Livewire::actingAs($admin)->test(Words::class)->assertSet('words.fathers_brother', 'Baba')
             ->set('words.fathers_brother', ' Baffa ')->set('words.grandparent', '')->set('words.unknown', 'x')->call('save')->assertHasNoErrors();
         $this->assertArrayNotHasKey('unknown', config('family.words'));
         $this->assertSame('uncle (Baffa)', app(Kinship::class)->term($this->p['Tanko']->id, $this->p['Bala']->id));

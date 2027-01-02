@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Enums\Note;
 use App\Enums\Role;
 use App\Models\Person;
 use App\Models\User;
@@ -23,6 +24,6 @@ trait TellsCustodians
             'lines' => [__('A relative suggested a correction in the family record.')],
             'button' => __('Open the requests'),
             'url' => route('requests'),
-        ]);
+        ], [Note::Work, fn () => __('A correction to look at')]);
     }
 }

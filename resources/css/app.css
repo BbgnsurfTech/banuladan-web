@@ -10,7 +10,7 @@
 
 @source '../**/*.blade.php';
 
-/* Opened from the picture on a phone's screen. The class is set in resources/views/layouts/app.blade.php. */
+/* On a phone, in the browser and when installed. The class stands on <html> in resources/views/layouts/app.blade.php. */
 @custom-variant app { @media (width < 64rem) { .app & { @slot; } } }
 
 @theme {
@@ -80,6 +80,10 @@
     .menu-page[aria-expanded='true']:not([aria-current]) { @apply nav:bg-white/15; }
     .menu-title { @apply px-3 pt-3 pb-1 text-sm font-semibold text-soft nav:pt-2; }
     .menu-panel { @apply nav:absolute nav:top-full nav:mt-3 nav:hidden nav:rounded-xl nav:border nav:border-line nav:bg-page nav:p-2 nav:text-ink nav:shadow-2xl nav:data-[open=true]:block; }
+    /* The menu beside the pages of the administration. */
+    .admin-menu { @apply lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto; }
+    .admin-menu a[aria-current] { @apply bg-teal text-white; }
+    .admin-menu a[aria-current] > svg { @apply text-white; }
     /* The middle of the page: the site is working, it worked, or it did not. */
     .teller-card { @apply fixed top-1/2 right-auto bottom-auto left-1/2 flex w-[min(24rem,calc(100vw-2rem))] -translate-1/2 flex-col items-center gap-3 rounded-2xl border-t-[6px] border-clay bg-page p-6 text-center text-ink shadow-2xl; }
     dialog.teller-card:not([open]) { display: none; }
@@ -244,7 +248,7 @@
     .kin .latin, [dir='rtl'] .kin .latin { text-align: center; }
 }
 
-/* The installed app: the same pages, drawn like the screens of an app. */
+/* On a phone: the same pages, drawn like the screens of an app. */
 @layer components {
     .app-tabs { @apply fixed inset-x-0 bottom-0 z-30 h-[calc(4.25rem+env(safe-area-inset-bottom))] items-start border-t border-line bg-page/90 px-1 pt-1.5 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg; }
     .app-tabs a { @apply flex min-w-0 flex-1 flex-col items-center gap-0.5 text-soft; -webkit-tap-highlight-color: transparent; }

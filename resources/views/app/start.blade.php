@@ -23,6 +23,8 @@
         <p class="note">{{ __('Your account is not joined to a name in the record.') }} <a class="link" href="{{ route('me') }}">{{ __('My page') }}</a></p>
     @endunless
 
+    <x-notes-offer />
+
     @if ($waiting)
         <a href="{{ route('requests') }}" class="card flex items-center gap-3 py-3! active:bg-tint">
             <span class="grid size-11 flex-none place-items-center rounded-2xl bg-hot text-white"><x-icon name="requests" /></span>
