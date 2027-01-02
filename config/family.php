@@ -50,6 +50,9 @@ return [
     // Whether members can suggest what this site should do, by typing or speaking, and see the suggestions of others.
     'ideas' => true,
 
+    // Whether visitors without an account can read the page Credits, with the names on it. Otherwise only members can.
+    'credits_open' => true,
+
     // Whether the site keeps the book of a support fund. Off until the elders of the family agree. It records, it moves no money.
     'fund' => false,
     'currency' => '₦',

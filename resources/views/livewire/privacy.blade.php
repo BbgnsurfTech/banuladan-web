@@ -22,10 +22,11 @@
         <section class="card">
             <h2>{{ __('Who sees it') }}</h2>
             <ul>
-                <li>{{ __('Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page.') }}</li>
+                <li>{{ config('family.credits_open') ? __('Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page, and the names on the page Credits.') : __('Only relatives who were let in can read the record. Visitors see only the names of forefathers that stand on the front page.') }}</li>
                 @if (config('family.joining') && config('family.choosing')) <li>{{ __('Someone who asks to join can look for their own name first. They see names only, no details.') }}</li> @endif
                 <li>{{ __('You choose who sees each part of your own page. Your contact details start as "Only me".') }}</li>
                 @if (config('family.employment')) <li>{{ __('Whether you have work is seen by the custodians of your house, the elders and the administrators. Nobody else sees it unless you share it on My page.') }}</li> @endif
+                <li>{{ config('family.credits_open') ? __('The page Credits thanks those who helped, by name. Everybody can read it, also without an account. You can ask to be left out.') : __('The page Credits thanks those who helped, by name. Every member can read it. You can ask to be left out.') }}</li>
                 @if (config('family.ideas')) <li>{{ __('Members read your suggestions for the site, with your name unless you leave it out. What you speak there becomes text, and the sound is not kept on this site.') }}</li> @endif
                 @if (config('family.opportunities') && config('family.directory')) <li>{{ __('When a relative guides another, only the two of them read what they write to each other there.') }}</li> @endif
                 @if (config('family.fund')) <li>{{ __('The support fund shows members totals only. Who was helped is read by that person, the elders and the administrators.') }}</li> @endif
