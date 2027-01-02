@@ -12,6 +12,8 @@ use App\Models\RecordQuestion;
 use App\Models\User;
 use App\Support\Assistant;
 use App\Support\Backup;
+use App\Support\History;
+use App\Support\Paystack;
 use App\Support\Updates;
 use Livewire\Component;
 
@@ -37,11 +39,14 @@ class Overview extends Component
                 'admin.email' => in_array(config('mail.default'), ['log', 'array'], true) ? __('The site cannot send email yet, so invitations and lost passwords do not arrive.') : null,
                 'admin.backups' => ! $last || $last['made_at']->lessThan(now()->subDays(30)) ? __('There is no backup from the last month.') : null,
                 'records' => config('family.office') && ($count = RecordQuestion::whereNull('settled_at')->whereHas('answers')->count()) ? __('Questions about the record with an answer, to settle: :count', ['count' => $count]) : null,
+                'admin.history' => History::exists() ? null : __('The family book has no history in front yet. Bring it in.'),
+                'admin.books' => Paystack::ready() ? null : __('Nobody can pay for a family book yet. Connect Paystack.'),
                 'admin.updates' => Updates::available() ? __('A new version of the site is ready.') : null,
             ]),
             'state' => [
                 'admin.backups' => $last ? __('Last backup: :when', ['when' => $last['made_at']->locale('en')->timezone(config('family.timezone'))->format('j M Y, H:i')]) : null,
                 'admin.updates' => __('Version :version', ['version' => Updates::installed()['version']]),
+                'admin.books' => Paystack::ready() ? (Paystack::testing() ? __('Test key') : __('Connected')) : __('Not connected'),
                 'admin.ai' => Assistant::ready() ? __('Connected') : __('Not connected'),
             ],
             'changes' => Change::with('subject')->whereNotNull('user_id')->latest('id')->limit(8)->get(),

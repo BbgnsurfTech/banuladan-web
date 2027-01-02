@@ -230,9 +230,11 @@ const [, , site, language, folder] = process.argv;
     await page.locator('main input[wire\\:model=agreed]').check();
     await shot(page, 'voices-4', [[4, 'label[for=consent]', '#audience', has(page, 'main label', '[wire\\:model=agreed]')], [4, page.locator('main form button.button').last()]]);
 
-    await go(page, '/branches/2');
-    const book = has(page, 'main section.card', 'a[href*="/book"]');
-    await shot(page, 'book-2', [[2, book.locator('a').first(), book.locator('a').last()]], [book]);
+    await go(page, '/branches/6');
+    await shot(page, 'book-2', [[2, '#book form .button']], ['#book']);
+    await go(page, '/books');
+    const bought = has(page, 'main .card', 'a[href*="/book"]');
+    await shot(page, 'book-3', [[3, bought.locator('a').first(), bought.locator('a').last()]], [bought]);
     await go(page, '/me');
     const weekly = has(page, 'main section.card', 'button[wire\\:click=switchWeekly]');
     await shot(page, 'weekly-2', [[2, weekly.locator('button')]], [weekly]);
@@ -339,6 +341,12 @@ const [, , site, language, folder] = process.argv;
     await page.locator('main section[role=status]').waitFor();
     await shot(page, 'list-3', [[2, 'main section[role=status] h2', 'main section[role=status] p'], [3, 'main section[role=status] .button']], ['main section[role=status]']);
 
+    await go(page, '/admin/books');
+    const [prices, key] = [page.locator('form.panel').first(), page.locator('form.panel').nth(1)];
+    await shot(page, 'paid-books-1', [[1, prices.locator('input').first(), prices.locator('input').last(), prices.locator('.button')]], [prices]);
+    await shot(page, 'paid-books-2', [[2, '#key', key.locator('.button')]], [key]);
+    await go(page, '/admin/history');
+    await shot(page, 'history-1', [[1, '#file', page.locator('main form.card .button')]], ['main form.card']);
     await go(page, '/admin/email');
     await page.fill('#address', 'family@example.com');
     await page.fill('#host', 'mail.example.com');

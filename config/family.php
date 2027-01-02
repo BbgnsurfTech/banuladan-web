@@ -48,6 +48,12 @@ return [
     'fund' => false,
     'currency' => '₦',
 
+    // What a family book costs, by how much of the family is in it, and for how many days it can be downloaded after paying. 0 is free.
+    'book' => ['whole' => 1000, 'branch' => 500, 'house' => 500, 'days' => 30],
+
+    // The account where the payments arrive. The key is typed on the page "Paid family books" and stored encrypted.
+    'paystack' => ['key' => null, 'currency' => 'NGN'],
+
     // Whether the tree and the pages of people show who belongs to the family through their mother.
     'through' => true,
 

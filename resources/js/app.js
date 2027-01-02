@@ -141,6 +141,7 @@ document.addEventListener('alpine:init', () => {
             const watching = teller;
             teller = this;
             if (words.next && !back) this.tell(words.next, true);
+            if (words.trouble && !back) this.tell(words.trouble, false);
             if (!watching) this.watch();
         },
         watch() {

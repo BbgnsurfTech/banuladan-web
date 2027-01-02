@@ -1,6 +1,7 @@
 @use('App\Support\Report\Pdf')
 @php($start = $rtl ? 'right' : 'left')
 @php($end = $rtl ? 'left' : 'right')
+@php($plain = $size)
 @php($size = $rtl ? $size * 1.2 : $size)
 @php($text = fn (string $words) => Pdf::text($words, $rtl))
 @php($number = fn (string $number) => '<span style="font-family: notosans; font-size: '.round($size * .85, 1).'pt; color: #4b6463">'.$number.'&#8206;</span>')
@@ -28,7 +29,19 @@
     <div class="soft">{{ now()->timezone(config('family.timezone'))->format('d/m/Y') }}</div>
     <div style="margin: 22mm 12mm 0; padding: 4mm; background: #e3f1ef">{{ __('This book is for the family only. It names living people, so please do not post it in public.') }}</div>
 </div>
-<pagebreak />
+@foreach ($history as $page)
+    @php($words = fn (string $words) => Pdf::text($words, $page['rtl']))
+    @php($letters = $page['rtl'] ? $plain * 1.2 : $plain)
+    <!-- part --><pagebreak />
+    <div dir="{{ $page['rtl'] ? 'rtl' : 'ltr' }}" style="font-family: {{ $page['rtl'] ? 'familyajami' : 'notosans' }}; font-size: {{ $letters }}pt; text-align: {{ $page['rtl'] ? 'right' : 'left' }}; line-height: 1.5">
+        @if ($page['title']) <div style="font-size: {{ round($letters * 1.7, 1) }}pt; color: #084f4f; font-weight: bold; line-height: 1.25">{!! $words($page['title']) !!}</div> @endif
+        @if ($page['note']) <div class="soft" style="margin: 1mm 0 5mm">{!! $words($page['note']) !!}</div> @endif
+        @foreach ($page['blocks'] as [$kind, $lines])
+            <div style="{{ ['heading' => 'margin: 6mm 0 2mm; font-size: '.round($letters * 1.2, 1).'pt; font-weight: bold; color: #084f4f; page-break-after: avoid', 'middle' => 'margin: 3mm 0; text-align: center; page-break-inside: avoid', 'text' => 'margin: 0 0 3mm'][$kind] }}">{!! implode('<br>', array_map($words, $lines)) !!}</div>
+        @endforeach
+    </div>
+@endforeach
+<!-- part --><pagebreak />
 <h2>{{ __('How to read this book') }}</h2>
 <p>{{ __('Everyone has a number. The third child of the second child has the number 2.3. A name in bold has children, and you find them further on under the same number.') }}</p>
 <h2 style="margin-top: 8mm">{{ __('The families') }}</h2>

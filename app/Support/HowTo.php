@@ -215,6 +215,16 @@ class HowTo
                 __('Find them in {Access and custodians} and press {Switch off their two-step sign-in}. Their password is then enough, and they can switch it on with the new phone.'),
                 __('Under {Site settings} you can say who must use two-step sign-in. Switch it on for your own account first.'),
             ], 'note' => __('If you are the only administrator and lost your phone and your codes, open the terminal in cPanel, go to the folder of the site and type: php artisan family:two-step-off your@email')],
+            'paid-books' => ['title' => __('Let members pay for a family book'), 'page' => 'admin.books', 'steps' => [
+                __('Open {Paid family books}. Write what a book costs and for how many days it can be downloaded, and press {Save}.'),
+                __('Copy the secret key from your account at Paystack, write it under {The Paystack account} and press {Test and save}.'),
+                __('With a test key only administrators can pay, and no money moves. Pay for one book to try it, and then save the live key.'),
+                __('Did someone pay in cash? Press {Write down a payment by hand}, fill it in, and press {Open the book for them}.'),
+            ], 'note' => __('The money goes straight to the account at Paystack. The site only knows that it was paid.')],
+            'history' => ['title' => __('Put the history in front of the family book'), 'page' => 'admin.history', 'steps' => [
+                __('Open {History in the book}, choose the file and press {Bring it in}.'),
+                __('Choose each language in turn and read the text. You can change it, and then press {Save}.'),
+            ], 'note' => __('The text names real people, so it is kept on your site only and never in the public code.')],
             'email' => ['title' => __('Set up the email of the site'), 'page' => 'admin.email', 'steps' => [
                 __('In cPanel, open Email Accounts and create a mailbox for the site.'),
                 __('Press Connect Devices beside it, and copy the outgoing server, the port and the user name.'),
@@ -343,7 +353,8 @@ class HowTo
             ]],
             'book' => ['title' => __('Print a family book'), 'page' => 'branches', 'steps' => [
                 __('Open the branch or house. The whole family in one book is at the bottom of {Branches}.'),
-                __('Under {Family book}, press {Download the PDF}, or {In large letters} for an elder.'),
+                __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
+                __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [

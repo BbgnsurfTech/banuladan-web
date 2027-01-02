@@ -7,6 +7,7 @@ use App\Livewire\Concerns\Tells;
 use App\Models\Person;
 use App\Models\PrivacyRequest;
 use App\Support\Assistant;
+use App\Support\Paystack;
 use Livewire\Component;
 
 /** Open to everybody: what is kept about people, and a way to ask for something to be hidden or taken out. */
@@ -67,6 +68,7 @@ class Privacy extends Component
             'member' => $this->member(),
             'wishes' => PrivacyRequest::wishes(),
             'ai' => Assistant::ready(),
+            'pays' => Paystack::ready(),
             'mine' => auth()->check() ? PrivacyRequest::where('user_id', auth()->id())->with('person')->latest('id')->get() : collect(),
         ])->title(__('Your privacy'));
     }

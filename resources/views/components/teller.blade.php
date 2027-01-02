@@ -2,6 +2,7 @@
 @php($next = session('told') ?? (session('status') === 'password-updated' ? __('Your password was changed.') : null))
 <div x-data="teller(@js([
         'next' => $next,
+        'trouble' => session('trouble'),
         'debug' => (bool) config('app.debug'),
         'offline' => __('There is no answer from the site. Check your internet connection, then look whether it was saved before you try again.'),
         'broken' => __('Something went wrong on the site. Look whether it was saved before you try again. If it happens again, tell an administrator.'),

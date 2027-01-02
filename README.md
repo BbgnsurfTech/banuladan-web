@@ -146,7 +146,9 @@ The voices of the elders (`/voices`) are `Recording` rows with a sound file in p
 
 The AI helps in the directory of skills in two ways (`SkillHelp`): it turns a need into words that the site looks up, and what a member tells into entries that the member checks. It is never told about any member.
 
-A house can be downloaded as a book to print (`/branches/{record}/book`, `App\Support\Report\Book`). It numbers everyone from the head of the house down. It holds names only, and a hidden name stays hidden in it for every reader, because paper gets passed on.
+A house can be downloaded as a book to print (`/branches/{record}/book`, `App\Support\Report\Book`). It numbers everyone from the head of the house down. It holds names only, and a hidden name stays hidden in it for every reader, because paper gets passed on. After the cover comes the history of the family in every language that has a text (`App\Support\History`). That text names real people, so an administrator brings it in at `/admin/history` and it stays in private storage.
+
+A book opens once it is paid (`BookOrder`). The prices for the whole family, a branch and a house are set at `/admin/books`, and 0 makes a book free. `App\Support\Paystack` starts the payment and asks Paystack whether it was paid: when the payer comes back, when Paystack calls `/paystack`, and when the payer opens `/books`. What that call says is never believed by itself. With a test key only administrators can pay. An administrator can also write down a payment that came in another way.
 
 Members share jobs, scholarships and training at `/opportunities` (`Opening`), which leave the list after their last day. At `/opportunities/guides` a member asks someone who offers advice in the skills directory to guide them (`Guidance`). Only the two of them can read it on the site.
 

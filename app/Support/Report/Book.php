@@ -5,6 +5,7 @@ namespace App\Support\Report;
 use App\Enums\LivingStatus;
 use App\Models\NameSpelling;
 use App\Models\Person;
+use App\Support\History;
 use App\Support\Kinship;
 use Illuminate\Support\Str;
 
@@ -29,7 +30,7 @@ class Book
         $book = new self(app(Kinship::class), $head);
         $title = __('The house of :name', ['name' => $book->name($head)]);
         $pdf = Pdf::paper($title);
-        $data = $book->contents() + ['title' => $title, 'rtl' => $pdf->directionality === 'rtl', 'size' => $large ? 14 : 10];
+        $data = $book->contents() + ['history' => History::pages(), 'title' => $title, 'rtl' => $pdf->directionality === 'rtl', 'size' => $large ? 14 : 10];
         $html = view('report.book', $data)->render();
         // In parts, because the library refuses a very long text at once.
         foreach (explode('<!-- part -->', $html) as $part) {

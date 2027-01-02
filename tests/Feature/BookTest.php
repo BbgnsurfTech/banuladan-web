@@ -3,13 +3,24 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Livewire\Admin\Books;
+use App\Livewire\Admin\HistoryEditor;
+use App\Models\BookOrder;
 use App\Models\Marriage;
 use App\Models\ParentLink;
 use App\Models\Person;
 use App\Models\User;
+use App\Notifications\FamilyMail;
+use App\Support\History;
 use App\Support\Kinship;
 use App\Support\Report\Book;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class BookTest extends TestCase
@@ -56,6 +67,7 @@ class BookTest extends TestCase
         // Even for an administrator, who sees the name on the site.
         $this->assertStringNotContainsString('Sirri', json_encode($book));
 
+        config(['family.book.house' => 0, 'family.book.branch' => 0, 'family.book.whole' => 0]);
         foreach (['en', 'ha-Arab'] as $locale) {
             $user->update(['locale' => $locale]);
             $file = $this->get('/branches/2/book?large=1')->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
@@ -65,5 +77,149 @@ class BookTest extends TestCase
         $this->get('/branches/6/book')->assertNotFound();
         auth()->logout();
         $this->get('/branches/2/book')->assertRedirect('/login');
+    }
+
+    /** @return array{User, Person, Person, Person} a member, the forefather, a branch and a house inside it */
+    private function family(): array
+    {
+        $this->withoutVite();
+        Storage::fake('local');
+        $old = $this->person(1, 'Audu', 'm');
+        $wife = $this->person(2, 'Asabe', 'f');
+        $branch = $this->person(3, 'Musa', 'm', $old, $wife);
+        $this->person(4, 'Bala', 'm', $old, $wife);
+        $house = $this->person(5, 'Ladi', 'f', $branch);
+        $this->person(6, 'Kande', 'f', $house);
+        Storage::disk('local')->put('front-page.json', json_encode(['founder' => 1]));
+        config(['family.book.whole' => 1000, 'family.book.branch' => 700, 'family.book.house' => 500, 'family.paystack.key' => 'sk_live_abc']);
+
+        return [User::factory()->create(['email' => 'reader@example.com']), $old, $branch, $house];
+    }
+
+    /** What the pretend Paystack says about every payment it is asked about. */
+    private array $payment = [];
+
+    private function paystack(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response(['status' => true, 'data' => ['authorization_url' => 'https://checkout.paystack.com/abc']]),
+            'api.paystack.co/transaction/verify/*' => fn ($request) => Http::response(['status' => true, 'data' => $this->payment + ['status' => 'success', 'domain' => 'live', 'currency' => 'NGN', 'amount' => 50000, 'reference' => basename($request->url())]]),
+        ]);
+    }
+
+    public function test_a_book_costs_by_how_much_of_the_family_is_in_it(): void
+    {
+        [, $old, $branch, $house] = $this->family();
+        $this->assertSame([1000, 1000, 700, 500], array_map(BookOrder::price(...), [$old, Person::where('record_no', 2)->first(), $branch, $house]));
+        // The same book through the spouse is not cheaper.
+        $wife = $this->person(7, 'Zulai', 'f');
+        Marriage::between($branch, $wife);
+        app(Kinship::class)->forget();
+        $this->assertSame(700, BookOrder::price($wife));
+    }
+
+    public function test_a_book_opens_for_the_payer_only_once_paystack_says_it_is_paid(): void
+    {
+        Notification::fake();
+        [$user, , $branch, $house] = $this->family();
+        $this->paystack();
+        $this->actingAs($user)->get('/branches/5')->assertSee('₦500')->assertSee('Pay and download')->assertDontSee('Download the PDF');
+        $this->get('/branches/5/book')->assertRedirect()->assertSessionHas('trouble');
+
+        $this->post('/branches/5/book')->assertRedirect('https://checkout.paystack.com/abc');
+        $order = BookOrder::sole();
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), 'initialize') && $request['amount'] === '50000' && $request['currency'] === 'NGN' && $request['email'] === $user->email && $request->hasHeader('Authorization', 'Bearer sk_live_abc'));
+
+        // Too little, another currency, not finished: it stays closed, whatever the address of the page says.
+        foreach ([['amount' => 49900], ['currency' => 'USD'], ['status' => 'abandoned'], ['reference' => 'another']] as $this->payment) {
+            $this->get('/books/paid?reference='.$order->reference)->assertRedirect('/books')->assertSessionHas('trouble');
+            $this->assertNull($order->fresh()->paid_at);
+        }
+        $this->payment = [];
+        $this->get('/books/paid?reference='.$order->reference)->assertRedirect('/books')->assertSessionHas('told');
+        $this->postJson('/paystack', ['event' => 'charge.success', 'data' => ['reference' => $order->reference]])->assertOk();
+        Notification::assertSentToTimes($user, FamilyMail::class, 1);
+        $this->assertFalse($order->fresh()->test);
+
+        $this->get('/branches/5/book')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get('/books')->assertOk()->assertSee($order->reference)->assertSee('Download the PDF');
+        $this->post('/branches/5/book')->assertRedirect('/books');
+        $this->assertSame(1, BookOrder::count(), 'nobody pays twice');
+        $this->get('/branches/3/book')->assertRedirect();
+        // Not for another member, and not for ever.
+        $this->actingAs($other = User::factory()->create())->get('/branches/5/book')->assertRedirect();
+        $this->get('/books/paid?reference='.$order->reference)->assertNotFound();
+        $this->actingAs($user)->travel(31)->days();
+        $this->get('/branches/5/book')->assertRedirect();
+    }
+
+    public function test_paystack_can_report_a_payment_when_the_payer_does_not_come_back(): void
+    {
+        [$user, , , $house] = $this->family();
+        $this->paystack();
+        $order = BookOrder::begin($user, $house);
+        $this->postJson('/paystack', ['data' => ['reference' => 'made-up']])->assertOk();
+        $this->postJson('/paystack', ['data' => ['reference' => ['x']]])->assertOk();
+        $this->postJson('/paystack', ['data' => ['reference' => $order->reference]])->assertOk();
+        $this->assertNotNull($order->fresh()->paid_at);
+
+        $second = BookOrder::begin($user, $house);
+        $this->actingAs($user)->get('/books')->assertOk();
+        $this->assertNotNull($second->fresh()->paid_at, 'the page asks, too');
+    }
+
+    public function test_an_administrator_sets_the_prices_and_the_key_and_opens_a_book_by_hand(): void
+    {
+        [$user, , , $house] = $this->family();
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => Role::Admin])->save();
+        $this->actingAs($user)->get('/admin/books')->assertForbidden();
+        config(['family.paystack.key' => null]);
+        $this->get('/branches/5')->assertSee('Paying on the site is not open yet.')->assertDontSee('Pay and download');
+        $this->post('/branches/5/book')->assertSessionHas('trouble');
+
+        Http::preventStrayRequests();
+        Http::fake(['api.paystack.co/*' => Http::sequence()->push(['status' => false], 401)->push(['status' => false], 400)]);
+        $page = Livewire::actingAs($admin)->test(Books::class)
+            ->set('prices.whole', '2,000')->set('prices.house', '-1')->call('savePrices')->assertHasErrors('prices.house')
+            ->set('prices.house', '600')->call('savePrices')->assertHasNoErrors()
+            ->set('key', 'pk_live_abc')->call('saveKey')->assertHasErrors('key')
+            ->set('key', 'sk_test_abc')->call('saveKey')->assertSet('key', 'sk_test_abc')
+            ->call('saveKey')->assertHasNoErrors()->assertSet('key', '');
+        $this->assertSame([2000, 600, 'sk_test_abc'], [config('family.book.whole'), config('family.book.house'), config('family.paystack.key')]);
+        $this->assertStringNotContainsString('sk_test', (string) DB::table('settings')->where('key', 'family.paystack.key')->value('value'));
+        // With the test key only administrators can pay.
+        $this->actingAs($user)->get('/branches/5')->assertDontSee('Pay and download');
+        $this->post('/branches/5/book')->assertSessionHas('trouble');
+        $this->actingAs($admin)->get('/branches/5')->assertSee('Pay and download');
+
+        $page = Livewire::actingAs($admin)->test(Books::class)->set('email', 'nobody@example.com')->set('person', $house->id)->set('amount', '600')->call('give')->assertHasErrors('email')
+            ->set('email', 'Reader@example.com')->call('give')->assertHasNoErrors()->assertSee($user->name);
+        $this->actingAs($user)->get('/branches/5/book')->assertOk();
+        $page = Livewire::actingAs($admin)->test(Books::class)->call('close', BookOrder::sole()->id)->assertHasNoErrors();
+        $this->actingAs($user)->get('/branches/5/book')->assertRedirect();
+    }
+
+    public function test_every_book_opens_with_the_history_in_each_language_that_has_one(): void
+    {
+        [, $old] = $this->family();
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => Role::Admin])->save();
+        $this->assertSame([], History::pages());
+        $file = fn (array $content) => UploadedFile::fake()->createWithContent('history.json', json_encode($content));
+        Livewire::actingAs($admin)->test(HistoryEditor::class)
+            ->set('file', $file(['fr' => ['text' => 'Non']]))->call('bringIn')->assertSet('problem', 'This is not a file with the history of a family.')
+            ->set('file', $file(['en' => ['title' => 'Our story', 'note' => 'From a book', 'text' => "## How it began\n\nAudu came\nfrom far.\n\n> AUDU\n> SON OF\n> ISA"], 'ha-Arab' => ['text' => 'أَوْدُ']]))->call('bringIn')->assertSet('problem', '')
+            ->set('texts.ha.text', 'Audu ya zo.')->call('save')->assertHasNoErrors();
+
+        $pages = History::pages();
+        $this->assertSame([false, false, true], array_column($pages, 'rtl'));
+        $this->assertSame([['heading', ['How it began']], ['text', ['Audu came', 'from far.']], ['middle', ['AUDU', 'SON OF', 'ISA']]], $pages[0]['blocks']);
+        $html = view('report.book', (new Book(app(Kinship::class), $old))->contents() + ['history' => $pages, 'title' => 'x', 'rtl' => false, 'size' => 10])->render();
+        foreach (['Our story', 'How it began', 'Audu ya zo.', 'أَوْدُ'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        $this->assertLessThan(strpos($html, 'How to read this book'), strpos($html, 'أَوْدُ'));
     }
 }

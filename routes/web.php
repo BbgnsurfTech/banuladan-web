@@ -12,6 +12,7 @@ use App\Http\Middleware\MembersOnly;
 use App\Livewire\AcceptInvitation;
 use App\Livewire\Admin;
 use App\Livewire\Ask;
+use App\Livewire\Books;
 use App\Livewire\Branches;
 use App\Livewire\EditOpening;
 use App\Livewire\EditPost;
@@ -76,6 +77,9 @@ Route::get('/up/version', fn () => response(basename(base_path()))->header('Cont
 // Asked by the updater, from the site itself, once the new files are in place. The token works for one update.
 Route::post('/up/update', [AdminController::class, 'finish'])->withoutMiddleware('web');
 
+// Paystack says here that something was paid.
+Route::post('/paystack', [BookController::class, 'told'])->withoutMiddleware('web')->middleware('throttle:120,1,paystack')->name('paystack');
+
 Route::post('/language/{locale}', function (Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('family.locales')), 404);
     $request->user()?->update(['locale' => $locale]);
@@ -109,7 +113,10 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/tree', FamilyTree::class)->name('tree');
     Route::livewire('/branches', Branches::class)->name('branches');
     Route::livewire('/branches/{person:record_no}', ShowBranch::class)->name('branches.show');
-    Route::get('/branches/{person:record_no}/book', BookController::class)->middleware('throttle:10,60')->name('branches.book');
+    Route::get('/branches/{person:record_no}/book', [BookController::class, 'download'])->middleware('throttle:20,60,book')->name('branches.book');
+    Route::post('/branches/{person:record_no}/book', [BookController::class, 'pay'])->middleware('throttle:10,10,pay')->name('branches.pay');
+    Route::livewire('/books', Books::class)->name('books');
+    Route::get('/books/paid', [BookController::class, 'paid'])->middleware('throttle:30,1,paid')->name('books.paid');
     Route::livewire('/related', Related::class)->name('related');
     Route::livewire('/ask', Ask::class)->name('ask');
     Route::livewire('/records', RecordsOffice::class)->name('records');
@@ -149,6 +156,8 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/access', Admin\Access::class)->name('access');
             Route::livewire('/site', Admin\Site::class)->name('site');
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
+            Route::livewire('/books', Admin\Books::class)->name('books');
+            Route::livewire('/history', Admin\HistoryEditor::class)->name('history');
             Route::livewire('/list', Admin\FamilyList::class)->name('list');
             Route::livewire('/questions', Admin\Questions::class)->name('questions');
             Route::livewire('/men-and-women', Admin\MenAndWomen::class)->name('men-and-women');
