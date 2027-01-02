@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Enums\Audience;
 use App\Enums\Employment;
 use App\Livewire\Concerns\Tells;
 use App\Models\Profile;
@@ -35,7 +34,7 @@ class Question extends Component
 
         return match (true) {
             config('family.employment') && ! $profile?->employment => 'employment',
-            $profile?->picture && $profile->in_book === null && $profile->audience('picture') === Audience::Members => 'book',
+            $profile?->picture && $profile->in_book === null => 'book',
             default => null,
         };
     }

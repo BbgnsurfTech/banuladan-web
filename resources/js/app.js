@@ -671,6 +671,108 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Someone speaks instead of typing. The sound becomes a small WAV, because that is what every AI service takes, and goes up in pieces.
+    window.Alpine.data('dictation', (to, longest, words) => ({
+        state: 'empty', // empty, recording or writing
+        can: Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.OfflineAudioContext),
+        time: 0,
+        wrong: '',
+        destroy() {
+            this.gone = true;
+            this.quiet();
+        },
+        get clock() {
+            const all = Math.floor(this.time);
+            return Math.floor(all / 60) + ':' + String(all % 60).padStart(2, '0');
+        },
+        async record() {
+            this.wrong = '';
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+            } catch (error) {
+                this.wrong = error.name === 'NotFoundError' ? words.none : words.refused;
+                return;
+            }
+            this.stream = stream;
+            if (this.gone) return this.quiet();
+            const parts = [];
+            this.recorder = new MediaRecorder(stream);
+            this.recorder.ondataavailable = ({ data }) => data.size && parts.push(data);
+            this.recorder.onstop = () => {
+                this.quiet();
+                this.write(new Blob(parts));
+            };
+            stream.getAudioTracks()[0].onended = () => this.stop();
+            this.recorder.start();
+            this.time = 0;
+            this.state = 'recording';
+            const began = performance.now();
+            this.ticking = setInterval(() => {
+                this.time = (performance.now() - began) / 1000;
+                if (this.time >= longest) this.stop();
+            }, 250);
+        },
+        stop() {
+            if (this.recorder?.state === 'recording') this.recorder.stop();
+        },
+        cancel() {
+            this.quiet();
+            this.state = 'empty';
+        },
+        quiet() {
+            clearInterval(this.ticking);
+            if (this.recorder?.state === 'recording') {
+                this.recorder.onstop = null;
+                this.recorder.stop();
+            }
+            this.stream?.getTracks().forEach((track) => track.stop());
+        },
+        async write(sound) {
+            this.state = 'writing';
+            try {
+                const wav = await this.wav(sound), token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+                for (let at = 0, tries = 0; at < wav.size;) {
+                    const form = new FormData();
+                    form.append('at', at);
+                    form.append('piece', wav.slice(at, at + 524288), 'piece');
+                    const answer = await fetch(to.replace('TOKEN', token), { method: 'POST', body: form, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': words.csrf } }).catch(() => null);
+                    if (this.gone) return;
+                    if (answer?.ok) {
+                        at = (await answer.json()).at;
+                        tries = 0;
+                    } else if (answer?.status === 422) {
+                        this.wrong = (await answer.json()).problem ?? words.broken;
+                        break;
+                    } else if (++tries > 3) {
+                        throw new Error('not sent');
+                    } else {
+                        await new Promise((go) => setTimeout(go, 1500 * tries));
+                    }
+                }
+                if (!this.wrong) await this.$wire.listen(token);
+            } catch {
+                this.wrong = words.broken;
+            }
+            this.state = 'empty';
+        },
+        // One channel with 16,000 steps a second is enough for speech.
+        async wav(sound) {
+            const rate = 16000, heard = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await sound.arrayBuffer());
+            const length = Math.min(heard.length, (longest + 2) * rate), view = new DataView(new ArrayBuffer(44 + length * 2));
+            const write = (at, text) => [...text].forEach((letter, n) => view.setUint8(at + n, letter.charCodeAt(0)));
+            write(0, 'RIFF'); view.setUint32(4, 36 + length * 2, true); write(8, 'WAVEfmt ');
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+            view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); write(36, 'data'); view.setUint32(40, length * 2, true);
+            const channels = Array.from({ length: heard.numberOfChannels }, (_, n) => heard.getChannelData(n));
+            for (let n = 0; n < length; n++) {
+                const one = Math.max(-1, Math.min(1, channels.reduce((sum, channel) => sum + channel[n], 0) / channels.length));
+                view.setInt16(44 + n * 2, one * 32767, true);
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        },
+    }));
+
     // A sound that was recorded in a browser does not say how long it is, so the player cannot move in it. The site knows the length.
     window.Alpine.data('player', () => ({
         endless: false,

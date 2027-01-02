@@ -251,9 +251,14 @@ class BookTest extends TestCase
             $this->assertSame('Teacher', $faces()[0]['brief']);
             $this->assertStringStartsWith('data:image/jpeg', $faces()[0]['face']);
 
-            // The picture follows who may see it, and a hidden name takes everything out.
-            $user->profile()->update(['audiences' => json_encode(['picture' => 'close'])]);
-            $this->assertNull($faces()[0]['face']);
+            // Who may see it on the site changes nothing, but the member is told so. A hidden name takes everything out.
+            $user->profile()->update(['audiences' => json_encode(['picture' => 'close']), 'in_book' => null]);
+            $this->assertNotNull($faces()[0]['face']);
+            Livewire::actingAs($user->fresh())->test(Question::class)->assertSee('not every member may see it');
+            Livewire::actingAs($user->fresh())->test(MyPage::class)->assertSee('whoever you choose here')->call('printMe', false)->assertSee('is not printed in the family book');
+            $this->assertSame([], $faces());
+            Livewire::actingAs($user->fresh())->test(MyPage::class)->call('printMe', true);
+            $this->assertNotNull($faces()[0]['face']);
             $house->update(['name_hidden' => true]);
             $this->assertSame([], $faces());
         } finally {

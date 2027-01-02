@@ -114,20 +114,40 @@ class Assistant
      * answers, for when someone is waiting and the site does the hard part.
      *
      * @param  ?string  $picture  a JPEG that belongs to the message
+     * @param  ?string  $sound  a WAV that belongs to the message, see hears()
      * @return array<string, mixed>
      */
-    public static function json(string $rules, string $message, array $schema, bool $quick = false, ?string $picture = null): array
+    public static function json(string $rules, string $message, array $schema, bool $quick = false, ?string $picture = null, ?string $sound = null): array
     {
         if (! $service = self::service()) {
             throw new RuntimeException(__('The site is not connected to an AI service.'));
         }
+        if ($sound !== null && $service['provider'] === 'openai') {
+            // The models there that hold a conversation do not hear. Another one writes the words down first.
+            $message .= "\n".json_encode(['words' => self::transcribe($service, $sound)], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            $sound = null;
+        }
         $text = $service['provider'] === 'anthropic'
             ? self::claude($service, $rules, $message, $schema, $quick, $picture)
-            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema, $quick, $picture);
+            : self::chat($service, $rules."\n\nAnswer with only a JSON object that fits this JSON Schema: ".json_encode($schema, JSON_UNESCAPED_UNICODE), $message, 16000, $schema, $quick, $picture, $sound);
         // Some models put the object between other words.
         $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
 
         return is_array($found) ? $found : throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
+    }
+
+    /** Whether the service takes sound. Claude does not. Of the others, some models do and the rest say so themselves. */
+    public static function hears(): bool
+    {
+        return (self::service()['provider'] ?? 'anthropic') !== 'anthropic';
+    }
+
+    private static function transcribe(array $service, string $sound): string
+    {
+        $words = self::send(fn (PendingRequest $http) => $http->attach('file', $sound, 'words.wav', ['Content-Type' => 'audio/wav'])
+            ->post($service['url'].'/audio/transcriptions', ['model' => config('family.ai.writes_down')]), $service)['text'] ?? '';
+
+        return is_string($words) ? $words : '';
     }
 
     private static function claude(array $service, string $rules, string $message, array $schema, bool $quick, ?string $picture): string
@@ -157,14 +177,15 @@ class Assistant
     }
 
     /** The way of asking that OpenAI began and nearly every other service understands. */
-    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null, bool $quick = false, ?string $picture = null): string
+    private static function chat(array $service, string $rules, string $message, int $longest, ?array $schema = null, bool $quick = false, ?string $picture = null, ?string $sound = null): string
     {
         $body = [
             'model' => $service['model'],
-            'messages' => [['role' => 'system', 'content' => $rules], ['role' => 'user', 'content' => $picture === null ? $message : [
+            'messages' => [['role' => 'system', 'content' => $rules], ['role' => 'user', 'content' => $picture === null && $sound === null ? $message : array_values(array_filter([
                 ['type' => 'text', 'text' => $message],
-                ['type' => 'image_url', 'image_url' => ['url' => 'data:image/jpeg;base64,'.base64_encode($picture)]],
-            ]]],
+                $picture === null ? null : ['type' => 'image_url', 'image_url' => ['url' => 'data:image/jpeg;base64,'.base64_encode($picture)]],
+                $sound === null ? null : ['type' => 'input_audio', 'input_audio' => ['data' => base64_encode($sound), 'format' => 'wav']],
+            ]))]],
         ];
         if (in_array($service['provider'], ['openrouter', 'openai'], true)) {
             // Without a limit OpenRouter wants credit for the longest answer the model could give.

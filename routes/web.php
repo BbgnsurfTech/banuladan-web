@@ -22,6 +22,7 @@ use App\Livewire\FamilyTree;
 use App\Livewire\Fathers;
 use App\Livewire\Fund;
 use App\Livewire\Guides;
+use App\Livewire\Ideas;
 use App\Livewire\Join;
 use App\Livewire\Market;
 use App\Livewire\MyPage;
@@ -140,6 +141,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/market/{shop}', ShowShop::class)->whereNumber('shop')->name('market.show');
     Route::livewire('/market/{shop}/edit', EditShop::class)->whereNumber('shop')->name('market.edit');
     Route::livewire('/employment', WhoWorks::class)->name('employment');
+    Route::livewire('/suggestions', Ideas::class)->name('ideas');
     Route::livewire('/opportunities', Opportunities::class)->name('opportunities');
     Route::livewire('/opportunities/new', EditOpening::class)->name('opportunities.new');
     Route::livewire('/opportunities/guides', Guides::class)->name('guides');

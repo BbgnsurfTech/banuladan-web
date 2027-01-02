@@ -2,7 +2,6 @@
 
 namespace App\Support\Report;
 
-use App\Enums\Audience;
 use App\Enums\LivingStatus;
 use App\Models\NameSpelling;
 use App\Models\Person;
@@ -112,13 +111,13 @@ class Book
         ];
     }
 
-    /** Pictures and words of members, unless they said no. The picture has to be one that all members may see. @return array<int, array{face: ?string, brief: ?string}> */
+    /** Pictures and words of members, unless they said no. Who may see the picture on the site does not matter here, and My page says so. @return array<int, array{face: ?string, brief: ?string}> */
     private function faces(): array
     {
         return Profile::with('user')->where(fn ($q) => $q->whereNull('in_book')->orWhere('in_book', true))->get()
             ->filter(fn (Profile $profile) => $profile->user->approved_at && isset($this->people[$profile->user->person_id ?? 0]) && ! $this->people[$profile->user->person_id]->name_hidden)
             ->mapWithKeys(fn (Profile $profile) => [(int) $profile->user->person_id => [
-                'face' => $profile->picture && $profile->audience('picture') === Audience::Members ? BookArt::face($profile->picture) : null, 'brief' => $profile->brief,
+                'face' => $profile->picture ? BookArt::face($profile->picture) : null, 'brief' => $profile->brief,
             ]])->filter(fn (array $one) => $one['face'] || $one['brief'])->all();
     }
 

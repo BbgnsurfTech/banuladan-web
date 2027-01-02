@@ -17,7 +17,8 @@ class Pages
             + ['branches' => __('Branches')]
             + $on('news', 'news', __('Family life')) + $on('voices', 'voices', __('Voices')) + $on('market', 'market', __('Market'))
             + $on('directory', 'skills', __('Skills')) + $on('opportunities', 'opportunities', __('Opportunities'))
-            + $on('fund', 'fund', __('Support fund')) + $on('office', 'records', __('Records office'));
+            + $on('fund', 'fund', __('Support fund')) + $on('office', 'records', __('Records office'))
+            + $on('ideas', 'ideas', __('Suggestions'));
     }
 
     /** What those who care for a house find besides. @return array<string, string> */

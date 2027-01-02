@@ -11,7 +11,7 @@
                         </div>
                     </form>
                 @elseif ($question === 'book')
-                    <p class="min-w-60 flex-1">{{ __('The family book now shows faces, and your picture will be printed in it. Relatives buy the book and pass it on. If you do not want this, press “Leave my picture out”.') }}</p>
+                    <p class="min-w-60 flex-1">{{ __('The family book now shows faces, and your picture will be printed in it. Relatives buy the book and pass it on. If you do not want this, press “Leave my picture out”.') }} @if (auth()->user()->profile->audience('picture') !== App\Enums\Audience::Members) <strong>{{ __('This is so although you chose that not every member may see it on the site.') }}</strong> @endif</p>
                     <div class="flex flex-wrap items-center gap-3">
                         <button type="button" class="button" wire:click="book(true)">{{ __('That is fine') }}</button>
                         <button type="button" class="button-plain" wire:click="book(false)">{{ __('Leave my picture out') }}</button>

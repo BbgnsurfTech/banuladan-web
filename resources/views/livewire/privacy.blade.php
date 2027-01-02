@@ -26,6 +26,7 @@
                 @if (config('family.joining') && config('family.choosing')) <li>{{ __('Someone who asks to join can look for their own name first. They see names only, no details.') }}</li> @endif
                 <li>{{ __('You choose who sees each part of your own page. Your contact details start as "Only me".') }}</li>
                 @if (config('family.employment')) <li>{{ __('Whether you have work is seen by the custodians of your house, the elders and the administrators. Nobody else sees it unless you share it on My page.') }}</li> @endif
+                @if (config('family.ideas')) <li>{{ __('Members read your suggestions for the site, with your name unless you leave it out. What you speak there becomes text, and the sound is not kept on this site.') }}</li> @endif
                 @if (config('family.opportunities') && config('family.directory')) <li>{{ __('When a relative guides another, only the two of them read what they write to each other there.') }}</li> @endif
                 @if (config('family.fund')) <li>{{ __('The support fund shows members totals only. Who was helped is read by that person, the elders and the administrators.') }}</li> @endif
                 <li>{{ __('A hidden name is seen only by that person, the custodians of the house, the elders and the administrators.') }}</li>
@@ -39,7 +40,7 @@
                 <li>{{ __('Emails go through a mail service, and a WhatsApp button opens WhatsApp. Both see only what is sent through them.') }}</li>
                 @if (config('family.weekly')) <li>{{ __('The weekly email holds names that were added and the titles of news. Hidden names are never in it. You can stop it on My page.') }}</li> @endif
                 @if ($ai) <li>{{ __(':helper is an AI, not a person. What you write, say or photograph for :helper is sent to the company that runs the AI. So are the names it needs to answer you. Hidden names and contact details are not looked up for it.', ['helper' => App\Support\Assistant::name()]) }}</li> @endif
-                <li>{{ __('The family book prints names that are not hidden. It also prints your picture, if all members may see it, and the few words you wrote for the book. You can say no to that on My page.') }}</li>
+                <li>{{ __('The family book prints names that are not hidden. It also prints your picture, whoever may see it on the site, and the few words you wrote for the book. You can say no to that on My page.') }}</li>
                 @if ($pays) <li>{{ __('When you pay for a family book, your email address and the amount go to Paystack, which takes the payment. Your card and bank details are typed there and never reach this site.') }}</li> @endif
                 <li>{{ __('The site keeps a small note (cookie) on your phone or computer, to know that you are signed in and which language you read.') }}</li>
             </ul>

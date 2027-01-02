@@ -140,6 +140,15 @@ class MyPage extends Component
     }
 
     /** Saves a new picture, or only who sees the one that is there. */
+    /** The choice about the book, beside the one about who sees the picture on the site. */
+    public function printMe(bool $yes): void
+    {
+        Profile::updateOrCreate(['user_id' => auth()->id()], ['in_book' => $yes]);
+        $this->in_book = $yes;
+        auth()->user()->unsetRelation('profile');
+        $this->say($yes ? __('You are in the next family book that is made.') : __('Your picture and words stay out of the family book.'));
+    }
+
     public function savePicture(): void
     {
         $user = auth()->user();
@@ -222,6 +231,7 @@ class MyPage extends Component
     public function render()
     {
         return view('livewire.my-page', [
+            'booked' => auth()->user()->profile?->in_book !== false,
             'person' => auth()->user()->person_id ? Person::with('parents.parents')->find(auth()->user()->person_id) : null,
             'face' => auth()->user()->profile?->picture ? route('picture', auth()->user()->profile->picture) : null,
             'drafts' => Draft::listFor(auth()->user()),

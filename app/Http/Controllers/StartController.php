@@ -37,7 +37,7 @@ class StartController extends Controller
 
         return view('app.more', [...$this->reader($user), 'waiting' => $user->requestsWaiting(), 'fresh' => Post::newFor($user), 'groups' => [
             __('The family') => $some(['related', 'ask', 'branches', 'records']),
-            __('Together') => $some(['news', 'voices', 'market', 'skills', 'opportunities', 'fund']),
+            __('Together') => $some(['news', 'voices', 'market', 'skills', 'opportunities', 'fund', 'ideas']),
             __('Your work') => ($user->decides() ? ['requests' => __('Requests')] : []) + Pages::forDeciders($user) + ($user->isAdmin() ? ['admin.overview' => __('Administration')] : []),
         ]]);
     }

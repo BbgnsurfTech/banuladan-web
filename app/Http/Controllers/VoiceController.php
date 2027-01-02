@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Recording;
+use App\Support\IdeaHelp;
 use App\Support\Voices;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class VoiceController extends Controller
     /** One piece of a recording. The answer says how much is here, and the browser sends the next piece from there. */
     public function part(Request $request, string $token): JsonResponse
     {
-        abort_unless(config('family.voices'), 404);
+        abort_unless(config('family.voices') || (config('family.ideas') && IdeaHelp::hears()), 404);
         $request->validate(['at' => 'required|integer|min:0', 'piece' => 'required|file|max:2048']);
 
         try {

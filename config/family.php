@@ -47,6 +47,9 @@ return [
     // Whether members can share jobs, scholarships and training, and ask an experienced relative to guide them.
     'opportunities' => true,
 
+    // Whether members can suggest what this site should do, by typing or speaking, and see the suggestions of others.
+    'ideas' => true,
+
     // Whether the site keeps the book of a support fund. Off until the elders of the family agree. It records, it moves no money.
     'fund' => false,
     'currency' => '₦',
@@ -125,6 +128,8 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-6'),
         // Chosen on the site: the provider, its address, the key and the model, always saved together.
         'service' => null,
+        // OpenAI writes down speech with a model of its own.
+        'writes_down' => 'gpt-transcribe',
         'providers' => [
             'openrouter' => ['name' => 'OpenRouter', 'url' => 'https://openrouter.ai/api/v1', 'model' => 'openrouter/auto', 'keys' => 'https://openrouter.ai/settings/keys'],
             'anthropic' => ['name' => 'Anthropic (Claude)', 'url' => 'https://api.anthropic.com', 'model' => 'claude-opus-5-6', 'keys' => 'https://platform.claude.com/settings/keys'],

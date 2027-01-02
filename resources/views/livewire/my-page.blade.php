@@ -74,7 +74,18 @@
                     </select>
                     @error('picture_for') <p class="error" role="alert">{{ $message }}</p> @enderror
                 </div>
-                <p class="text-soft">{{ __('Visitors without an account never see it.') }} @if ($person) {{ __('Your picture is also printed in the family book when all members may see it. You can say no under “In the family book”.') }} @endif</p>
+                <p class="text-soft">{{ __('Visitors without an account never see it.') }}</p>
+                @if ($person)
+                    <div class="note">
+                        @if ($booked)
+                            <p>{{ __('The family book prints your picture too, whoever you choose here. Relatives buy the book and pass it on.') }}</p>
+                            <button type="button" class="link min-h-11 cursor-pointer" wire:click="printMe(false)">{{ __('Leave my picture out of the book') }}</button>
+                        @else
+                            <p>{{ __('Your picture is not printed in the family book.') }}</p>
+                            <button type="button" class="link min-h-11 cursor-pointer" wire:click="printMe(true)">{{ __('Print it in the book') }}</button>
+                        @endif
+                    </div>
+                @endif
                 <div class="flex flex-wrap items-center gap-4">
                     <button class="button disabled:opacity-60" :disabled="busy" @if (! $face) x-show="photo" x-cloak @endif><span x-show="! busy">{{ __('Save my picture') }}</span><span x-show="busy" x-cloak>{{ __('Working on it') }}</span></button>
                     <button type="button" class="link min-h-11 cursor-pointer" x-show="photo" x-cloak @click="stop()">{{ __('Cancel') }}</button>
@@ -87,10 +98,10 @@
     @if ($person)
         <form wire:submit="saveBook" class="panel space-y-5" id="in-book">
             <h2>{{ __('In the family book') }}</h2>
-            <p>{{ __('The family book shows the faces of members, with a few words about each. Your picture is printed in it when all members may see it, unless you take the mark away here. Relatives buy the book, print it and pass it on.') }}</p>
+            <p>{{ __('The family book shows the faces of members, with a few words about each. Your picture is printed in it, also when only some relatives may see it on the site, unless you take the mark away here. Relatives buy the book, print it and pass it on.') }}</p>
             <label class="flex min-h-11 items-center gap-3"><input type="checkbox" wire:model="in_book" class="size-5 shrink-0"> {{ __('Print my picture and these words in the family book') }}</label>
             <x-input name="brief" :label="__('A few words for the book, for example your work and your town')" wire:model="brief" dir="auto" maxlength="160" autocomplete="off" />
-            <p class="text-soft">{{ __('The picture is only printed while all members may see it. You can change your mind, but a book that is already printed stays as it is.') }}</p>
+            <p class="text-soft">{{ __('You can change your mind at any time, but a book that is already printed stays as it is.') }}</p>
             <button class="button">{{ __('Save') }}</button>
         </form>
     @endif

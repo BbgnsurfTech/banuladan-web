@@ -43,6 +43,10 @@ class HowTo
             }
         }
 
+        if (! config('family.ideas')) {
+            unset($parts['members']['topics']['idea'], $parts['administrators']['topics']['ideas-answer']);
+        }
+
         if (! config('family.fund')) {
             foreach ($parts as &$part) {
                 $part['topics'] = array_diff_key($part['topics'], array_flip(['fund', 'fund-see']));
@@ -270,6 +274,11 @@ class HowTo
                 __('If it was a mistake, open {Removed people} and press {Put back}.'),
                 __('If a relative asked for it, press {Erase for good} there. Then nobody can put the name back.'),
             ]],
+            'ideas-answer' => ['title' => __('Answer the suggestions of members'), 'page' => 'ideas', 'steps' => [
+                __('Open {Suggestions}. What most members want stands first.'),
+                __('Press {Answer} at a suggestion, choose under {Where does it stand?} and write a short answer. The writer gets an email.'),
+                __('Press {Copy the open suggestions} to send the whole list to whoever builds the site. It has no names of writers.'),
+            ]],
             'questions' => ['title' => __('Bring in a list of questions about the record'), 'page' => 'admin.questions', 'steps' => [
                 __('Open {Questions about the record}, choose the CSV file and press {Check the file}. Nothing changes yet.'),
                 __('Press {Put them in the records office}. Members can answer them at once.'),
@@ -371,7 +380,7 @@ class HowTo
                 __('Open the branch or house. The whole family in one book is at the bottom of {Branches}.'),
                 __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
-                __('Your own picture is in the book when all members may see it. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
+                __('Your own picture is in the book, whoever may see it on the site. To stay out, open {My page} and take the mark away from {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [
@@ -406,6 +415,11 @@ class HowTo
                 __('Press {Ask}. The page shows what it is looking up, and then the answer appears.'),
                 __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
             ], 'note' => __('You can go on asking about the same people. :helper is an AI and can be wrong, so ask an elder about anything important.', ['helper' => Assistant::name()])],
+            'idea' => ['title' => __('Suggest something for the site'), 'page' => 'ideas', 'steps' => [
+                __('Open {Suggestions}. Press {Speak} and say what you would like, then press {I have finished}. :helper writes it down. Or type it yourself.', ['helper' => Assistant::name()]),
+                __('Read the words, correct what is wrong, and press {Send my suggestion}.'),
+                __('Look at what others suggested. Where you would like the same, press {I want this too}.'),
+            ], 'note' => __('You get an email when an administrator answers. To keep your name from other members, take the mark away from {Members may see that this is from me}.')],
             'news' => ['title' => __('Share news or invite to a gathering'), 'page' => 'news', 'steps' => [
                 __('Open {Family life} and press {Share news}. Choose what kind of news it is, and whether it is for the whole family or for one house.'),
                 __('Write a title and the words. Or write only the facts and press {Write it for me}, then read and correct what :helper wrote.', ['helper' => Assistant::name()]),
