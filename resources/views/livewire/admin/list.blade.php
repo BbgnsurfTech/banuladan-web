@@ -1,12 +1,8 @@
 <x-admin :title="__('Import a family list')" :intro="__('Add many names at once from a CSV file. The site checks the file first and makes a backup before it adds anything.')" :$done :$problem>
-    <form wire:submit="check" class="panel max-w-2xl space-y-5">
-        <div>
-            <label for="file" class="mb-1 block font-semibold">{{ __('CSV file') }}</label>
-            <input id="file" type="file" accept=".csv,text/csv" class="field" wire:model="file">
-            @error('file') <p class="error" role="alert">{{ $message }}</p> @enderror
-        </div>
+    <form wire:submit="check" x-data="upload('file')" class="panel max-w-2xl space-y-5">
+        <x-file :label="__('CSV file')" accept=".csv,text/csv" />
         <x-tick :label="__('Also change people who are already recorded')" :help="__('Their old values stay in the history.')" wire:model.live="update" />
-        <button class="button" wire:loading.attr="disabled">{{ __('Check the file') }}</button>
+        <x-send for="check">{{ __('Check the file') }}</x-send>
         <p class="text-soft">{{ __('The columns are explained in the README on GitHub. Only record_id and name are required.') }}</p>
     </form>
     @if ($result)

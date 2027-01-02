@@ -87,7 +87,7 @@
                     </div>
                 @endif
                 <div class="flex flex-wrap items-center gap-4">
-                    <button class="button disabled:opacity-60" :disabled="busy" @if (! $face) x-show="photo" x-cloak @endif><span x-show="! busy">{{ __('Save my picture') }}</span><span x-show="busy" x-cloak>{{ __('Working on it') }}</span></button>
+                    <button class="button disabled:opacity-60" :disabled="busy" @if (! $face) x-show="photo" x-cloak @endif><span x-show="! busy">{{ __('Save my picture') }}</span><span x-show="busy" x-cloak>{{ __('Working on it') }} <bdi dir="ltr" x-show="part" x-text="part + '%'"></bdi></span></button>
                     <button type="button" class="link min-h-11 cursor-pointer" x-show="photo" x-cloak @click="stop()">{{ __('Cancel') }}</button>
                     @if ($face) <button type="button" class="link min-h-11 cursor-pointer" x-show="! photo" wire:click="removePicture" wire:confirm="{{ __('Remove your picture?') }}">{{ __('Remove my picture') }}</button> @endif
                 </div>

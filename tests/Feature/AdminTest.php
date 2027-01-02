@@ -354,6 +354,15 @@ class AdminTest extends TestCase
         Livewire::test(FamilyList::class)->set('file', UploadedFile::fake()->createWithContent('list.csv', "a,b\n1,2\n"))->call('check')->assertDontSee('The file is right');
     }
 
+    public function test_a_form_with_a_file_shows_how_much_is_sent_and_keeps_its_button_on(): void
+    {
+        foreach (['admin.list' => 'check', 'admin.men-and-women' => 'check', 'admin.questions' => 'check', 'admin.history' => 'bringIn', 'admin.credits' => 'bringIn'] as $route => $action) {
+            $page = $this->get(route($route))->assertOk()->assertSee('role="progressbar"', false)->getContent();
+            // Without a target, Livewire switches the button off for as long as the file is being sent.
+            $this->assertMatchesRegularExpression('/<form wire:submit="'.$action.'" x-data="upload\(\'file\'\)".*?<button wire:loading.attr="disabled" wire:target="'.$action.'"/s', $page, $route);
+        }
+    }
+
     public function test_a_list_marks_men_and_women_without_overwriting_and_can_be_taken_back(): void
     {
         $make = fn (int $no, string $name, ?string $sex = null) => Person::create(['record_no' => $no, 'name' => $name, 'sex' => $sex, 'position' => $no]);

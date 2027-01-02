@@ -1,11 +1,9 @@
 <x-admin :title="__('History in the book')" :intro="__('Every family book opens with this history, after the cover, in each language that has a text.')" :$done :$problem>
-    <form wire:submit="bringIn" class="card mb-8 max-w-2xl space-y-4">
+    <form wire:submit="bringIn" x-data="upload('file')" class="card mb-8 max-w-2xl space-y-4">
         <h2>{{ __('Bring it in from a file') }}</h2>
-        <div><label for="file" class="mb-1 block font-semibold">{{ __('File with the history (JSON)') }}</label>
-            <input id="file" type="file" accept=".json,application/json" class="field" wire:model="file">
-            @error('file') <p class="error" role="alert">{{ $message }}</p> @enderror</div>
+        <x-file :label="__('File with the history (JSON)')" accept=".json,application/json" />
         <p class="text-soft">{{ __('It takes the place of what stands here in the same languages.') }}</p>
-        <button class="button" wire:loading.attr="disabled">{{ __('Bring it in') }}</button>
+        <x-send for="bringIn">{{ __('Bring it in') }}</x-send>
     </form>
     <form wire:submit="save">
         <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Language of the texts') }}">

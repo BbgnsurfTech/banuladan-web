@@ -58,6 +58,7 @@
     .button { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-hot px-5 py-2 font-semibold text-white hover:brightness-110 cursor-pointer; }
     .button-plain { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-soft px-5 py-2 font-semibold text-link hover:bg-tint; }
     .button-light { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-white px-5 py-2 font-semibold text-white hover:bg-white/10; }
+    :is(.button, .button-plain, .button-light):disabled { @apply cursor-default opacity-60; }
     .facts { @apply grid gap-y-3; }
     .facts dt { @apply text-sm text-soft; }
     .facts dd { @apply -mt-3 wrap-anywhere; }
