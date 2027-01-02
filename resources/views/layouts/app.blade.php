@@ -37,7 +37,7 @@
     @php($fresh = auth()->user() ? App\Models\Post::newFor(auth()->user()) : 0)
     @php($waiting = auth()->user()?->requestsWaiting() ?? 0)
     @php($face = auth()->user()?->person ? app(App\Support\Pictures::class)->of(auth()->user()->person) : null)
-    <header class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="if (menu) { menu = false; $refs.menu.focus() }" x-on:livewire:navigate.document="menu = false">
+    <header data-stays="bar" class="sticky top-0 z-30 bg-deep pt-[env(safe-area-inset-top)] text-white" x-data="{ menu: false, waiting: {{ $waiting }} }" @requests-counted.window="waiting = $event.detail.count" @keydown.escape="if (menu) { menu = false; $refs.menu.focus() }" x-on:livewire:navigate.document="menu = false">
         <x-app-bar :title="$title ?? config('family.name')" :$waiting :$face />
         @php($user = auth()->user())
         @php($member = (bool) $user?->isMember())

@@ -1,5 +1,5 @@
 {{-- Offers to put the site on the phone. The rest is in "installer" in resources/js/app.js. It stays away once the site is installed, or after "Not now". --}}
-<section x-data="installer" x-show="open" x-cloak @install-help.window="ask()" class="border-b border-line bg-tint nav:hidden" aria-labelledby="install-title">
+<section data-stays="install" x-data="installer" x-show="open" x-cloak @install-help.window="ask()" class="border-b border-line bg-tint nav:hidden" aria-labelledby="install-title">
     <div class="mx-auto max-w-page px-4 py-3">
         <div class="flex items-center gap-3">
             <img src="{{ asset('brand/app-192.png') }}" alt="" width="192" height="192" class="size-12 flex-none">
