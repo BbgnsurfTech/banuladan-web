@@ -2238,5 +2238,21 @@
     "Press {Fill in the father} and leave a tick beside the children who are his.": "Danna {Fill in the father} ka bar alama kusa da yaran da suke nasa.",
     "Look for him in the record first, because he may be of the family himself. Only if he is not there, write his name.": "Ka fara neman sa a cikin tarihin, domin yana iya zama ɗan iyali. Idan ba ya ciki ne kawai za ka rubuta sunansa.",
     "Press {Record the father}. The tree and the pages of the children follow by themselves.": "Danna {Record the father}. Itaciyar iyali da shafukan yaran za su bi da kansu.",
-    "Ask the family when you are not sure. A husband whom the list names is not always the father of every child.": "Ka tambayi iyali idan ba ka da tabbas. Mijin da jerin ya ambata ba koyaushe ne uban kowane ɗa ba."
+    "Ask the family when you are not sure. A husband whom the list names is not always the father of every child.": "Ka tambayi iyali idan ba ka da tabbas. Mijin da jerin ya ambata ba koyaushe ne uban kowane ɗa ba.",
+    "Where I am": "Inda nake",
+    "Together": "Tare",
+    "Your work": "Aikinka",
+    "Home": "Gida",
+    "The front page of the site": "Shafin farko na yanar gizo",
+    "Assalamu alaikum": "Assalamu alaikum",
+    "Requests that wait for you: :count": "Buƙatun da ke jiran ka: :count",
+    "What you can do here": "Abin da za ka iya yi a nan",
+    "See all": "Duba duka",
+    "Main pages": "Manyan shafuka",
+    "Find your way in the app on your phone": "Yadda za ka bi cikin manhajar a wayarka",
+    "Open the picture of the family on your screen. The bar at the bottom leads to {Home}, {Family tree}, {Names}, {Family life} and {More}.": "Buɗe hoton iyali a fuskar wayarka. Layin da ke ƙasa yana kai ka {Home}, {Family tree}, {Names}, {Family life} da {More}.",
+    "Everything else is under {More}: relationships, voices, the market, your own page, the language and {Sign out}.": "Danna {More} don samun sauran: dangantaka, muryoyi, kasuwa, shafinka, harshe da {Sign out}.",
+    "Press the arrow at the top to go back to the page before.": "Danna kibiyar da ke sama don komawa shafin da ya gabata.",
+    "Custodians, elders and administrators also see a bell at the top. It counts the requests that wait for them.": "Masu kula, dattawa da masu gudanarwa suna ganin ƙararrawa a sama. Tana ƙirga buƙatun da ke jiran su.",
+    "In the browser the site looks as it always did, with its menu at the top.": "A cikin burauza shafin yana nan yadda yake, da jerinsa a sama."
 }

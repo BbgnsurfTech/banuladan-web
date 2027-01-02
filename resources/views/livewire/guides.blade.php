@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
         <h1 class="mt-2">{{ __('Relatives who guide') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Ask an experienced relative to guide you with school, work or a business. Only the two of you read what you write here.') }}</p>
     </div>

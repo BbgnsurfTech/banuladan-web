@@ -5,7 +5,7 @@
 @php($adds = $kind === 'parent')
 @php($several = in_array($kind, ['child', 'spouse'], true))
 <div class="mx-auto max-w-2xl px-4 py-10 md:py-14">
-    <p><a class="link" href="{{ route('people.show', $person) }}">{{ __('Back to :name', ['name' => $person->displayName()]) }}</a></p>
+    <p class="app:hidden"><a class="link" href="{{ route('people.show', $person) }}">{{ __('Back to :name', ['name' => $person->displayName()]) }}</a></p>
     <h1 class="mt-4">{{ __('Suggest a correction') }}</h1>
     <p class="mt-3">{{ __('A custodian of this house reads it first. Nothing changes until they agree.') }}</p>
     @if ($sent) <p class="note mt-4" role="status">{{ __('Thank you. Your suggestion was sent. You can follow it on your page.') }}</p> @endif

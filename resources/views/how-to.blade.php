@@ -5,7 +5,7 @@
         <p class="mt-3 max-w-2xl text-lg text-soft">{{ __('Short steps for the work you do on this site.') }} {{ __('In the pictures, a red frame shows what to press or fill in, with the number of the step. The names in them are invented.') }}</p>
     </div>
     {{-- On a phone the menu scrolls away, so this bar says where the reader is. --}}
-    <div x-show="passed" x-cloak class="fixed inset-x-0 top-15 z-20 flex min-h-12 items-center gap-3 border-b border-line bg-tint px-4 lg:hidden">
+    <div x-show="passed" x-cloak class="fixed inset-x-0 top-15 app:top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex min-h-12 items-center gap-3 border-b border-line bg-tint px-4 lg:hidden">
         <span class="size-2.5 flex-none rounded-full bg-clay" aria-hidden="true"></span>
         <span class="min-w-0 flex-1 truncate font-semibold" x-text="title"></span>
         <a href="#guide" class="link flex min-h-11 items-center whitespace-nowrap">{{ __('All topics') }}</a>

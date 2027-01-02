@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\PhoneController;
 use App\Http\Controllers\PictureController;
+use App\Http\Controllers\StartController;
 use App\Http\Controllers\VoiceController;
 use App\Http\Controllers\WeeklyController;
 use App\Http\Middleware\AdminsOnly;
@@ -50,6 +51,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    // The installed app starts here. Someone who is not signed in yet is asked to do that first.
+    if (request()->has('app')) {
+        return redirect()->route('start');
+    }
     $front = FrontPage::load();
     $member = (bool) auth()->user()?->isMember();
     $news = $member && config('family.news') ? Post::query()->seenBy(auth()->user())->whereNull('stopped_at')->with(['user.person', 'house'])->withCount('comments')->latest('id')->limit(3)->get() : collect();
@@ -94,6 +99,8 @@ Route::livewire('/two-step', TwoStep::class)->middleware('auth')->name('two-step
 
 // Names of relatives are for members only.
 Route::middleware(['auth', MembersOnly::class])->group(function () {
+    Route::get('/home', [StartController::class, 'start'])->name('start');
+    Route::get('/more', [StartController::class, 'more'])->name('more');
     Route::livewire('/people', People::class)->name('people');
     Route::livewire('/people/{person:record_no}', ShowPerson::class)->name('people.show');
     Route::livewire('/list', ReadList::class)->name('list');

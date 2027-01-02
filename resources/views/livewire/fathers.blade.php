@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-page px-4 py-10 md:py-14">
-    <p><a class="link inline-flex min-h-11 items-center" href="{{ route('requests') }}">{{ __('Back to the requests') }}</a></p>
+    <p class="app:hidden"><a class="link inline-flex min-h-11 items-center" href="{{ route('requests') }}">{{ __('Back to the requests') }}</a></p>
     <h1 class="mt-3">{{ __('Fathers to fill in') }}</h1>
     <p class="mt-3 max-w-2xl">{{ __('The mothers of these children are of the family, but the father is not recorded. Once you fill him in, the site says by itself whether the children belong through their father or through their mother.') }}</p>
     <p class="mt-3 text-soft" role="status">{{ __('Mothers: :mothers. Children: :children.', ['mothers' => number_format($women->total()), 'children' => number_format($left)]) }}</p>

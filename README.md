@@ -124,6 +124,8 @@ Members can advertise what they sell or do in the family market (`/market`): `Sh
 
 The site can be installed on a phone like an app (`PhoneController`, `<x-install>`). The phone stores only the page that says there is no internet, never a page with names. Its pictures are `public/brand/app-*.png`.
 
+Opened from that picture, on a screen narrower than 64rem, the site looks like an app. A script in `layouts/app.blade.php` puts the class `app` on `<html>`, `app.js` keeps it there when the next page opens, and views use the variant `app:`. The rest is under "The installed app" in `app.css`. `<x-app-bar>` is the bar at the top with the arrow back, `<x-app-tabs>` the one at the bottom, and `Pages` says which pages stand where. `/home` and `/more` (`StartController`) are linked only from there. To see it in a desktop browser, run `document.documentElement.classList.add('app')` in the console of a narrow window.
+
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.

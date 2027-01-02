@@ -2,12 +2,12 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
-        <div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
+        <div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center app:mt-0! app:flex-col app:items-center! app:gap-3 app:text-center">
             <x-face :name="$person->displayName()" :$picture big />
             <div>
                 <h1>{{ $person->displayName() }}</h1>
-                @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
+                @if ($latin = $person->latinName()) <span class="latin text-white! app:text-center!">{{ $latin }}</span> @endif
                 @unless ($concealed) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div> @endunless
                 @if ($who && $through['by'] === 'mother')
                     <p class="mt-1 text-lg">
@@ -18,20 +18,20 @@
                     </p>
                 @endif
                 @if ($concealed) <p class="mt-1 text-lg">{{ __('This person asked for their name to be hidden.') }}</p> @endif
-                <p class="mt-3 flex flex-wrap gap-2 empty:hidden">
+                <p class="mt-3 flex flex-wrap gap-2 empty:hidden app:justify-center">
                     @if ($relation) <span class="rounded-full bg-brick px-4 py-1 font-semibold text-[#2a1207]">{{ __('Your :relative', ['relative' => $relation]) }}</span> @endif
                     @if (auth()->user()->person_id === $person->id) <span class="rounded-full bg-brick px-4 py-1 font-semibold text-[#2a1207]">{{ __('You') }}</span> @endif
                     @if ($late = App\Livewire\FamilyTree::late($person)) <span class="rounded-full border border-white px-4 py-1">{{ $late }}</span> @endif
                 </p>
             </div>
         </div>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <div class="mt-6 flex flex-wrap gap-3 app:mt-4 app:justify-center app:gap-2">
             <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show in the tree') }}</a>
             <a class="button-light" href="{{ route('related', ['second' => $person->id]) }}">{{ __('How are we related?') }}</a>
             @if (! $concealed && $person->children->isNotEmpty()) <a class="button-light" href="{{ route('branches.show', $person) }}">{{ __('The page of this house') }}</a> @endif
             @unless ($concealed) <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ $draft ? __('Go on with my draft') : __('Suggest a correction') }}</a> @endunless
         </div>
-        @unless ($concealed) <p class="mt-3"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy', ['record' => $person->record_no]) }}#ask">{{ __('Ask to hide this name or take it out') }}</a></p> @endunless
+        @unless ($concealed) <p class="mt-3 app:mt-1 app:text-center"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy', ['record' => $person->record_no]) }}#ask">{{ __('Ask to hide this name or take it out') }}</a></p> @endunless
     </div>
 </section>
 <x-relief />

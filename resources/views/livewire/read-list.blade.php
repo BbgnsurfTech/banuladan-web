@@ -1,7 +1,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $person ? route('people.show', $person) : route('records') }}">{{ $person ? __('Back to :name', ['name' => $person->displayName()]) : __('Back to the records office') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $person ? route('people.show', $person) : route('records') }}">{{ $person ? __('Back to :name', ['name' => $person->displayName()]) : __('Back to the records office') }}</a></p>
         <h1 class="mt-2">{{ $person ? __('Family list for :name', ['name' => $person->displayName()]) : __('Add a family list') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('The AI copies the names from your list, and the site compares them with the record. You look them over, and a custodian decides. Nothing enters the tree before that.') }}</p>
     </div>

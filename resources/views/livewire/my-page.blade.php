@@ -5,19 +5,19 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center app:mt-0! app:flex-col app:items-center! app:gap-3 app:text-center">
             <x-face :name="$person?->displayName() ?? auth()->user()->name" :picture="$face" big />
             <div>
                 <p>{{ __('My page') }}</p>
                 <h1>{{ $person?->displayName() ?? auth()->user()->name }}</h1>
-                @if ($latin = $person?->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
+                @if ($latin = $person?->latinName()) <span class="latin text-white! app:text-center!">{{ $latin }}</span> @endif
                 @if ($person) <div class="mt-1 text-lg [&_span]:text-white!"><x-child-of :$person :deep="true" /></div>
                 @else <p class="mt-1 text-lg">{{ __('Your account is not joined to a name in the record.') }}
                     @if (auth()->user()->isAdmin()) <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('admin.access', ['join' => auth()->id()]) }}">{{ __('Join it to my name') }}</a> @else {{ __('An administrator can do that for you.') }} @endif</p> @endif
             </div>
         </div>
         @if ($person)
-            <div class="mt-6 flex flex-wrap gap-3">
+            <div class="mt-6 flex flex-wrap gap-3 app:mt-4 app:justify-center app:gap-2">
                 <a class="button" href="{{ route('tree', ['show' => $person->record_no]) }}">{{ __('Show where I am') }}</a>
                 <a class="button-light" href="{{ route('people.show', $person) }}">{{ __('See my page as others do') }}</a>
                 <a class="button-light" href="{{ route('people.suggest', $person) }}">{{ __('Correct my record') }}</a>

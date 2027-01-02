@@ -27,7 +27,7 @@
     </div>
     <x-tick :label="__('Only people who are open to giving advice')" wire:model.live="advises" class="mt-1" />
 
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('What to show') }}">
+    <div class="chips mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('What to show') }}">
         @foreach (['people' => __('People'), 'places' => __('Workplaces'), 'skills' => __('Skills and professions')] as $which => $text)
             <button type="button" class="min-h-11 cursor-pointer rounded-lg border-[1.5px] border-line px-4 font-semibold hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="show('{{ $which }}')" aria-pressed="{{ $shown === $which ? 'true' : 'false' }}">{{ $text }}</button>
         @endforeach

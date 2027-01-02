@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('market') }}">{{ __('Back to the market') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('market') }}">{{ __('Back to the market') }}</a></p>
         <h1 class="mt-2 wrap-anywhere"><bdi>{{ $shop->name }}</bdi></h1>
         <p class="mt-2 text-lg">{{ $shop->trade->label() }}@if ($shop->town), <bdi>{{ $shop->town }}</bdi>@endif</p>
         <div class="mt-6 flex flex-wrap gap-3 empty:hidden">

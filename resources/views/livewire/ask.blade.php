@@ -62,7 +62,7 @@
             @endforeach
         </div>
     @endif
-    <form @submit.prevent="send()" class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-page px-4 py-3">
+    <form @submit.prevent="send()" class="sticky bottom-0 z-10 -mx-4 border-t border-line bg-page px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div class="max-w-3xl">
             <label for="question" class="sr-only">{{ __('Your question') }}</label>
             <div class="flex items-end gap-2">

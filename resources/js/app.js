@@ -28,9 +28,19 @@ window.fetch = (address, options) => {
     return answer;
 };
 
+// The next page replaces what stands on <html>, so the installed app puts its mark there again before anything is drawn.
+const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const installed = () => {
+    if (!standalone()) return;
+    document.documentElement.classList.add('app');
+    const start = document.querySelector('meta[name=app-start]');
+    if (start) location.replace(start.content);
+};
+
 // "Back" shows a page as it was left. A page with a saved draft is fetched again, because the draft is newer than that copy.
 const withDrafts = new Set();
-document.addEventListener('livewire:navigating', () => {
+document.addEventListener('livewire:navigating', (event) => {
+    event.detail.onSwap(installed);
     if (document.querySelector('[data-draft]')) withDrafts.add(location.pathname + location.search);
 });
 let back = false;
@@ -62,8 +72,7 @@ document.addEventListener('alpine:init', () => {
         apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
         phone: false,
         init() {
-            const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-            this.phone = !installed && (this.apple || /Android/.test(navigator.userAgent));
+            this.phone = !standalone() && (this.apple || /Android/.test(navigator.userAgent));
             // Someone who said "Not now" is asked again after a month.
             let asked = 0;
             try { asked = Number(localStorage.getItem('install-asked')); } catch { /* storage is switched off */ }
@@ -97,6 +106,25 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+
+    // The bar at the top of the installed app. It shows the title of the page once the title itself has scrolled away.
+    window.Alpine.data('appBar', () => ({
+        past: false,
+        init() {
+            const title = document.querySelector('#page h1');
+            if (!title) return;
+            this.watch = new IntersectionObserver(([seen]) => { this.past = !seen.isIntersecting && seen.boundingClientRect.top < 100; }, { rootMargin: '-64px 0px 0px' });
+            this.watch.observe(title);
+        },
+        destroy() {
+            this.watch?.disconnect();
+        },
+        back(event) {
+            if (history.length < 2) return;
+            event.preventDefault();
+            history.back();
+        },
+    }));
 
     // The logo with a moving ring while the site works on something, then "Done" or what went wrong.
     window.Alpine.data('teller', (words) => ({

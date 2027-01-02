@@ -3,7 +3,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $recording ? route('voices.show', $recording) : route('voices') }}">{{ $recording ? __('Back to the recording') : __('Back to the voices') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $recording ? route('voices.show', $recording) : route('voices') }}">{{ $recording ? __('Back to the recording') : __('Back to the voices') }}</a></p>
         <h1 class="mt-2">{{ $recording ? __('Change the recording') : __('Add a recording') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Ask the elder first. Tell them who will hear it, and that it can be deleted whenever they want.') }}</p>
     </div>

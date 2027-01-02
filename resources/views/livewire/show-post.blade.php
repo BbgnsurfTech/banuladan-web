@@ -3,7 +3,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('news') }}">{{ __('Back to Family life') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('news') }}">{{ __('Back to Family life') }}</a></p>
         <p class="mt-2 font-semibold">{{ $post->kind->label() }}</p>
         <h1 class="mt-1 wrap-anywhere" dir="auto">{{ $words['title'] }}</h1>
         @if ($when = $post->whenText()) <p class="mt-3 text-lg"><bdi>{{ $when }}</bdi>@if ($post->place), <bdi>{{ $post->place }}</bdi>@endif</p>

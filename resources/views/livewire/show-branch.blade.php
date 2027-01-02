@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches') }}">{{ __('All branches') }}</a>@foreach ($above as $head) <span aria-hidden="true" class="mx-1">/</span> <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches.show', $head) }}">{{ $head->displayName() }}</a>@endforeach</p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches') }}">{{ __('All branches') }}</a>@foreach ($above as $head) <span aria-hidden="true" class="mx-1">/</span> <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches.show', $head) }}">{{ $head->displayName() }}</a>@endforeach</p>
         <p class="mt-2 font-semibold">{{ $isBranch ? __('Branch of the family') : __('House in the family') }}</p>
         <h1 class="mt-1 wrap-anywhere">{{ __('The house of :name', ['name' => $name]) }}</h1>
         @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif

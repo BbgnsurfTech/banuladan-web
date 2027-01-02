@@ -3,7 +3,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $post ? route('news.show', $post) : route('news') }}">{{ $post ? __('See my announcement') : __('Back to Family life') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $post ? route('news.show', $post) : route('news') }}">{{ $post ? __('See my announcement') : __('Back to Family life') }}</a></p>
         <h1 class="mt-2">{{ $post ? __('Change my announcement') : __('Share news') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Tell the family about a wedding, a naming ceremony or a loss, invite them to a gathering, or show an old photograph.') }}</p>
     </div>

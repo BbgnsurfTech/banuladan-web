@@ -1,7 +1,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $shop ? route('market.show', $shop) : route('market') }}">{{ $shop ? __('See my advert') : __('Back to the market') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $shop ? route('market.show', $shop) : route('market') }}">{{ $shop ? __('See my advert') : __('Back to the market') }}</a></p>
         <h1 class="mt-2 wrap-anywhere">{{ $shop ? $shop->name : __('Place an advert') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ $shop ? __('Every change is in the market as soon as you save it.') : __('First tell your relatives about your business. After that you add your products and services, one by one.') }}</p>
     </div>

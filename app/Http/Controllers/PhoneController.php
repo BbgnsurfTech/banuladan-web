@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Pages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -16,9 +17,10 @@ class PhoneController extends Controller
             'id' => '/',
             'name' => config('family.name'),
             'short_name' => config('family.name'),
-            'start_url' => '/',
+            'start_url' => '/?app=1',
             'scope' => '/',
             'display' => 'standalone',
+            'shortcuts' => collect(Pages::tabs())->except(['start', 'more'])->map(fn (array $tab, string $page) => ['name' => $tab[0], 'url' => route($page, absolute: false), 'icons' => [$icon('app-192.png', 192, 'any')]])->values(),
             'background_color' => '#084f4f',
             'theme_color' => '#084f4f',
             'icons' => [$icon('app-192.png', 192, 'any'), $icon('app-512.png', 512, 'any'), $icon('app-mask-512.png', 512, 'maskable')],

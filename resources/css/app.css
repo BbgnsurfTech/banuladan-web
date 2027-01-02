@@ -10,6 +10,9 @@
 
 @source '../**/*.blade.php';
 
+/* Opened from the picture on a phone's screen. The class is set in resources/views/layouts/app.blade.php. */
+@custom-variant app { @media (width < 64rem) { .app & { @slot; } } }
+
 @theme {
     --breakpoint-nav: 78rem;
     --container-page: 77.5rem;
@@ -34,7 +37,7 @@
 @layer base {
     [x-cloak] { display: none; }
     :root { color-scheme: light dark; scroll-padding-top: 5rem; }
-    body { @apply bg-page text-ink font-sans leading-relaxed; }
+    body { @apply bg-page text-ink font-sans leading-relaxed; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
     h1, h2 { @apply font-display font-bold leading-tight text-balance; word-spacing: .12em; }
     h1 { @apply text-4xl sm:text-5xl; }
     h2 { @apply text-2xl; }
@@ -176,4 +179,58 @@
     .latin { direction: ltr; unicode-bidi: isolate; font-family: 'Noto Sans', sans-serif; @apply block text-sm text-soft; }
     [dir='rtl'] .latin { text-align: right; }
     .kin .latin, [dir='rtl'] .kin .latin { text-align: center; }
+}
+
+/* The installed app: the same pages, drawn like the screens of an app. */
+@layer components {
+    .app-tabs { @apply fixed inset-x-0 bottom-0 z-30 h-[calc(4.25rem+env(safe-area-inset-bottom))] items-start border-t border-line bg-page/90 px-1 pt-1.5 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg; }
+    .app-tabs a { @apply flex min-w-0 flex-1 flex-col items-center gap-0.5 text-soft; -webkit-tap-highlight-color: transparent; }
+    .app-tabs .pill { @apply relative grid h-8 w-15 place-items-center rounded-full transition duration-150; }
+    .app-tabs .words { @apply w-full truncate text-center text-[.69rem] leading-snug; }
+    .app-tabs a:active .pill { @apply scale-90 bg-tint; }
+    .app-tabs [aria-current] { @apply font-semibold text-link; }
+    .app-tabs [aria-current] .pill { @apply bg-teal text-white; animation: app-pill .25s ease-out; }
+    .app-tabs:lang(ha-Arab) .words { @apply text-sm leading-none; }
+    .tile { @apply flex flex-col items-center gap-1.5 text-center text-[.8rem] leading-tight; -webkit-tap-highlight-color: transparent; }
+    .tile > span { @apply grid size-15 place-items-center rounded-2xl border border-line bg-page text-link shadow-sm transition duration-150; }
+    .tile:is(:hover, :active) > span { @apply bg-tint; }
+    .tile:active > span { @apply scale-90; }
+    .rows { @apply divide-y divide-line overflow-hidden rounded-2xl border border-line bg-page; }
+    .swipe { @apply -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1; scrollbar-width: none; }
+    .swipe > * { @apply w-[min(19rem,82%)] flex-none snap-start; }
+    @keyframes app-pill { from { transform: scaleX(.5); opacity: .4; } }
+    @keyframes app-page { from { opacity: 0; transform: translateY(10px); } }
+
+    @media (width < 64rem) {
+        .app { overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+        .app body { background: light-dark(#eef5f3, #061a19); }
+        .app body:has(.app-tabs) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+        .app #page { animation: app-page .22s ease-out; }
+        .app h1 { @apply text-3xl; }
+        .app h2 { @apply text-xl; }
+        .app .hero { @apply rounded-b-[1.75rem]; background: linear-gradient(var(--color-deep), var(--color-teal) 45%, light-dark(#1d8a83, #0f6462)); }
+        .app .relief { display: none; }
+        .app :is(.button, .button-plain, .button-light) { @apply min-h-12 rounded-full px-6 transition duration-150 active:scale-95; }
+        .app .hero :is(.button, .button-light) { @apply min-h-11 border-[1.5px] px-4 text-[.95rem]; }
+        .app .hero .button { @apply border-transparent; }
+        .app :is(.card, .panel, .note) { @apply rounded-2xl; }
+        .app :is(.card, .panel) { @apply border border-line shadow-sm; }
+        .app .field { @apply min-h-12 rounded-xl border-line; }
+        .app form.space-y-5 > .button { @apply w-full; }
+        .app .node { @apply rounded-xl; }
+        .app .node > :first-child { @apply rounded-s-[.65rem]; }
+        .app .node .count { @apply rounded-e-[.65rem]; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .app #page, .app-tabs [aria-current] .pill { animation: none; }
+    }
+}
+
+/* Outside the layers, because these change spacing that the views set themselves. */
+@media (width < 64rem) {
+    .app :is(.hero > *, #page > * > .max-w-page, #page > .pt-10) { padding-top: 1.25rem; padding-bottom: 1.5rem; }
+    /* A row of filters slides sideways instead of taking three lines. */
+    .app .chips { @apply -mx-4 flex-nowrap overflow-x-auto px-4; scrollbar-width: none; }
+    .app .chips > * { @apply flex-none rounded-full border border-line bg-page; }
+    .app .chips > [aria-pressed='true'] { @apply border-teal bg-teal; }
 }

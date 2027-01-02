@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
+        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
         <p class="mt-2">{{ $opening->kind->label() }}@if ($opening->field), {{ $opening->field->label() }}@endif</p>
         <h1 class="mt-1 wrap-anywhere"><bdi>{{ $opening->title }}</bdi></h1>
         @if ($opening->host || $opening->town) <p class="mt-2 text-lg"><bdi>{{ implode(', ', array_filter([$opening->host, $opening->town])) }}</bdi></p> @endif

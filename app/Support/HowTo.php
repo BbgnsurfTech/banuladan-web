@@ -278,6 +278,12 @@ class HowTo
                 __('Choose "Add to Home Screen", then press "Add".'),
                 __('Look for the picture of the family on your screen and open it. Sign in, and choose {Remember me} if nobody else uses your phone.'),
             ], 'note' => __('It is the same site, so there is nothing to update. It needs internet, and it keeps no names of the family on your phone.')],
+            'app' => ['title' => __('Find your way in the app on your phone'), 'steps' => [
+                __('Open the picture of the family on your screen. The bar at the bottom leads to {Home}, {Family tree}, {Names}, {Family life} and {More}.'),
+                __('Everything else is under {More}: relationships, voices, the market, your own page, the language and {Sign out}.'),
+                __('Press the arrow at the top to go back to the page before.'),
+                __('Custodians, elders and administrators also see a bell at the top. It counts the requests that wait for them.'),
+            ], 'note' => __('In the browser the site looks as it always did, with its menu at the top.')],
             'find' => ['title' => __('Find someone, and see how you are related'), 'page' => 'related', 'steps' => [
                 __('Open {Names} and write a name. Add a parent\'s name to find the right person.'),
                 __('Press {Show in the tree} on their page to see the family around them.'),
