@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Livewire\Admin\Parts;
 use App\Livewire\Admin\Site;
 use App\Livewire\EditShop;
 use App\Livewire\Market;
@@ -197,7 +198,8 @@ class MarketTest extends TestCase
         $shop = $this->shop();
         $admin = $this->user('Musa', Role::Admin);
         $this->actingAs($admin)->get('/how-to')->assertSee('id="sell"', false);
-        Livewire::actingAs($admin)->test(Site::class)->set('market', false)->set('calling_code', '999')->call('save')->assertHasErrors('calling_code')->set('calling_code', '+44')->call('save')->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(Parts::class)->set('market', false)->call('save')->assertHasNoErrors();
+        Livewire::test(Site::class)->set('calling_code', '999')->call('save')->assertHasErrors('calling_code')->set('calling_code', '+44')->call('save')->assertHasNoErrors();
         $this->assertSame('44', config('family.calling_code'));
 
         $this->get('/market')->assertNotFound();

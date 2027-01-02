@@ -165,6 +165,9 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
             Route::livewire('/analytics', Admin\AnalyticsPage::class)->name('analytics');
             Route::livewire('/access', Admin\Access::class)->name('access');
             Route::livewire('/site', Admin\Site::class)->name('site');
+            Route::livewire('/joining', Admin\Joining::class)->name('joining');
+            Route::livewire('/parts', Admin\Parts::class)->name('parts');
+            Route::livewire('/words', Admin\Words::class)->name('words');
             Route::livewire('/front-page', Admin\FrontPageEditor::class)->name('front-page');
             Route::livewire('/books', Admin\Books::class)->name('books');
             Route::livewire('/history', Admin\HistoryEditor::class)->name('history');

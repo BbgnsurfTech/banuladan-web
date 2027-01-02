@@ -79,6 +79,10 @@
     .menu-page[aria-expanded='true']:not([aria-current]) { @apply nav:bg-white/15; }
     .menu-title { @apply px-3 pt-3 pb-1 text-sm font-semibold text-soft nav:pt-2; }
     .menu-panel { @apply nav:absolute nav:top-full nav:mt-3 nav:hidden nav:rounded-xl nav:border nav:border-line nav:bg-page nav:p-2 nav:text-ink nav:shadow-2xl nav:data-[open=true]:block; }
+    /* The menu beside the pages of the administration. */
+    .admin-menu { @apply lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto; }
+    .admin-menu a[aria-current] { @apply bg-teal text-white; }
+    .admin-menu a[aria-current] > svg { @apply text-white; }
     /* The middle of the page: the site is working, it worked, or it did not. */
     .teller-card { @apply fixed top-1/2 right-auto bottom-auto left-1/2 flex w-[min(24rem,calc(100vw-2rem))] -translate-1/2 flex-col items-center gap-3 rounded-2xl border-t-[6px] border-clay bg-page p-6 text-center text-ink shadow-2xl; }
     dialog.teller-card:not([open]) { display: none; }

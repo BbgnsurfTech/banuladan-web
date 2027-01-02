@@ -421,7 +421,7 @@ class Kinship
         };
     }
 
-    /** The family's own word from Site settings. Both words when the record does not say whether the person is a man or a woman. */
+    /** The family's own word from Words for relatives. Both words when the record does not say whether the person is a man or a woman. */
     private function word(int $person, string $male, string $female): string
     {
         $this->load();

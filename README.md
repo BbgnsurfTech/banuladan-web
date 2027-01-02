@@ -118,9 +118,9 @@ To make the first administrator, sign in with the `ssh` command that the script 
 
 ## Administration on the site
 
-An administrator finds everything under **Administration** (`/admin`): access and custodians, site settings, the front page, email, notifications, the AI key, importing a list, backups and updates. What is saved there takes the place of `.env` and the config files (`app/Support/Settings.php` lists the settings). The mail password and the AI key are stored encrypted with `APP_KEY`, so they have to be typed again on a server with another key.
+An administrator finds everything under **Administration** (`/admin`): access and custodians, joining and privacy, the name and language, the parts of the site, the words for relatives, the front page, email, notifications, the AI key, importing a list, backups and updates. What is saved there takes the place of `.env` and the config files (`app/Support/Settings.php` lists the settings, `app/Support/AdminPages.php` the pages and their groups). The mail password and the AI key are stored encrypted with `APP_KEY`, so they have to be typed again on a server with another key.
 
-Members can advertise what they sell or do in the family market (`/market`): `Shop`, `Ware` and `ShopQuestion`. Only members see it, nothing is ordered or paid there, and an administrator can switch it off under Site settings. Local phone numbers get the country code from the same page.
+Members can advertise what they sell or do in the family market (`/market`): `Shop`, `Ware` and `ShopQuestion`. Only members see it, nothing is ordered or paid there, and an administrator can switch it off under Parts of the site. Local phone numbers get the country code from Name and language.
 
 The site can be installed on a phone like an app (`PhoneController`, `<x-install>`). The phone stores only the page that says there is no internet, never a page with names. Its pictures are `public/brand/app-*.png`.
 
@@ -130,11 +130,11 @@ Pictures of members, posts and the market go through `App\Support\Pictures`. `of
 
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
-Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.
+Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Parts of the site.
 
 The tree (`/tree`, `FamilyTree`) opens one path of names, a generation at a time. On a wide screen each generation is a column (`<x-node>`), and on a phone a row of faces that slides sideways (`<x-tree-face>`). Both show `<x-avatar>`: the picture when this reader may see it (`Pictures::of`), and otherwise a drawn man, woman or plain figure. A hidden name always gets the plain figure.
 
-`Kinship::through()` says whether someone belongs to the family through the father or through the mother, for the mark in the tree, the line on a person's page and the filter on Names. It works this out from the recorded parents and never guesses: without a recorded father it says so. A daughter's descendants keep the label. Custodians fill in a missing father for all children of one mother at `/fathers`. An administrator can switch the label off under Site settings. It describes the line only, so never use it to decide what someone may do.
+`Kinship::through()` says whether someone belongs to the family through the father or through the mother, for the mark in the tree, the line on a person's page and the filter on Names. It works this out from the recorded parents and never guesses: without a recorded father it says so. A daughter's descendants keep the label. Custodians fill in a missing father for all children of one mother at `/fathers`. An administrator can switch the label off under Parts of the site. It describes the line only, so never use it to decide what someone may do.
 
 The records office (`/records`) holds the questions that the record cannot answer itself: `RecordQuestion` and `RecordAnswer`. Members answer, and those who decide on the record read the answers and settle the question. A list of questions comes in as a private CSV under Administration (`QuestionList`), with record numbers in braces in place of names, so no names are in the code and hidden names stay hidden.
 
@@ -142,11 +142,11 @@ Members ask about the family in their own words at `/ask`, once an administrator
 
 A member can add a whole family list from a paper or a message (`/list`, `ReadList`). The AI only copies the names into rows (`NameList::read`). The site compares them with the record and points out names and numbers that are there twice (`NameList::check`), the member decides about each of those, and the rest goes to a custodian as one suggestion of the kind `list`. The photograph is sent to the AI and not kept.
 
-Family life (`/news`) holds announcements, gatherings and old photographs: `Post`, `PostComment` and `PostReply`. A member writes for the whole family or for one house of their own line, and only that house reads the second kind. The AI can write a first version from the facts (`Announcer`), which the member corrects before sharing. Custodians can take something down, and an administrator can switch the whole part off under Site settings.
+Family life (`/news`) holds announcements, gatherings and old photographs: `Post`, `PostComment` and `PostReply`. A member writes for the whole family or for one house of their own line, and only that house reads the second kind. The AI can write a first version from the facts (`Announcer`), which the member corrects before sharing. Custodians can take something down, and an administrator can switch the whole part off under Parts of the site.
 
 Every branch and every house inside it has the same page (`/branches`, `Branches` and `ShowBranch`): its children, its custodians, its news and its recordings. The branches are listed by name, and nothing marks the one of the reader.
 
-The voices of the elders (`/voices`) are `Recording` rows with a sound file in private storage. A recording says who agreed and who may listen, and `Recording::heardBy()` is the one place that decides who hears it. The sound arrives in parts of 512 KB through `VoiceController::part()`, already while someone records, because shared hosting refuses large uploads. The largest size and the space for all recordings are under Site settings. Automatic backups leave the sound files out.
+The voices of the elders (`/voices`) are `Recording` rows with a sound file in private storage. A recording says who agreed and who may listen, and `Recording::heardBy()` is the one place that decides who hears it. The sound arrives in parts of 512 KB through `VoiceController::part()`, already while someone records, because shared hosting refuses large uploads. The largest size and the space for all recordings are under Parts of the site. Automatic backups leave the sound files out.
 
 Members suggest what the site should do at `/suggestions` (`Ideas`), by typing or speaking. A browser turns speech into a small WAV and sends it in pieces like a recording, `IdeaHelp` lets the AI write it down, and the sound is deleted before the AI is asked. The member reads the words and sends them. Speaking needs a service that takes sound: Gemini, OpenRouter with a model that hears, or OpenAI, but not Anthropic (`Assistant::hears`). Others can want the same, and administrators answer and mark it as planned or done.
 
@@ -166,7 +166,7 @@ The page Credits (`/credits`, `Credit`) thanks those who helped with the family 
 
 Members share jobs, scholarships and training at `/opportunities` (`Opening`), which leave the list after their last day. At `/opportunities/guides` a member asks someone who offers advice in the skills directory to guide them (`Guidance`). Only the two of them can read it on the site.
 
-The support fund (`/fund`, `FundEntry`) is a book of contributions and help. It moves no money, and it is off until an administrator switches it on under Site settings, which should wait for the elders. Members see totals by purpose and the givers who agreed to be named. Only elders and administrators see who was helped. A line is never changed or deleted, only cancelled with a reason.
+The support fund (`/fund`, `FundEntry`) is a book of contributions and help. It moves no money, and it is off until an administrator switches it on under Parts of the site, which should wait for the elders. Members see totals by purpose and the givers who agreed to be named. Only elders and administrators see who was helped. A line is never changed or deleted, only cancelled with a reason.
 
 Once a week every member gets an email with what is new (`App\Support\Weekly`, sent by `Upkeep` in small groups within the hourly limit). It holds only what that member may read, never a hidden name, and nothing goes out when nothing is new. Members stop it on My page or with the signed link in the email. The day and the limit are under Administration, Notifications. It needs the cron line to go out on time.
 
@@ -176,7 +176,7 @@ Nothing goes out in the quiet hours (`family.push_quiet_from` and `_to`, set on 
 
 The privacy page (`/privacy`, `Privacy`) is open to everybody. It says what is kept, so change its text when the site starts to keep something new or sends it elsewhere. A question from it is a `PrivacyRequest`, which stands on Requests until someone answers. A name that was removed can be erased for good under Administration, Removed people: `Removal::erase()` is the only place that takes something out of the change log.
 
-Two-step sign-in (`/two-step`, `TwoStep`) uses Fortify's codes from an app on the phone. Everybody may switch it on, and Site settings can ask it of administrators or of everybody who decides on the record (`MembersOnly` then sends them to that page). There are three ways back after a lost phone: recovery codes, another administrator under Access and custodians, and `php artisan family:two-step-off email` in the terminal. The keys are encrypted with `APP_KEY`, so after moving to a server with another key use that command.
+Two-step sign-in (`/two-step`, `TwoStep`) uses Fortify's codes from an app on the phone. Everybody may switch it on, and Joining and privacy can ask it of administrators or of everybody who decides on the record (`MembersOnly` then sends them to that page). There are three ways back after a lost phone: recovery codes, another administrator under Access and custodians, and `php artisan family:two-step-off email` in the terminal. The keys are encrypted with `APP_KEY`, so after moving to a server with another key use that command.
 
 Backups hold the names of living people. They stay in private storage, a download asks for the password again, and they never belong in this repository.
 

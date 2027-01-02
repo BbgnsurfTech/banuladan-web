@@ -12,12 +12,15 @@ use App\Livewire\Admin\Backups;
 use App\Livewire\Admin\Email;
 use App\Livewire\Admin\FamilyList;
 use App\Livewire\Admin\FrontPageEditor;
+use App\Livewire\Admin\Joining;
 use App\Livewire\Admin\MenAndWomen;
 use App\Livewire\Admin\Notifications;
+use App\Livewire\Admin\Parts;
 use App\Livewire\Admin\Questions;
 use App\Livewire\Admin\Removed;
 use App\Livewire\Admin\Site;
 use App\Livewire\Admin\UpdateSite;
+use App\Livewire\Admin\Words;
 use App\Livewire\Join;
 use App\Livewire\ShowPerson;
 use App\Models\ChangeRequest;
@@ -30,6 +33,7 @@ use App\Models\Person;
 use App\Models\Source;
 use App\Models\User;
 use App\Notifications\FamilyMail;
+use App\Support\AdminPages;
 use App\Support\Assistant;
 use App\Support\Backup;
 use App\Support\Pictures;
@@ -49,6 +53,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use RuntimeException;
@@ -59,7 +64,7 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['', '/analytics', '/access', '/site', '/front-page', '/credits', '/list', '/questions', '/men-and-women', '/removed', '/email', '/notifications', '/ai', '/backups', '/updates'];
+    private const PAGES = ['', '/analytics', '/access', '/site', '/joining', '/parts', '/words', '/front-page', '/credits', '/list', '/questions', '/men-and-women', '/removed', '/email', '/notifications', '/ai', '/backups', '/updates'];
 
     private User $admin;
 
@@ -115,7 +120,7 @@ class AdminTest extends TestCase
                 $this->get('/admin'.$page)->assertForbidden();
             }
             $this->get('/people')->assertDontSee('/admin');
-            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Questions::class, Removed::class, Site::class, UpdateSite::class] as $part) {
+            foreach ([Access::class, Ai::class, Backups::class, Email::class, FamilyList::class, FrontPageEditor::class, MenAndWomen::class, Notifications::class, Questions::class, Removed::class, Site::class, Joining::class, Parts::class, Words::class, UpdateSite::class] as $part) {
                 Livewire::test($part)->assertForbidden();
             }
             $this->post('/admin/updates')->assertForbidden();
@@ -123,6 +128,22 @@ class AdminTest extends TestCase
         }
         auth()->logout();
         $this->get('/admin')->assertRedirect('/login');
+    }
+
+    public function test_every_page_stands_once_in_the_menu_with_its_own_group_open(): void
+    {
+        foreach (AdminPages::groups() as $group => [, $pages]) {
+            foreach ($pages as $page => $text) {
+                $html = $this->get(route($page))->assertOk()->getContent();
+                $menu = substr($html, strpos($html, 'id="admin-pages"'), strpos($html, '</nav>', strpos($html, 'id="admin-pages"')) - strpos($html, 'id="admin-pages"'));
+                $this->assertSame(1, substr_count($menu, 'aria-current="page"'), $page);
+                $this->assertSame(1, preg_match('~href="'.preg_quote(route($page), '~').'" class="menu-row"\s+aria-current="page"~', $menu), $page);
+                $this->assertSame(1, substr_count($menu, ' aria-expanded="true"'), $page);
+            }
+        }
+        $listed = array_merge(...array_column(AdminPages::groups(), 1));
+        $routes = collect(Route::getRoutes())->filter(fn ($route) => in_array('GET', $route->methods(), true) && str_starts_with((string) $route->getName(), 'admin.'))->map->getName();
+        $this->assertSame($routes->sort()->values()->all(), collect(['admin.overview', 'admin.analytics', ...array_keys($listed)])->sort()->values()->all());
     }
 
     public function test_someone_loses_the_pages_at_once_when_they_are_no_longer_administrator(): void
@@ -161,7 +182,9 @@ class AdminTest extends TestCase
 
     public function test_settings_are_used_at_once_and_passwords_are_stored_encrypted(): void
     {
-        Livewire::test(Site::class)->set('name', 'Another family')->set('locale', 'ha')->set('joining', false)->call('save')->assertHasNoErrors();
+        Livewire::test(Site::class)->set('name', 'Another family')->set('locale', 'ha')->call('save')->assertHasNoErrors();
+        Livewire::test(Joining::class)->set('joining', false)->call('save')->assertHasNoErrors();
+        $this->assertFalse(config('family.joining'));
         $this->assertSame('Another family', config('family.name'));
 
         Livewire::test(Email::class)->set('host', 'mail.example.com')->set('username', 'site@example.com')->set('password', 'very-secret-1')
