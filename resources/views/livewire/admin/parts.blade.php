@@ -12,6 +12,10 @@
                 <p class="mt-2 text-soft">{{ __('Used now: :size. An hour that is recorded on the site takes about 15 MB.', ['size' => $used]) }}</p>
             </div>
             <x-tick :label="__('Family market')" :help="__('Members can advertise what they sell or do, and only members see it. When this is off, the adverts are kept but nobody sees them.')" wire:model="market" />
+            <div wire:show="market" class="space-y-5 ps-8">
+                <x-tick :label="__('Ask the family for something')" :help="__('Members write what they are looking for, and relatives make an offer that only the two of them read.')" wire:model="wants" />
+                <x-tick :label="__('Buy together')" :help="__('Relatives join to buy a large amount for less. The site only counts who takes how much, and moves no money.')" wire:model="joint_buys" />
+            </div>
             <x-tick :label="__('Suggestions for the site')" :help="__('Members type or speak what this site should do, and see what others suggested. Administrators answer on the same page. When this is off, everything is kept but nobody sees it.')" wire:model="ideas" />
             <x-tick :label="__('Support fund')" :help="__('A book of what relatives gave and what it helped with. Switch it on only when the elders have agreed. The site moves no money. Members see totals, and only elders and administrators see who was helped.')" wire:model="fund" />
             <div wire:show="fund" class="max-w-xs ps-8"><x-input name="currency" :label="__('Sign of the currency')" wire:model="currency" maxlength="5" /></div>

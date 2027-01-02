@@ -6,10 +6,10 @@ use App\Enums\Note;
 use App\Livewire\Concerns\InMarket;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
+use App\Models\Praise;
 use App\Models\Shop;
 use App\Models\ShopQuestion;
 use App\Notifications\FamilyMail;
-use App\Support\Kinship;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -25,6 +25,9 @@ class ShowShop extends Component
     /** @var array<int, string> the answers being written, by the id of the question */
     public array $answer = [];
 
+    /** What this member writes to recommend the seller. */
+    public string $praise = '';
+
     public string $reason = '';
 
     public string $done = '';
@@ -37,6 +40,7 @@ class ShowShop extends Component
     public function mount(): void
     {
         $this->look();
+        $this->praise = (string) $this->shop->praises()->where('user_id', auth()->id())->value('words');
     }
 
     /** Checked on every action too, because an advert can be taken down while someone reads it. */
@@ -98,6 +102,38 @@ class ShowShop extends Component
         $this->done = __('The question is deleted.');
     }
 
+    /** Recommends the seller with the name of this member, or changes the words. */
+    public function recommend(): void
+    {
+        $viewer = auth()->user();
+        abort_if($this->shop->belongsToViewer($viewer) || ! $this->shop->isShown(), 403);
+        $this->praise = trim($this->praise);
+        $this->validate(['praise' => 'required|string|max:300']);
+        $this->slowDown('praise-'.$viewer->id, 20, 'praise');
+        $praise = $this->shop->praises()->updateOrCreate(['user_id' => $viewer->id], ['words' => $this->praise]);
+        $this->done = __('Thank you. Relatives see that you recommend this seller.');
+
+        if ($praise->wasRecentlyCreated && config('family.notify.market')) {
+            $shop = $this->shop;
+            FamilyMail::deliver($shop->user, fn () => [
+                'subject' => __('A relative recommends :shop', ['shop' => $shop->name]),
+                'lines' => [__('Someone who bought from you recommends you to the family.')],
+                'button' => __('Read what they wrote'),
+                'url' => route('market.show', $shop).'#praises',
+            ], [Note::Mine, fn () => __('Someone who bought from you recommends you to the family.')]);
+        }
+    }
+
+    /** By the one who wrote it, or someone who looks after the seller's house. */
+    public function removePraise(int $id): void
+    {
+        $praise = $this->shop->praises()->findOrFail($id);
+        abort_unless($praise->user_id === auth()->id() || $this->shop->caredForBy(auth()->user()), 403);
+        $praise->delete();
+        $praise->user_id === auth()->id() && $this->reset('praise');
+        $this->done = __('The recommendation is deleted.');
+    }
+
     public function takeDown(): void
     {
         abort_unless($this->shop->caredForBy(auth()->user()), 403);
@@ -130,17 +166,19 @@ class ShowShop extends Component
         return $question->user_id === $viewer->id || $this->shop->belongsToViewer($viewer) || $this->shop->caredForBy($viewer);
     }
 
-    public function render(Kinship $kinship)
+    public function render()
     {
         $viewer = auth()->user();
-        $seller = $this->shop->user->person;
 
         return view('livewire.show-shop', [
             'wares' => $this->shop->wares()->get(),
             'questions' => $this->shop->questions()->with('user.person')->get(),
             'own' => $this->shop->belongsToViewer($viewer),
             'cares' => $this->shop->caredForBy($viewer),
-            'relation' => $seller && $viewer->person_id && $viewer->person_id !== $seller->id && ! $seller->concealed() ? $kinship->term($viewer->person_id, $seller->id) : null,
+            'relation' => $viewer->kinTo($this->shop->user),
+            // Those closest to this reader come first, because their word counts most.
+            'praises' => $this->shop->praises()->shown()->with('user.person')->get()->sortByDesc(fn (Praise $praise) => $viewer->closeTo($praise->user))->values(),
+            'recommends' => $this->shop->praises()->where('user_id', $viewer->id)->exists(),
             'mayRemove' => $this->mayRemove(...),
         ])->title($this->shop->name);
     }
