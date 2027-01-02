@@ -120,7 +120,7 @@ class EditPost extends Component
         $this->validate(['kind' => ['required', Rule::enum(Occasion::class)], 'facts' => 'required|string|max:2000'],
             ['kind.required' => __('First choose what kind of news it is.'), 'facts.required' => __('Write the facts first.')]);
         if (! Answerer::spend(auth()->user())) {
-            $this->addError('facts', __('You have used the AI as often as you can for one day. Please come back tomorrow.'));
+            $this->addError('facts', __('You have used :helper as often as you can for one day. Please come back tomorrow.', ['helper' => Assistant::name()]));
 
             return;
         }

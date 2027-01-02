@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
         <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $person ? route('people.show', $person) : route('records') }}">{{ $person ? __('Back to :name', ['name' => $person->displayName()]) : __('Back to the records office') }}</a></p>
         <h1 class="mt-2">{{ $person ? __('Family list for :name', ['name' => $person->displayName()]) : __('Add a family list') }}</h1>
-        <p class="mt-3 max-w-2xl text-lg">{{ __('The AI copies the names from your list, and the site compares them with the record. You look them over, and a custodian decides. Nothing enters the tree before that.') }}</p>
+        <p class="mt-3 max-w-2xl text-lg">{{ __(':helper, the AI helper, copies the names from your list, and the site compares them with the record. You look them over, and a custodian decides. Nothing enters the tree before that.', ['helper' => App\Support\Assistant::name()]) }}</p>
     </div>
 </section>
 <x-relief />
@@ -28,7 +28,7 @@
                 @if ($problem !== '') <p class="error" role="alert">{{ $problem }}</p> @endif
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <button class="button" :disabled="sending > 0" wire:loading.attr="disabled" wire:target="read">{{ __('Read the names') }}</button>
-                    <span role="status"><span wire:loading wire:target="read">{{ __('The AI is reading the list. This can take a minute or two.') }}</span></span>
+                    <span role="status"><span wire:loading wire:target="read">{{ __(':helper is reading the list. This can take a minute or two.', ['helper' => App\Support\Assistant::name()]) }}</span></span>
                 </div>
                 @if (! $rows) <x-draft :parts="['text']" :kept="$draftFrom" /> @endif
             </form>
@@ -39,7 +39,7 @@
         <form wire:submit="send" class="mt-8" id="names">
             @if ($done !== '') <p class="note mb-6" role="status">{{ $done }}</p> @endif
             <h2>{{ __('The names') }}</h2>
-            <p class="mt-2">{{ __('Compare them with your list and correct the spelling. The AI can misread a name.') }}</p>
+            <p class="mt-2">{{ __('Compare them with your list and correct the spelling. :helper is an AI and can misread a name.', ['helper' => App\Support\Assistant::name()]) }}</p>
             <ul class="mt-4 list-disc space-y-1 ps-6">
                 <li>{{ __('Children of :name on this list: :sons sons, :daughters daughters, :unknown not marked. Is that how many there are?', ['name' => $person->displayName(), 'sons' => $sexes['m'], 'daughters' => $sexes['f'], 'unknown' => $sexes['']]) }}</li>
                 @foreach ($numbers as $remark) <li class="font-semibold">{{ $remark }}</li> @endforeach

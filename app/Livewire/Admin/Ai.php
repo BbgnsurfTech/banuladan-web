@@ -33,10 +33,14 @@ class Ai extends Component
 
     public string $ask_limit = '';
 
+    public string $helper = '';
+
+    public string $helper_ajami = '';
+
     public function mount(): void
     {
         $this->fillIn();
-        $this->fill(['ask' => (bool) config('family.ask'), 'ask_limit' => (string) config('family.ask_limit')]);
+        $this->fill(['ask' => (bool) config('family.ask'), 'ask_limit' => (string) config('family.ask_limit'), 'helper' => (string) config('family.helper'), 'helper_ajami' => (string) config('family.helper_ajami')]);
     }
 
     public function updatedProvider(): void
@@ -73,8 +77,9 @@ class Ai extends Component
     public function saveAsking(): void
     {
         $this->ask_limit = trim($this->ask_limit);
-        $this->validate(['ask' => 'boolean', 'ask_limit' => 'required|integer|min:1|max:500']);
-        $this->keep(['family.ask' => $this->ask, 'family.ask_limit' => (int) $this->ask_limit]);
+        [$this->helper, $this->helper_ajami] = [trim($this->helper), trim($this->helper_ajami)];
+        $this->validate(['ask' => 'boolean', 'ask_limit' => 'required|integer|min:1|max:500', 'helper' => 'required|string|max:30', 'helper_ajami' => 'nullable|string|max:30']);
+        $this->keep(['family.helper' => $this->helper, 'family.helper_ajami' => $this->helper_ajami, 'family.ask' => $this->ask, 'family.ask_limit' => (int) $this->ask_limit]);
     }
 
     public function findModels(): void

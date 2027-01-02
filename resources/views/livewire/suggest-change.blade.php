@@ -9,7 +9,7 @@
     <h1 class="mt-4">{{ __('Suggest a correction') }}</h1>
     <p class="mt-3">{{ __('A custodian of this house reads it first. Nothing changes until they agree.') }}</p>
     @if ($sent) <p class="note mt-4" role="status">{{ __('Thank you. Your suggestion was sent. You can follow it on your page.') }}</p> @endif
-    @if ($kind === 'child' && App\Support\Answerer::open()) <p class="mt-3">{{ __('Do you have a whole list, on paper or in a message?') }} <a class="link" href="{{ route('people.list', $person) }}">{{ __('Let the AI read it') }}</a></p> @endif
+    @if ($kind === 'child' && App\Support\Answerer::open()) <p class="mt-3">{{ __('Do you have a whole list, on paper or in a message?') }} <a class="link" href="{{ route('people.list', $person) }}">{{ __('Let :helper read it', ['helper' => App\Support\Assistant::name()]) }}</a></p> @endif
     <x-draft-note :from="$draftFrom" class="mt-4" />
     <form wire:submit="send" class="panel mt-6 space-y-5">
         <div>

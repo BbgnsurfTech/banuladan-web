@@ -1,8 +1,8 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <h1>{{ __('Ask about the family') }}</h1>
-        <p class="mt-3 max-w-2xl text-lg">{{ __('Ask in Hausa, English or Ajami. The site looks in the family record and works out every relationship itself. An AI assistant only puts the answer into words.') }}</p>
+        <h1>{{ __('Ask :helper', ['helper' => App\Support\Assistant::name()]) }}</h1>
+        <p class="mt-3 max-w-2xl text-lg">{{ __(':helper is the AI helper of this site, not a relative. Ask in Hausa, English or Ajami. The site works out every relationship from the family record, and :helper puts the answer into words.', ['helper' => App\Support\Assistant::name()]) }}</p>
     </div>
 </section>
 <x-relief />
@@ -16,6 +16,7 @@
                 <div class="flex scroll-mb-32 items-start gap-3" data-answer>
                     <img src="{{ asset('brand/logo-small.webp') }}" alt="" width="40" height="40" class="size-10 flex-none max-sm:hidden">
                     <div class="card min-w-0 flex-1 rounded-ss-md!">
+                <p class="mb-1 font-semibold text-teal">{{ __(':helper, AI helper', ['helper' => App\Support\Assistant::name()]) }}</p>
                 <p class="text-lg whitespace-pre-line wrap-anywhere" dir="auto" data-words>{{ $turn['answer'] }}</p>
                 <div data-after>
                 @if ($turn['pairs'])

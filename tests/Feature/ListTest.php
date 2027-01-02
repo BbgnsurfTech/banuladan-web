@@ -168,7 +168,7 @@ class ListTest extends TestCase
         $this->actingAs($this->member)->get('/list')->assertOk()->assertSee('Whose family is on the list?');
         config(['family.ai.service' => null]);
         $this->actingAs($this->member)->get('/list')->assertNotFound();
-        $this->actingAs($this->member)->get('/people/23/suggest')->assertOk()->assertDontSee('Let the AI read it');
+        $this->actingAs($this->member)->get('/people/23/suggest')->assertOk()->assertDontSee('Let Ladani read it');
     }
 
     public function test_nonsense_from_the_ai_does_no_harm(): void

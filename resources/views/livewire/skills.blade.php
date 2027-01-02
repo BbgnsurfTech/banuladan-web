@@ -36,7 +36,7 @@
     @if ($people)
         @if ($wanted)
             <div class="note mt-6 max-w-3xl">
-                <p>{{ __('The AI looked for:') }} <bdi>{{ collect($wanted['fields'])->map(fn ($field) => App\Enums\Field::from($field)->label())->merge($wanted['words'])->implode(', ') }}</bdi></p>
+                <p>{{ __(':helper looked for:', ['helper' => App\Support\Assistant::name()]) }} <bdi>{{ collect($wanted['fields'])->map(fn ($field) => App\Enums\Field::from($field)->label())->merge($wanted['words'])->implode(', ') }}</bdi></p>
                 <button type="button" class="link min-h-11 cursor-pointer" wire:click="everything">{{ __('Show everyone') }}</button>
             </div>
         @endif

@@ -8,6 +8,7 @@ use App\Livewire\Ask;
 use App\Models\Person;
 use App\Models\RecordQuestion;
 use App\Models\User;
+use App\Support\Assistant;
 use App\Support\Kinship;
 use App\Support\Lookup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -141,7 +142,7 @@ class AskTest extends TestCase
     {
         Http::fake(['*' => Http::response(['error' => ['code' => 402, 'message' => 'Buy more']], 402)]);
         $this->ask(Livewire::actingAs($this->member)->test(Ask::class), 'Who?')->assertSet('turns', [])
-            ->assertDispatched('told', text: 'The AI could not answer now. Please try again later.', good: false);
+            ->assertDispatched('told', text: 'Ladani could not answer now. Please try again later.', good: false);
     }
 
     public function test_each_member_has_a_number_of_questions_a_day_and_the_page_can_be_switched_off(): void
@@ -161,5 +162,17 @@ class AskTest extends TestCase
 
         config(['family.ask' => true, 'family.ai.service' => null, 'family.ai.key' => null]);
         $this->get('/ask')->assertNotFound();
+    }
+
+    public function test_the_helper_has_a_name_that_an_administrator_can_change_and_is_still_called_an_ai(): void
+    {
+        $this->assertSame(['Ladani', config('family.helper_ajami')], [Assistant::name('ha'), Assistant::name('ha-Arab')]);
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        $admin->forceFill(['role' => Role::Admin])->save();
+        Livewire::actingAs($admin)->test(Ai::class)->set('helper', ' ')->call('saveAsking')->assertHasErrors('helper')
+            ->set('helper', 'Malama')->set('helper_ajami', '')->call('saveAsking')->assertHasNoErrors();
+        $this->assertSame(['Malama', 'Malama'], [Assistant::name('en'), Assistant::name('ha-Arab')]);
+        $this->actingAs($admin)->get('/ask')->assertOk()->assertSee('Malama is the AI helper of this site, not a relative.')->assertDontSee('Ladani')->assertDontSee(':helper');
+        $this->actingAs($admin)->get('/how-to')->assertOk()->assertSee('<strong>Ask Malama</strong>', false)->assertDontSee(':helper');
     }
 }

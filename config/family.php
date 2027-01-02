@@ -68,6 +68,10 @@ return [
     'voices_size' => 30,
     'voices_space' => 1000,
 
+    // What the AI helper is called towards members, and the same name in Ajami. Administration, AI help changes both.
+    'helper' => env('FAMILY_HELPER', 'Ladani'),
+    'helper_ajami' => env('FAMILY_HELPER_AJAMI', 'لَادَنِ'),
+
     // Whether members can ask the AI about the family, once a service is connected, and how often each of them on one day.
     'ask' => true,
     'ask_limit' => 20,

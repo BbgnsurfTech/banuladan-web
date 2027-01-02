@@ -11,7 +11,7 @@ class Pages
         $on = fn (string $switch, string $page, string $text) => config("family.$switch") ? [$page => $text] : [];
 
         return ['tree' => __('Family tree'), 'people' => __('Names'), 'related' => __('Relationships')]
-            + (Answerer::open() ? ['ask' => __('Ask')] : [])
+            + (Answerer::open() ? ['ask' => __('Ask :helper', ['helper' => Assistant::name()])] : [])
             + ['branches' => __('Branches')]
             + $on('news', 'news', __('Family life')) + $on('voices', 'voices', __('Voices')) + $on('market', 'market', __('Market'))
             + $on('directory', 'skills', __('Skills')) + $on('opportunities', 'opportunities', __('Opportunities'))

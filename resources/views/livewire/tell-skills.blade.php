@@ -1,6 +1,6 @@
 <form wire:submit="{{ $shown->isEmpty() ? 'read' : 'add' }}" class="mt-6 space-y-4 rounded-lg bg-tint p-4">
     <h3 class="text-xl font-semibold">{{ __('Tell it in your own words') }}</h3>
-    <p>{{ __('Write what you do, what you studied and what you can do, in any language. The AI puts it in the right places, and you choose what is saved.') }}</p>
+    <p>{{ __('Write what you do, what you studied and what you can do, in any language. :helper, the AI helper, puts it in the right places, and you choose what is saved.', ['helper' => App\Support\Assistant::name()]) }}</p>
     <x-draft-note :from="$draftFrom" class="bg-page!" />
     <x-textarea name="words" :label="__('About my work and skills')" rows="4" wire:model="words" maxlength="2000" :placeholder="__('For example: I am a nurse at a hospital in Katsina since 2015. I studied nursing, and I speak Arabic.')" />
     @if ($shown->isEmpty())

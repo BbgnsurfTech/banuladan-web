@@ -72,7 +72,7 @@ class TellSkills extends Component
         $this->words = trim($this->words);
         $this->validate(['words' => 'required|string|max:2000'], ['words.required' => __('Write something about yourself first.')]);
         if (! Answerer::spend($user)) {
-            throw ValidationException::withMessages(['words' => __('You have used the AI as often as you can for one day. Please come back tomorrow.')]);
+            throw ValidationException::withMessages(['words' => __('You have used :helper as often as you can for one day. Please come back tomorrow.', ['helper' => Assistant::name()])]);
         }
 
         try {
@@ -85,7 +85,7 @@ class TellSkills extends Component
         $have = $user->talents()->get()->map(fn (Talent $talent) => $this->sameness($talent))->all();
         $new = array_filter($found, fn (array $entry) => ! in_array($this->sameness(new Talent($entry)), $have, true));
         if (! $new) {
-            throw ValidationException::withMessages(['words' => $found ? __('All of this is already on your page.') : __('The AI found no work, education or skill in these words. Write a little more.')]);
+            throw ValidationException::withMessages(['words' => $found ? __('All of this is already on your page.') : __(':helper found no work, education or skill in these words. Write a little more.', ['helper' => Assistant::name()])]);
         }
         $this->entries = [];
         foreach ($new as $entry) {

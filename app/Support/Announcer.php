@@ -39,7 +39,7 @@ class Announcer
             }
         }
         if (! $texts) {
-            throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+            throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
         }
 
         return ['texts' => $texts, 'missing' => is_string($reply['missing'] ?? null) ? mb_substr(trim($reply['missing']), 0, 300) : ''];

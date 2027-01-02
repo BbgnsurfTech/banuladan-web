@@ -73,7 +73,7 @@ class HowTo
     /** Shows the names in braces in bold, in the language of the reader. */
     public static function text(string $text): HtmlString
     {
-        return new HtmlString(preg_replace_callback('/\{([^}]+)\}/', fn ($name) => '<strong>'.e(__(html_entity_decode($name[1], ENT_QUOTES))).'</strong>', e($text)));
+        return new HtmlString(preg_replace_callback('/\{([^}]+)\}/', fn ($name) => '<strong>'.e(__(html_entity_decode($name[1], ENT_QUOTES), ['helper' => Assistant::name()])).'</strong>', e($text)));
     }
 
     /**
@@ -326,7 +326,7 @@ class HowTo
                 __('Press {Workplaces} or {Skills and professions} to see the whole list, and choose one to see the people.'),
                 __('Open the page of the person. If they share a phone number or email with you, you see it there.'),
             ]],
-            'tell' => ['title' => __('Let the AI fill in your work and skills'), 'page' => 'me', 'steps' => [
+            'tell' => ['title' => __('Let :helper fill in your work and skills', ['helper' => Assistant::name()]), 'page' => 'me', 'steps' => [
                 __('Open {My page} and go to {Tell it in your own words}. Write what you do, studied and can do, in any language.'),
                 __('Press {Put it in the right places}. Take the mark away from a line that is not right, or press {Change} to correct it.'),
                 __('Choose who sees it, and press {Save what is marked}.'),
@@ -386,13 +386,13 @@ class HowTo
                 __('Write who told you and press {Send the names to a custodian}. Nothing enters the tree before they agree.'),
             ], 'note' => __('The list goes to an AI service outside this site, so leave out phone numbers and addresses. When a name or number is on the list twice, ask the family before you add it twice.')],
             'ask' => ['title' => __('Ask a question about the family'), 'page' => 'ask', 'steps' => [
-                __('Open {Ask} and write your question in Hausa, English or Ajami. Write the name of the father too, so that the right person is found.'),
+                __('Open {Ask :helper} and write your question in Hausa, English or Ajami. Write the name of the father too, so that the right person is found.'),
                 __('Press {Ask}. The page shows what it is looking up, and then the answer appears.'),
                 __('Press a name under the answer to open that person, or a relationship to see how the site worked it out.'),
-            ], 'note' => __('You can go on asking about the same people. An AI writes the answer and can be wrong, so ask an elder about anything important.')],
+            ], 'note' => __('You can go on asking about the same people. :helper is an AI and can be wrong, so ask an elder about anything important.', ['helper' => Assistant::name()])],
             'news' => ['title' => __('Share news or invite to a gathering'), 'page' => 'news', 'steps' => [
                 __('Open {Family life} and press {Share news}. Choose what kind of news it is, and whether it is for the whole family or for one house.'),
-                __('Write a title and the words. Or write only the facts and press {Write it for me}, then read and correct what the AI wrote.'),
+                __('Write a title and the words. Or write only the facts and press {Write it for me}, then read and correct what :helper wrote.', ['helper' => Assistant::name()]),
                 __('For a gathering, choose the day and tick {Ask who is coming}. You then see who comes and how many they bring.'),
                 __('Press {Share it}. On its page, press {Share on WhatsApp} to send the link to relatives.'),
             ], 'note' => __('Ask people before you share news or a picture of them. You can change or delete your announcement at any time.')],

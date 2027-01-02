@@ -63,7 +63,7 @@ class Skills extends Component
         $this->need = trim($this->need);
         $this->validate(['need' => 'required|string|max:500'], ['need.required' => __('Write what you need help with first.')]);
         if (! Answerer::spend($user)) {
-            throw ValidationException::withMessages(['need' => __('You have used the AI as often as you can for one day. Please come back tomorrow.')]);
+            throw ValidationException::withMessages(['need' => __('You have used :helper as often as you can for one day. Please come back tomorrow.', ['helper' => Assistant::name()])]);
         }
 
         try {

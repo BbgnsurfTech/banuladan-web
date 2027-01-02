@@ -19,7 +19,7 @@
 
         @if ($ai)
             <section class="card space-y-4">
-                <h2>{{ __('Let the AI write it') }}</h2>
+                <h2>{{ __('Let :helper write it', ['helper' => App\Support\Assistant::name()]) }}</h2>
                 <p>{{ __('Write only the facts, in any language: who, what, when and where. You get the words in English, Hausa and Ajami, and you correct them before you share.') }}</p>
                 <x-textarea name="facts" :label="__('The facts')" rows="3" wire:model="facts" maxlength="2000" />
                 <button type="button" class="button-plain" wire:click="compose" wire:loading.attr="disabled" wire:target="compose">{{ __('Write it for me') }}</button>

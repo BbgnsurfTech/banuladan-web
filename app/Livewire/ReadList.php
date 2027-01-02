@@ -108,7 +108,7 @@ class ReadList extends Component
         $this->validate(['text' => ($this->photo ? 'nullable' : 'required').'|string|max:12000', 'photo' => 'nullable|image|mimes:jpg|max:8192'],
             ['text.required' => __('Write or paste the list, or choose a photograph of it.'), 'photo.image' => $wrong, 'photo.mimes' => $wrong, 'photo.max' => $wrong]);
         if (! Answerer::spend(auth()->user())) {
-            throw ValidationException::withMessages(['text' => __('You have used the AI as often as you can for one day. Please come back tomorrow.')]);
+            throw ValidationException::withMessages(['text' => __('You have used :helper as often as you can for one day. Please come back tomorrow.', ['helper' => Assistant::name()])]);
         }
 
         try {

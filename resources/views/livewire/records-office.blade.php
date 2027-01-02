@@ -23,7 +23,7 @@
 
     @if (App\Support\Answerer::open())
         <div class="card mb-10 flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 class="text-xl!">{{ __('Add a family list') }}</h2><p class="mt-1">{{ __('Paste or photograph a list of names. The AI reads it, and the site compares it with the record.') }}</p></div>
+            <div><h2 class="text-xl!">{{ __('Add a family list') }}</h2><p class="mt-1">{{ __('Paste or photograph a list of names. :helper reads it, and the site compares it with the record.', ['helper' => App\Support\Assistant::name()]) }}</p></div>
             <a class="button-plain flex-none self-start sm:self-auto" href="{{ route('list') }}">{{ __('Add a list') }}</a>
         </div>
     @endif

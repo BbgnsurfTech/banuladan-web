@@ -25,6 +25,14 @@ class Assistant
         'ha-Arab' => 'Hausa in Ajami, the Arabic script as used in northern Nigeria, with full vowel marks',
     ];
 
+    /** What the helper is called towards members. Texts that use it also say that it is an AI. */
+    public static function name(?string $locale = null): string
+    {
+        $ajami = ($locale ?? app()->getLocale()) === 'ha-Arab' ? config('family.helper_ajami') : null;
+
+        return $ajami ?: (config('family.helper') ?: 'AI');
+    }
+
     public static function ready(): bool
     {
         return self::service() !== null;
@@ -95,7 +103,7 @@ class Assistant
 
         $found = self::json($rules, $sent, $schema);
         if (array_diff_key($texts, $found) || array_filter(array_intersect_key($found, $texts), fn ($value) => ! is_string($value))) {
-            throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+            throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
         }
 
         return array_intersect_key($found, $texts);
@@ -119,7 +127,7 @@ class Assistant
         // Some models put the object between other words.
         $found = json_decode(preg_match('/\{.*\}/s', $text, $part) ? $part[0] : '', true);
 
-        return is_array($found) ? $found : throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+        return is_array($found) ? $found : throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
     }
 
     private static function claude(array $service, string $rules, string $message, array $schema, bool $quick, ?string $picture): string
@@ -138,7 +146,7 @@ class Assistant
             betas: ['server-side-fallback-2026-07-01'],
         ));
         if ($answer->stopReason !== 'end_turn') {
-            throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+            throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
         }
         $text = '';
         foreach ($answer->content as $block) {
@@ -182,7 +190,7 @@ class Assistant
 
         $choice = $answer['choices'][0] ?? null;
         if (! is_array($choice) || ($schema && ($choice['finish_reason'] ?? 'stop') !== 'stop')) {
-            throw new RuntimeException(__('The AI did not finish its answer. Please try again.'));
+            throw new RuntimeException(__(':helper did not finish the answer. Please try again.', ['helper' => Assistant::name()]));
         }
 
         return is_string($choice['message']['content'] ?? null) ? $choice['message']['content'] : '';
