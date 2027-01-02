@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
 use App\Enums\Occasion;
 use App\Livewire\Concerns\InNews;
 use App\Livewire\Concerns\SlowsDown;
@@ -130,7 +131,7 @@ class ShowPost extends Component
             'quote' => $post->stopped_because,
             'button' => __('Open my announcement'),
             'url' => route('news.show', $post),
-        ]);
+        ], [Note::Mine, fn () => __('Your announcement was taken down')]);
     }
 
     public function putBack(): void

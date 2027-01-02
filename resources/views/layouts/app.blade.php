@@ -28,6 +28,7 @@
     </script>
     <meta name="site-version" content="{{ substr(md5(App\Support\Updates::installed()['version'].Illuminate\Support\Facades\Vite::manifestHash()), 0, 10) }}">
     <meta name="phone-worker" content="{{ route('phone.worker', absolute: false) }}">
+    @if (App\Support\Push::on() && auth()->user()?->isMember() && App\Models\Device::here(auth()->user())) <meta name="phone-notes" content="{{ App\Support\Push::key() }}"> @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

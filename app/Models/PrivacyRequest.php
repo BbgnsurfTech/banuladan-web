@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Note;
 use App\Notifications\FamilyMail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,7 +63,7 @@ class PrivacyRequest extends Model implements HasLocalePreference
             'lines' => [__('A relative asks to hide, remove or correct something, or what is kept about them. Please answer within :days days.', ['days' => config('family.privacy_days')])],
             'button' => __('Open the requests'),
             'url' => route('requests').'#privacy',
-        ]);
+        ], [Note::Work, fn () => __('Someone asks about their privacy')]);
     }
 
     public function settle(User $by, string $answer): bool

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Field;
+use App\Enums\Note;
 use App\Livewire\Concerns\InDirectory;
 use App\Livewire\Concerns\InOpportunities;
 use App\Livewire\Concerns\SlowsDown;
@@ -80,7 +81,7 @@ class Guides extends Component
             'subject' => __('A relative asks for your guidance'),
             'lines' => [$name ? __(':name would like you to guide them. You decide, and can also say no.', ['name' => $name]) : __('A relative would like you to guide them. You decide, and can also say no.')],
             'button' => __('Read and answer'), 'url' => route('guides'),
-        ]);
+        ], fn () => __('A relative asks for your guidance'));
         $this->reset('wish', 'with');
         $this->say(__('Your request is sent. You get an email when there is an answer.'));
     }
@@ -104,7 +105,7 @@ class Guides extends Component
             'subject' => $yes ? __('Your guide said yes') : __('An answer to your request for guidance'),
             'lines' => [$yes ? __('Read how you can reach them, and write down together what you want to do.') : __('This relative cannot guide you now. Please ask someone else. Many relatives offer to help.')],
             'button' => __('Read the answer'), 'url' => route('guides'),
-        ]);
+        ], fn () => __('An answer to your request for guidance'));
         $this->say($yes ? __('You guide this relative now. They get an email.') : __('Your answer is sent.'));
     }
 
@@ -149,10 +150,10 @@ class Guides extends Component
         $this->say(__('This guidance is finished.'));
     }
 
-    private function tell(User $to, callable $text): void
+    private function tell(User $to, callable $text, callable $phone): void
     {
         if (config('family.notify.guidance') && $to->isMember()) {
-            FamilyMail::deliver($to, $text(...));
+            FamilyMail::deliver($to, $text(...), [Note::Mine, $phone(...)]);
         }
     }
 

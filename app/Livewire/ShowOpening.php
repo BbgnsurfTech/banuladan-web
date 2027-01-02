@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
 use App\Livewire\Concerns\InOpportunities;
 use App\Livewire\Concerns\Tells;
 use App\Models\Opening;
@@ -54,7 +55,7 @@ class ShowOpening extends Component
             'quote' => $opening->stopped_because,
             'button' => __('Open it'),
             'url' => route('opportunities.show', $opening),
-        ]);
+        ], [Note::Mine, fn () => __('What you shared was taken down')]);
     }
 
     public function putBack(): void
