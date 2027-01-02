@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class VoiceController extends Controller
 {
+    /** Every answer with a file also needs setPrivate(), because Laravel marks files as public, whatever the header here says. */
     private const HEADERS = ['Cache-Control' => 'private, max-age=600', 'X-Content-Type-Options' => 'nosniff'];
 
     /** One piece of a recording. The answer says how much is here, and the browser sends the next piece from there. */
@@ -34,7 +35,7 @@ class VoiceController extends Controller
         $file = Voices::part($request->user()->id, $token);
         abort_unless(config('family.voices') && is_file($file), 404);
 
-        return response()->file($file, ['Content-Type' => Voices::typeOf((string) file_get_contents($file, length: 64)) ?? 'application/octet-stream', 'Cache-Control' => 'private, no-store'] + self::HEADERS);
+        return response()->file($file, ['Content-Type' => Voices::typeOf((string) file_get_contents($file, length: 64)) ?? 'application/octet-stream', 'Cache-Control' => 'private, no-store'] + self::HEADERS)->setPrivate();
     }
 
     /** Someone who may not hear it gets the same answer as for a recording that does not exist. */
@@ -43,10 +44,10 @@ class VoiceController extends Controller
         abort_unless(config('family.voices') && $recording->heardByViewer($request->user()) && is_file(Voices::path($recording->file)), 404);
         $headers = ['Content-Type' => $recording->type] + self::HEADERS;
         if (! $request->boolean('download')) {
-            return response()->file(Voices::path($recording->file), $headers);
+            return response()->file(Voices::path($recording->file), $headers)->setPrivate();
         }
         abort_unless($recording->keptBy($request->user()), 404);
 
-        return response()->download(Voices::path($recording->file), (Str::slug($recording->title) ?: 'recording').'.'.pathinfo($recording->file, PATHINFO_EXTENSION), $headers);
+        return response()->download(Voices::path($recording->file), (Str::slug($recording->title) ?: 'recording').'.'.pathinfo($recording->file, PATHINFO_EXTENSION), $headers)->setPrivate();
     }
 }
