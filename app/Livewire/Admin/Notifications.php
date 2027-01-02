@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Device;
 use App\Notifications\FamilyMail;
+use App\Support\Push;
 use App\Support\Weekly;
 use Livewire\Component;
 
@@ -22,6 +24,8 @@ class Notifications extends Component
 
     public string $weekly_hourly = '';
 
+    public bool $push = true;
+
     public string $problem = '';
 
     private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'guidance', 'backup_failed', 'update'];
@@ -32,14 +36,14 @@ class Notifications extends Component
             $this->events[$event] = (bool) config("family.notify.$event");
         }
         $this->roles = config('family.notify.join_roles');
-        $this->fill(['weekly' => (bool) config('family.weekly'), 'weekly_day' => (string) config('family.weekly_day'), 'weekly_hourly' => (string) config('family.weekly_hourly')]);
+        $this->fill(['push' => (bool) config('family.push'), 'weekly' => (bool) config('family.weekly'), 'weekly_day' => (string) config('family.weekly_day'), 'weekly_hourly' => (string) config('family.weekly_hourly')]);
     }
 
     public function save(): void
     {
         $this->validate(['events.*' => 'boolean', 'roles' => ($this->events['join'] ?? false) ? 'required|array' : 'array', 'roles.*' => 'in:custodian,elder,admin',
-            'weekly' => 'boolean', 'weekly_day' => 'required|integer|between:0,6', 'weekly_hourly' => 'required|integer|between:4,1000']);
-        $values = ['family.notify.join_roles' => array_values($this->roles), 'family.weekly' => $this->weekly, 'family.weekly_day' => (int) $this->weekly_day, 'family.weekly_hourly' => (int) $this->weekly_hourly];
+            'push' => 'boolean', 'weekly' => 'boolean', 'weekly_day' => 'required|integer|between:0,6', 'weekly_hourly' => 'required|integer|between:4,1000']);
+        $values = ['family.notify.join_roles' => array_values($this->roles), 'family.push' => $this->push, 'family.weekly' => $this->weekly, 'family.weekly_day' => (int) $this->weekly_day, 'family.weekly_hourly' => (int) $this->weekly_hourly];
         foreach (self::EVENTS as $event) {
             $values["family.notify.$event"] = (bool) ($this->events[$event] ?? false);
         }
@@ -60,6 +64,6 @@ class Notifications extends Component
 
     public function render()
     {
-        return view('livewire.admin.notifications')->title(__('Notifications'));
+        return view('livewire.admin.notifications', ['readers' => Device::distinct()->count('user_id'), 'trouble' => Push::lastTrouble()])->title(__('Notifications'));
     }
 }

@@ -1,4 +1,5 @@
 import passkey from './passkeys';
+import phoneNotes from './phone-notes';
 
 // Android says early that it can install the site, before the page is ready to offer it.
 let offer = null;
@@ -8,6 +9,7 @@ addEventListener('beforeinstallprompt', (event) => {
 });
 const worker = document.querySelector('meta[name=phone-worker]')?.content;
 if (worker) navigator.serviceWorker?.register(worker).catch(() => {});
+phoneNotes();
 
 // Opens the next page without loading the whole site again. Links need nothing special in the views.
 // Files, other sites, new tabs and places on the same page are left to the browser, and so is a page marked data-whole.

@@ -22,7 +22,7 @@ use ZipArchive;
 class Backup
 {
     /** These come back by themselves, or would let old sessions in again. */
-    private const LEFT_OUT = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
+    private const LEFT_OUT = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens', 'devices', 'phone_notes'];
 
     private const NAME = '/^\d{8}-\d{6}-(manual|auto|update|restore)-[a-z0-9]{12}\.zip$/';
 
@@ -153,6 +153,9 @@ class Backup
         }
         // Everyone signs in again, because the accounts may be older than their sessions.
         DB::table('sessions')->delete();
+        // The same for the phones that got notifications.
+        DB::table('phone_notes')->delete();
+        DB::table('devices')->delete();
         Cache::flush();
     }
 

@@ -179,6 +179,8 @@
         <p class="mt-3"><a class="button-plain" href="{{ route('passkeys') }}">{{ auth()->user()->hasPasskeysEnabled() ? __('See your passkeys') : __('Add a passkey') }}</a></p>
     </section>
 
+    @if (App\Support\Push::on()) <livewire:phone-notes /> @endif
+
     @if (config('family.weekly'))
         <section class="card">
             <h2>{{ __('Weekly email') }}</h2>

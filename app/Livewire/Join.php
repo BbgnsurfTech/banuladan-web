@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\Employment;
+use App\Enums\Note;
 use App\Livewire\Concerns\AsksPhone;
 use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
@@ -123,7 +124,7 @@ class Join extends Component
             'lines' => [__('A relative without an invitation asks to join. Please see if you know them.')],
             'button' => __('Open the requests'),
             'url' => route('requests'),
-        ]);
+        ], [Note::Work, fn () => __('Someone asks to join')]);
     }
 
     public function render()

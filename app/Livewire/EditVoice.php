@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
 use App\Livewire\Concerns\InVoices;
 use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
@@ -200,7 +201,7 @@ class EditVoice extends Component
             'lines' => [__(':name added the recording ":title".', ['name' => auth()->user()->shownName(), 'title' => $recording->title]), __('If you did not agree, or changed your mind, open it and delete it.')],
             'button' => __('Open the recording'),
             'url' => route('voices.show', $recording),
-        ]);
+        ], [Note::Mine, fn () => __('A recording of your voice was added')]);
     }
 
     public function render()

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Note;
 use App\Notifications\FamilyMail;
 use App\Support\FrontPage;
 use App\Support\Kinship;
@@ -127,7 +128,7 @@ class BookOrder extends Model
                     __('Receipt number: :number', ['number' => $this->reference]),
                 ],
                 'quote' => $this->title(), 'button' => __('Open my family books'), 'url' => route('books'),
-            ]);
+            ], [Note::Mine, fn () => __('Your family book is open')]);
         }
 
         return true;

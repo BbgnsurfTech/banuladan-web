@@ -456,6 +456,12 @@ class HowTo
                 __('Open {Support fund} in the menu. It shows what was given, what it helped with and what is left.'),
                 __('What is written about you stands there too. Only you and those who keep the fund see it. Tell an elder if it is wrong.'),
             ]],
+            ...Push::on() ? ['phone-notes' => ['title' => __('Get notifications on your phone'), 'page' => 'me', 'steps' => [
+                __('On an iPhone, first put the site on your Home Screen and open it from there. On Android it also works in Chrome.'),
+                __('Open {My page}, look for {Notifications on this phone} and press {Switch on notifications}. The phone asks if you are sure. Press "Allow".'),
+                __('Press {Send me one as a test} to see that it works. Below it, choose what the notifications are about.'),
+                __('To stop them, press {Switch off on this phone}. They also stop when you sign out.'),
+            ], 'note' => __('A notification says only that something is new, and never a name. Open it to read the rest on the site.')]] : [],
             ...config('family.weekly') ? ['weekly' => ['title' => __('Get or stop the weekly email'), 'page' => 'me', 'steps' => [
                 __('Once a week the site writes what is new: names, news and adverts. When nothing is new, no email comes.'),
                 __('To stop it, open {My page}, look for {Weekly email} and press {Stop the weekly email}. The same link is at the end of the email.'),
