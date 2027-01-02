@@ -4,17 +4,20 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\Tells;
 use App\Models\Person;
+use App\Models\Talk;
+use App\Models\TalkTurn;
 use App\Support\Answerer;
 use App\Support\Assistant;
 use App\Support\Kinship;
 use App\Support\SpokenQuestion;
 use App\Support\Voices;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use RuntimeException;
 
-/** Questions about the family in the member's own words. The conversation is only on this page and is gone when it closes. */
+/** Questions about the family in the member's own words. Each conversation is kept for the member alone, see Talk. */
 class Ask extends Component
 {
     use Tells;
@@ -22,7 +25,10 @@ class Ask extends Component
     /** Earlier questions that go along with a new one, so that "and her mother?" is understood. */
     private const REMEMBERED = 3;
 
-    private const KEPT = 20;
+    private const KEPT = 30;
+
+    /** Earlier conversations in the list. */
+    private const LISTED = 200;
 
     /** It stands in the window that opens over another page, see resources/views/components/helper.blade.php. */
     #[Locked]
@@ -30,9 +36,17 @@ class Ask extends Component
 
     public string $question = '';
 
-    /** @var list<array{question: string, answer: string, people: int[], pairs: list<array{int, int}>}> */
+    /** @var list<array{question: string, answer: string, people: int[], pairs: list<array{int, int}>, named: int[], alone: bool, at: string}> "at" is when it was answered */
     #[Locked]
     public array $turns = [];
+
+    /** The saved conversation on the page. */
+    #[Locked]
+    public ?int $talk = null;
+
+    /** The place in $turns of an earlier answer to what was asked again just now. It cost nothing. */
+    #[Locked]
+    public ?int $found = null;
 
     /** The words in the box were spoken, and the member has not sent them yet. */
     #[Locked]
@@ -88,19 +102,34 @@ class Ask extends Component
         $this->spoken = true;
     }
 
-    /** The page shows the question at once, and then calls step() until there is an answer. */
-    public function ask(): bool
+    /**
+     * The page shows the question at once, and then calls step() until there is an answer. The same question as before opens
+     * the answer from then instead, without the AI.
+     *
+     * @param  ?int  $again  the place in $turns of a question that the member wants answered anew
+     * @return bool|string "earlier" when there is an answer already
+     */
+    public function ask(?int $again = null): bool|string
     {
+        $old = $again === null ? null : ($this->turns[$again] ?? null);
+        $this->question = $old['question'] ?? $this->question;
         $this->question = trim($this->question);
         $this->validate(['question' => 'required|string|max:1000'], ['question.required' => __('Write your question first.')]);
+        $this->found = null;
+        if (! $old && ($turn = TalkTurn::earlier(auth()->user(), $this->question, $this->talk)) && $this->load($turn->talk_id, $turn->id)) {
+            [$this->question, $this->spoken] = ['', false];
+
+            return 'earlier';
+        }
         if (! Answerer::spend(auth()->user())) {
-            $this->addError('question', __('You have asked as many questions as you can for one day. Please come back tomorrow.'));
+            $this->addError('question', Answerer::full() ? __('The family has used :helper as often as it can for one day. Please come back tomorrow. You can still read your earlier conversations.', ['helper' => Assistant::name()]) : __('You have asked as many questions as you can for one day. Please come back tomorrow.'));
 
             return false;
         }
         $this->spoken = false;
         // What was found stays on the server.
-        Cache::put($this->place(), Answerer::start($this->question, $this->before()), 900);
+        $before = $old && $old['alone'] ? [] : $this->before($this->question);
+        Cache::put($this->place(), Answerer::start($this->question, $before), 900);
 
         return true;
     }
@@ -128,12 +157,67 @@ class Ask extends Component
 
             return ['more' => true, 'answered' => false, 'seen' => $this->seen($state)];
         }
-        $this->turns = array_slice([...$this->turns, [
+        $turn = [
             'question' => $state['question'], 'answer' => $state['answer'], 'people' => $state['people'], 'pairs' => array_values($state['pairs']),
-        ]], -self::KEPT);
+            'named' => array_values($state['named']), 'alone' => ! $state['before'],
+        ];
+        $this->save($turn);
+        $this->turns = array_slice([...$this->turns, $turn + ['at' => now()->toIso8601String()]], -self::KEPT);
         $this->question = '';
 
         return ['more' => false, 'answered' => true, 'seen' => []];
+    }
+
+    /** Opens an earlier conversation, to read it or to go on with it. */
+    public function open(int $talk): void
+    {
+        $this->clear();
+        if (! $this->load($talk)) {
+            $this->problem = __('This conversation is no longer here.');
+        }
+    }
+
+    public function drop(int $talk): void
+    {
+        Talk::where('user_id', auth()->id())->whereKey($talk)->delete();
+        if ($this->talk === $talk) {
+            $this->clear();
+        }
+    }
+
+    public function dropAll(): void
+    {
+        Talk::where('user_id', auth()->id())->delete();
+        $this->clear();
+        $this->say(__('Your conversations are deleted.'));
+    }
+
+    private function load(int $id, ?int $found = null): bool
+    {
+        $talk = Talk::where('user_id', auth()->id())->find($id);
+        // The newest ones, or those from the wanted answer on.
+        $turns = ($found ? $talk?->turns()->where('id', '>=', $found)->limit(self::KEPT)->get() : $talk?->turns()->reorder()->latest('id')->limit(self::KEPT)->get()->reverse()->values()) ?? collect();
+        if ($turns->isEmpty()) {
+            return false;
+        }
+        $this->talk = $talk->id;
+        $this->turns = $turns->map(fn (TalkTurn $turn) => $turn->only('question', 'answer', 'people', 'pairs', 'named', 'alone') + ['at' => $turn->created_at->toIso8601String()])->all();
+        $this->found = $found ? 0 : null;
+
+        return true;
+    }
+
+    /** @param array{question: string, answer: string, people: int[], pairs: array, named: int[], alone: bool} $turn */
+    private function save(array $turn): void
+    {
+        if (! Talk::kept()) {
+            return;
+        }
+        $talk = $this->talk ? Talk::where('user_id', auth()->id())->find($this->talk) : null;
+        $talk ??= Talk::create(['user_id' => auth()->id(), 'title' => Str::limit((string) preg_replace('/\s+/u', ' ', $turn['question']), 110, '…')]);
+        $talk->turns()->create($turn + ['same' => TalkTurn::same($turn['question']), 'locale' => app()->getLocale()]);
+        $talk->touch();
+        $this->talk = $talk->id;
     }
 
     private function place(): string
@@ -161,15 +245,18 @@ class Ask extends Component
 
     public function clear(): void
     {
-        $this->reset('turns', 'question', 'spoken');
+        $this->reset('turns', 'question', 'spoken', 'talk', 'found');
         Cache::forget($this->place());
         $this->resetValidation();
     }
 
     /** @return list<array{question: string, answer: string, people: array<int, string>}> */
-    private function before(): array
+    private function before(string $question): array
     {
-        $turns = array_slice($this->turns, -self::REMEMBERED);
+        // An earlier answer to the same question would only be said again, and a name that was hidden since stays here.
+        $closed = TalkTurn::closed(array_column($this->turns, 'named'));
+        $turns = array_filter($this->turns, fn (array $turn, int $at) => ! $closed[$at] && TalkTurn::same($turn['question']) !== TalkTurn::same($question), ARRAY_FILTER_USE_BOTH);
+        $turns = array_slice($turns, -self::REMEMBERED);
         $people = Person::where('name_hidden', false)->findMany(array_merge([], ...array_column($turns, 'people')))->keyBy('id');
 
         return array_map(fn (array $turn) => [
@@ -183,6 +270,9 @@ class Ask extends Component
         $pairs = array_merge([], ...array_column($this->turns, 'pairs'));
 
         return view('livewire.ask', [
+            'closed' => TalkTurn::closed(array_column($this->turns, 'named')),
+            'talks' => Talk::where('user_id', auth()->id())->latest('updated_at')->latest('id')->limit(self::LISTED)->get(),
+            'keep' => (int) config('family.ask_keep'),
             'people' => Person::with('parents')->findMany([...array_merge([], ...array_column($this->turns, 'people')), ...array_merge([], ...$pairs)])->keyBy('id'),
             'kinship' => $kinship,
             'service' => config('family.ai.providers.'.(Assistant::service()['provider'] ?? '').'.name'),

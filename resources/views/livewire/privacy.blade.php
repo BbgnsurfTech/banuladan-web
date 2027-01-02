@@ -15,6 +15,7 @@
                 <li>{{ __('Your account: your name, email and language. Your password is stored so that nobody can read it.') }}</li>
                 <li>{{ __('If you add a passkey: its name, when it was used, and a key that is worth nothing without your phone. Your fingerprint and your face never reach this site.') }}</li>
                 <li>{{ __('What you add yourself: phone, birthday, picture, work, news, adverts, recordings, answers and suggestions.') }}</li>
+                @if ($ai && App\Models\Talk::kept()) <li>{{ __('Your conversations with :helper, for :days days after the last question. Only you can read them, and you can delete them on the page Ask.', ['helper' => App\Support\Assistant::name(), 'days' => (int) config('family.ask_keep')]) }}</li> @endif
                 <li>{{ __('While you are signed in: the internet address and the kind of browser you use. This keeps your account safe.') }}</li>
                 @if (App\Support\Push::on()) <li>{{ __('If you switch on notifications: the address at which your phone can be reached. It is stored encrypted, and goes when you switch them off or sign out there.') }}</li> @endif
                 <li>{{ __('Who changed the family record, and when.') }}</li>

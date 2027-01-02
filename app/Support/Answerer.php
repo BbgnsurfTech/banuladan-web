@@ -31,18 +31,32 @@ class Answerer
     /** Counts one use of the AI by this member. False when it was the last one for today already. */
     public static function spend(User $user): bool
     {
-        if (RateLimiter::tooManyAttempts('ask|'.$user->id, (int) config('family.ask_limit'))) {
+        if (self::full() || RateLimiter::tooManyAttempts('ask|'.$user->id, (int) config('family.ask_limit'))) {
             return false;
         }
         RateLimiter::hit('ask|'.$user->id, 86400);
+        RateLimiter::hit('ask|all', 86400);
 
         return true;
+    }
+
+    /** All members together have used the AI as often as an administrator allows for one day. */
+    public static function full(): bool
+    {
+        return (int) config('family.ask_limit_all') > 0 && self::used() >= (int) config('family.ask_limit_all');
+    }
+
+    /** How often members used the AI since the count last began, at most a day ago. */
+    public static function used(): int
+    {
+        return (int) RateLimiter::attempts('ask|all');
     }
 
     /** What is wrong with the key or the account is for an administrator. A failed try does not count. */
     public static function failed(User $user, RuntimeException $e): string
     {
         RateLimiter::decrement('ask|'.$user->id, 86400);
+        RateLimiter::decrement('ask|all', 86400);
         report($e);
 
         return $user->isAdmin() ? $e->getMessage() : __(':helper could not answer now. Please try again later.', ['helper' => Assistant::name()]);
@@ -55,7 +69,7 @@ class Answerer
      */
     public static function start(string $question, array $before = []): array
     {
-        return ['question' => $question, 'before' => $before, 'round' => 0, 'found' => [], 'people' => [], 'pairs' => []];
+        return ['question' => $question, 'before' => $before, 'round' => 0, 'found' => [], 'people' => [], 'pairs' => [], 'named' => []];
     }
 
     /**
@@ -70,7 +84,7 @@ class Answerer
         $state['round']++;
         $last = $state['round'] >= self::ROUNDS;
         $lookup = new Lookup($user, app(Kinship::class));
-        [$lookup->people, $lookup->pairs] = [$state['people'], $state['pairs']];
+        [$lookup->people, $lookup->pairs, $lookup->named] = [$state['people'], $state['pairs'], $state['named'] ?? []];
         $reply = Assistant::json(self::rules(), json_encode([
             'earlier_in_this_conversation' => $state['before'],
             'question' => $state['question'],
@@ -100,6 +114,7 @@ class Answerer
         $met = array_values(array_diff(array_unique($lookup->people), $state['people']));
         $state['people'] = array_values(array_unique($lookup->people));
         $state['pairs'] = $lookup->pairs;
+        $state['named'] = $lookup->named;
 
         return ['now' => array_values(array_unique(array_filter(array_column($new, 'do'), is_string(...)))), 'met' => $met] + $state;
     }
