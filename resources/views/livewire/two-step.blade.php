@@ -51,7 +51,7 @@
                     @if ($picture) <img src="{{ $picture }}" alt="{{ __('Picture with the key for the app') }}" width="240" height="240" class="rounded-lg bg-white"> @endif
                     <p>{{ __('Neither works? Type this key into the app:') }} <bdi dir="ltr" class="block font-mono text-lg font-semibold wrap-anywhere select-all">{{ trim(chunk_split($key, 4, ' ')) }}</bdi></p></li>
                 <li><form wire:submit="confirm" class="space-y-4">
-                    <div class="max-w-xs"><x-input name="code" :label="__('The code with six numbers that the app shows')" wire:model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required /></div>
+                    <x-code :label="__('The code with six numbers that the app shows')" wire:model="code" />
                     <button class="button">{{ __('Switch it on') }}</button>
                 </form></li>
             </ol>

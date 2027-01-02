@@ -153,6 +153,57 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // The code of the second step (resources/views/components/code.blade.php). The boxes only show what stands in the field.
+    window.Alpine.data('sixNumbers', () => ({
+        value: '',
+        from: -1,
+        to: -1,
+        look() {
+            const field = this.$refs.field;
+            const active = document.activeElement === field;
+            this.value = field.value;
+            this.from = active ? Math.min(field.selectionStart, 5) : -1;
+            this.to = active ? Math.max(field.selectionEnd, this.from + 1) : -1;
+        },
+        here(i) {
+            return i >= this.from && i < this.to;
+        },
+        // Runs before Livewire reads the field. A number typed among six takes the place of the one after it.
+        tidy() {
+            const field = this.$refs.field;
+            const clean = (text) => text.replace(/\D/g, '');
+            const at = clean(field.value.slice(0, field.selectionStart)).length;
+            let text = clean(field.value);
+            if (text.length === 7) text = text.slice(0, at) + text.slice(at + 1);
+            text = text.slice(0, 6);
+            if (field.value !== text) {
+                field.value = text;
+                field.setSelectionRange(at, at);
+            }
+            this.look();
+        },
+        // A whole code replaces what is there, also when it is copied with a space or with words around it.
+        paste(event) {
+            const code = event.clipboardData?.getData('text').match(/(?<!\d)\d{3}[\s-]?\d{3}(?!\d)/)?.[0];
+            if (!code) return;
+            event.preventDefault();
+            this.$refs.field.value = code;
+            this.$refs.field.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        // Pressing a box chooses its number, so that the next one typed replaces it.
+        press(event) {
+            const field = this.$refs.field;
+            const box = field.getBoundingClientRect();
+            const i = Math.floor((event.clientX - box.left) / box.width * 6);
+            i < field.value.length ? field.setSelectionRange(i, i + 1) : field.setSelectionRange(6, 6);
+            this.look();
+        },
+        // A code that was sent and was wrong is replaced by typing the next one.
+        again() {
+            if (this.$refs.field.value.length === 6) this.$refs.field.select();
+            this.look();
+        },
+    }));
 
     // The bar at the top of the installed app. It shows the title of the page once the title itself has scrolled away.
     window.Alpine.data('appBar', () => ({
