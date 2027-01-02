@@ -1,5 +1,5 @@
 @php($family = ['family' => config('family.name')])
-@php($light = 'inline-flex min-h-11 items-center rounded-lg border-2 border-white px-5 py-2 font-semibold hover:bg-white/10 app:rounded-full')
+@php($light = 'button-light')
 <x-page>
     <section class="hero">
         <div class="mx-auto max-w-page px-4 pt-10 md:pt-16">
@@ -70,16 +70,16 @@
                 <div class="mt-5 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($branches as $branch)
                         @if ($branch->children_count)
-                            <details name="branch" class="rounded-lg border border-line">
+                            <details name="branch" class="card p-0!">
                                 <summary class="min-h-11 cursor-pointer px-4 py-2.5 font-semibold">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('children recorded: :count', ['count' => $branch->children_count]) }}</span></summary>
                                 <div class="flex flex-wrap gap-2 px-4 pb-4">
                                     @foreach ($branch->children as $house)
-                                        <a href="{{ route($house->children_count ? 'branches.show' : 'people.show', $house) }}" class="inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-1.5 hover:bg-tint">{{ $house->displayName() }}</a>
+                                        <a href="{{ route($house->children_count ? 'branches.show' : 'people.show', $house) }}" class="inline-flex min-h-11 items-center rounded-full border border-line px-4 py-1.5 hover:bg-tint">{{ $house->displayName() }}</a>
                                     @endforeach
                                 </div>
                             </details>
                         @else
-                            <a href="{{ route('people.show', $branch) }}" class="block min-h-11 rounded-lg border border-line px-4 py-2.5 font-semibold hover:bg-tint">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('no children recorded yet') }}</span></a>
+                            <a href="{{ route('people.show', $branch) }}" class="surface block min-h-11 px-4 py-2.5 font-semibold hover:bg-tint">{{ $branch->displayName() }} <span class="ms-1 text-sm font-normal text-soft">{{ __('no children recorded yet') }}</span></a>
                         @endif
                     @endforeach
                 </div>

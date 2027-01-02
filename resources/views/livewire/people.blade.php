@@ -1,6 +1,7 @@
-<div class="mx-auto max-w-page px-4 py-10 md:py-14">
-    <h1>{{ __('Names') }}</h1>
-    <div class="mt-6 grid max-w-3xl gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
+<div>
+<x-hero :title="__('Names')" />
+<div class="mx-auto max-w-page px-4 py-10">
+    <div class="grid max-w-3xl gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
       <div>
         <label for="search" class="mb-1 block font-semibold">{{ __('Search by name') }}</label>
         <input id="search" type="search" wire:model.live.debounce.300ms="search" class="field" autocomplete="off" placeholder="{{ __('Name, then a parent\'s name') }}">
@@ -10,7 +11,7 @@
     @if ($through === 'unknown' && auth()->user()->decides() && config('family.through')) <p class="mt-4"><a class="link inline-flex min-h-11 items-center" href="{{ route('fathers') }}">{{ __('Fill in the fathers') }}</a></p> @endif
     <p class="mt-4 text-soft" role="status">{{ __('Names: :count', ['count' => number_format($people->total())]) }}</p>
     @if ($people->isEmpty())
-        <p class="note mt-4 max-w-xl">{{ $search === '' ? __('Nobody here yet.') : __('No one by that name. Try another spelling.') }}</p>
+        <x-empty icon="people" class="mt-4">{{ $search === '' ? __('Nobody here yet.') : __('No one by that name. Try another spelling.') }}</x-empty>
     @endif
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($people as $person)
@@ -28,4 +29,5 @@
             @if ($people->hasMorePages()) <button class="button-plain" wire:click="nextPage">{{ __('Next') }}</button> @endif
         </div>
     @endif
+</div>
 </div>

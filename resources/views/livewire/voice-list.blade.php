@@ -8,7 +8,6 @@
         <a class="button flex-none self-start md:self-auto" href="{{ route('voices.new') }}">{{ __('Add a recording') }}</a>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if ($voices->isNotEmpty() || $search !== '' || $language !== '')
         <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -20,12 +19,12 @@
         </div>
     @endif
     @if ($voices->isEmpty())
-        <p class="note mt-6 max-w-xl">{{ $search !== '' || $language !== '' ? __('Nothing like that yet. Try another word, or choose All.') : __('There is no recording yet. Sit with an elder, ask if they agree, and let them tell what the family should not forget.') }}</p>
+        <x-empty icon="voices" class="mt-6">{{ $search !== '' || $language !== '' ? __('Nothing like that yet. Try another word, or choose All.') : __('There is no recording yet. Sit with an elder, ask if they agree, and let them tell what the family should not forget.') }}</x-empty>
     @endif
     <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($voices as $voice)
             <li wire:key="voice-{{ $voice->id }}">
-                <a href="{{ route('voices.show', $voice) }}" class="flex h-full flex-col rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page p-4 wrap-anywhere hover:border-frame hover:bg-tint">
+                <a href="{{ route('voices.show', $voice) }}" class="flex h-full flex-col surface p-4 wrap-anywhere">
                     <span class="flex items-center gap-3"><x-face :name="$voice->person->displayName()" :picture="app(App\Support\Pictures::class)->of($voice->person)" />
                         <span class="min-w-0"><span class="block font-semibold">{{ $voice->person->displayName() }}</span><span class="block text-sm"><x-child-of :person="$voice->person" /></span></span></span>
                     <span class="mt-3 text-lg leading-snug font-semibold" dir="auto">{{ $voice->title }}</span>

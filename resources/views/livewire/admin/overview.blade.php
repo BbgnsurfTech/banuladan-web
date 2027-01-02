@@ -1,15 +1,15 @@
 <x-admin :title="__('Administration')" :intro="__('Everything here can be changed without touching the code.')">
     @if ($todo)
-        <section class="mb-8 rounded-xl border-[1.5px] border-clay p-5">
+        <section class="mb-8" data-todo>
             <h2>{{ __('Needs your attention') }}</h2>
-            <ul class="mt-2">
-                @foreach ($todo as $page => $text) <li><a class="link flex min-h-11 items-center" href="{{ route($page) }}">{{ $text }}</a></li> @endforeach
+            <ul class="rows mt-3">
+                @foreach ($todo as $page => $text) <x-app-row :href="route($page)" :icon="['two-step' => 'privacy', 'admin.email' => 'mail', 'admin.access' => 'people', 'admin.backups' => 'privacy', 'admin.updates' => 'privacy', 'admin.history' => 'records', 'admin.books' => 'records', 'records' => 'records'][$page] ?? 'admin.overview'">{{ $text }}</x-app-row> @endforeach
             </ul>
         </section>
     @endif
     <ul class="grid grid-cols-2 gap-4 xl:grid-cols-3">
         @foreach ($numbers as [$text, $count, $url])
-            <li><a href="{{ $url }}" class="card block h-full hover:border-frame hover:bg-tint"><span class="display block text-4xl wrap-anywhere"><bdi>{{ is_int($count) ? number_format($count) : $count }}</bdi></span>{{ $text }}</a></li>
+            <li><a href="{{ $url }}" class="surface block h-full p-5"><span class="display block text-4xl wrap-anywhere"><bdi>{{ is_int($count) ? number_format($count) : $count }}</bdi></span>{{ $text }}</a></li>
         @endforeach
     </ul>
     <h2 class="mt-12">{{ __('What you can do') }}</h2>
@@ -40,8 +40,8 @@
         @if (is_string($group)) <h3 class="mt-8 flex items-center gap-2 text-lg font-semibold"><x-icon :name="$icon" class="size-5! text-link" />{{ $group }}</h3> @endif
         <ul @class(['grid gap-4 sm:grid-cols-2', 'mt-3' => is_string($group), 'mt-8' => ! is_string($group)])>
             @foreach ($inside as $page => $text)
-                <li><a href="{{ route($page) }}" class="card block h-full hover:border-frame hover:bg-tint">
-                    <span class="block text-lg font-semibold">{{ $about[$page][0] }}</span><span class="block text-soft">{{ $about[$page][1] }}</span>
+                <li><a href="{{ route($page) }}" class="surface block h-full p-5">
+                    <span class="flex items-center justify-between gap-3 text-lg leading-snug font-semibold">{{ $about[$page][0] }}<x-icon name="next" class="size-4! text-soft rtl:-scale-x-100" /></span><span class="block text-soft">{{ $about[$page][1] }}</span>
                     @isset($state[$page]) <span class="mt-2 block text-sm font-semibold text-link"><bdi>{{ $state[$page] }}</bdi></span> @endisset
                 </a></li>
             @endforeach
@@ -49,10 +49,10 @@
     @endforeach
     @if ($changes->isNotEmpty())
         <h2 class="mt-12">{{ __('Latest changes in the record') }}</h2>
-        <ul class="mt-3 divide-y divide-line">
+        <ul class="rows mt-3">
             @foreach ($changes as $change)
                 @php($name = $change->subject instanceof App\Models\Person ? $change->subject->displayName() : null)
-                <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+                <li class="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-3">
                     <span>{{ ['created' => __('Added'), 'updated' => __('Changed'), 'deleted' => __('Removed'), 'erased' => __('Erased for good')][$change->action] ?? $change->action }}: @if ($name) <a class="link" href="{{ route('people.show', $change->subject) }}">{{ $name }}</a> @else {{ $change->subject instanceof App\Models\Marriage ? __('a marriage') : __('a link or detail') }} @endif</span>
                     <span class="text-sm text-soft"><bdi>{{ $who[$change->user_id] ?? __('The system') }}</bdi>, <bdi>{{ $change->created_at->timezone(config('family.timezone'))->format('d/m/Y H:i') }}</bdi></span>
                 </li>

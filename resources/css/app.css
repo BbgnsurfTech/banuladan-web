@@ -19,6 +19,7 @@
     --font-sans: 'Noto Sans', sans-serif;
     --font-display: 'Reem Kufi', 'Noto Sans', sans-serif;
     --color-page: light-dark(#fff, #0a2423);
+    --color-canvas: light-dark(#f3f8f7, #061a19);
     --color-ink: light-dark(#102b2b, #eef6f4);
     --color-soft: light-dark(#4b6463, #a9c4c1);
     --color-teal: light-dark(#0a6766, #0c4f4f);
@@ -30,16 +31,17 @@
     --color-frame: light-dark(#0a6766, #3f8c88);
     --color-hot: #c4204b;
     --color-alert: light-dark(#b01c43, #ff9db3);
-    --color-line: light-dark(#bfd3d1, #2b4f4d);
+    --color-line: light-dark(#d3e2e0, #234745);
+    --color-edge: light-dark(#7f9b98, #4f7a77);
     --color-tint: light-dark(#e3f1ef, #12393a);
 }
 
 @layer base {
     [x-cloak] { display: none; }
     :root { color-scheme: light dark; scroll-padding-top: 5rem; }
-    body { @apply bg-page text-ink font-sans leading-relaxed; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    body { @apply bg-canvas text-ink font-sans leading-relaxed; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
     h1, h2 { @apply font-display font-bold leading-tight text-balance; word-spacing: .12em; }
-    h1 { @apply text-4xl sm:text-5xl; }
+    h1 { @apply text-4xl sm:text-[2.75rem]; }
     h2 { @apply text-2xl; }
     :is(h1, h2):lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; word-spacing: normal; }
     .teller-done { @apply font-display text-2xl font-bold; }
@@ -55,15 +57,32 @@
 }
 
 @layer components {
-    .button { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-hot px-5 py-2 font-semibold text-white hover:brightness-110 cursor-pointer; }
-    .button-plain { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-soft px-5 py-2 font-semibold text-link hover:bg-tint; }
-    .button-light { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-white px-5 py-2 font-semibold text-white hover:bg-white/10; }
+    .button { @apply inline-flex min-h-11 items-center justify-center rounded-full bg-hot px-6 py-2 font-semibold text-white hover:brightness-110 cursor-pointer; }
+    .button-plain { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-edge bg-page px-5 py-2 font-semibold text-link hover:border-frame hover:bg-tint; }
+    .button-light { @apply inline-flex min-h-11 items-center justify-center rounded-full border border-white/70 px-5 py-2 font-semibold text-white hover:bg-white/10; }
     :is(.button, .button-plain, .button-light):disabled { @apply cursor-default opacity-60; }
     .facts { @apply grid gap-y-3; }
     .facts dt { @apply text-sm text-soft; }
     .facts dd { @apply -mt-3 wrap-anywhere; }
-    .card { @apply rounded-xl border-[1.5px] border-line bg-page p-5 sm:p-6; }
-    .panel { @apply rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page p-5 sm:p-7; }
+    /* What stands on the page: .card and .panel hold something, .surface is a card that opens when pressed. */
+    .card, .panel, .surface, .rows { @apply rounded-2xl border border-line bg-page; box-shadow: 0 1px 2px rgb(8 79 79 / .05), 0 6px 20px -12px rgb(8 79 79 / .18); }
+    .card { @apply p-5 sm:p-6; }
+    .panel { @apply p-5 sm:p-7; }
+    .surface { @apply transition-[border-color,box-shadow] duration-150 hover:border-frame; }
+    .surface:hover { box-shadow: 0 2px 4px rgb(8 79 79 / .06), 0 14px 28px -14px rgb(8 79 79 / .35); }
+    .surface:active { @apply bg-tint; }
+    .surface[aria-pressed='true'] { @apply border-teal bg-teal text-white; }
+    /* A list with nothing in it. */
+    .empty-list { @apply flex max-w-2xl items-center gap-4 rounded-2xl border border-dashed border-edge p-5 sm:p-6; }
+    .empty-list > span { @apply grid size-12 flex-none place-items-center rounded-full bg-tint text-link; }
+    /* One of several, to choose from: round buttons beside each other, or parts of one strip. */
+    .option { @apply min-h-11 cursor-pointer rounded-full border border-line bg-page px-5 py-2 font-semibold text-link hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white; }
+    .segments { @apply inline-flex max-w-full flex-wrap gap-1 rounded-3xl bg-tint p-1; }
+    .segment { @apply min-h-10 cursor-pointer rounded-full px-4 font-semibold text-link hover:bg-page aria-pressed:bg-teal aria-pressed:text-white; }
+    /* The way back, above the name of a page. On a phone the bar at the top has an arrow. */
+    .back { @apply -ms-1 inline-flex min-h-11 items-center gap-1 pe-2 font-semibold hover:underline hover:underline-offset-4; }
+    .back::before { @apply size-5 flex-none bg-current content-['']; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5.5 8.500 12l6.500 6.500'/%3E%3C/svg%3E") center / contain no-repeat; }
+    [dir='rtl'] .back::before { transform: scaleX(-1); }
     /* The menu at the top. Narrow: one list under the bar. Wide: a row of pages in a frame, and small menus that open. */
     .menu { @apply hidden nav:flex nav:min-w-0 nav:flex-1 nav:items-center nav:justify-between nav:gap-3 max-nav:data-[open=true]:block max-nav:absolute max-nav:inset-x-0 max-nav:top-full max-nav:max-h-[calc(100dvh-4rem)] max-nav:overflow-y-auto max-nav:overscroll-contain max-nav:border-b max-nav:border-line max-nav:bg-page max-nav:px-3 max-nav:py-3 max-nav:text-ink max-nav:shadow-2xl; }
     .menu-pages { @apply nav:mx-auto nav:flex nav:items-center nav:gap-0.5 nav:rounded-full nav:border nav:border-white/20 nav:bg-black/20 nav:p-1; }
@@ -137,9 +156,14 @@
     .numbers :is(th, td) { @apply border-b border-line px-2 py-1.5 text-end font-normal; }
     .numbers :is(th, td):first-child { @apply text-start; }
     .numbers thead th { @apply font-semibold; }
-    .note { @apply rounded-lg bg-tint p-4; }
+    .note { @apply rounded-2xl bg-tint p-4 sm:px-5; }
     .error { @apply mt-1 text-alert; }
-    .field { @apply block min-h-11 w-full rounded-lg border border-soft bg-page px-3 py-2 text-ink; }
+    .field { @apply block min-h-11 w-full rounded-xl border border-edge bg-page px-3.5 py-2 text-ink transition-[border-color,box-shadow] duration-150 hover:border-frame; }
+    .field:focus { border-color: var(--color-frame); outline: none; box-shadow: 0 0 0 2px var(--color-frame); }
+    .field[aria-invalid='true'] { @apply border-alert; }
+    .field::placeholder { color: var(--color-soft); }
+    select.field { @apply cursor-pointer appearance-none truncate pe-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f8380' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 1.25rem; background-position: right .75rem center; }
+    [dir='rtl'] select.field { background-position: left .75rem center; }
     /* A password with the eye that shows it. Edge draws an eye of its own, and two would be one too many. */
     .password { @apply pe-13; }
     .password::-ms-reveal { display: none; }
@@ -154,7 +178,7 @@
     .six:has([aria-invalid]) .six-boxes i { @apply border-alert; }
     .six-boxes i[data-here] { border-color: var(--color-clay) !important; box-shadow: 0 0 0 2px var(--color-clay); }
     .six-boxes i[data-here]:empty::after { @apply h-6 w-0.5 rounded-full bg-hot content-['']; animation: six-caret 1.1s step-end infinite; }
-    .six:has(.six-boxes:not([x-cloak])) .field { @apply border-transparent bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent; -webkit-text-fill-color: transparent; }
+    .six:has(.six-boxes:not([x-cloak])) .field { @apply border-transparent bg-transparent text-transparent caret-transparent shadow-none outline-none selection:bg-transparent; -webkit-text-fill-color: transparent; }
     /* A browser that fills in the code paints the field in its own colour. This puts that off for a day. */
     .six .field:autofill { transition: background-color 1s 86400s; }
     @keyframes six-caret { 50% { opacity: 0; } }
@@ -163,7 +187,7 @@
     .gate-or { @apply flex items-center gap-4 text-sm text-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line; }
     .link { @apply text-link underline underline-offset-4; }
     /* The tree: a column for each generation, with lines drawn by resources/js/app.js. */
-    .tree { @apply overflow-auto border-y border-line; max-height: max(28rem, calc(100vh - 13rem)); }
+    .tree { @apply overflow-auto bg-page border-y border-line; max-height: max(28rem, calc(100vh - 13rem)); }
     .tree-columns { @apply relative grid items-start gap-x-11 pb-6; grid-template-columns: repeat(var(--columns), minmax(13.5rem, 1fr)); --edge: max(1rem, calc((100vw - 75.5rem) / 2)); min-width: calc(var(--columns) * 16.25rem + 2 * var(--edge)); padding-inline: var(--edge); }
     .tree-columns > svg { @apply pointer-events-none absolute inset-0 size-full; }
     .tree-columns h2 { @apply sticky top-0 z-1 bg-page py-3 text-base; }
@@ -233,7 +257,8 @@
     .whole-tree-one { @apply absolute start-3 top-3 w-72 rounded-xl border border-line bg-page py-3 ps-4 pe-12 shadow-lg; max-width: calc(100% - 5.25rem); }
 
     /* A round mark with the first letters of a name. */
-    .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full bg-brick font-display font-bold text-[#2a1207]; }
+    .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full font-display font-bold; background: light-dark(#f6ddd0, #4c2f20); color: light-dark(#6f3517, #f6cdb4); }
+    :is(header, .hero) .face { @apply bg-brick; color: #2a1207; }
     .face.big { @apply size-20 text-3xl sm:size-24 sm:text-4xl; }
 
     .face.huge { @apply size-52 text-7xl; }
@@ -248,7 +273,7 @@
     .descent:has(.alone) .top { @apply w-full max-w-md; }
     .descent ol > li::before { content: ''; @apply mx-auto block h-6 w-0.5; background: var(--color-frame); }
     .descent .alone { @apply col-span-2 mx-auto w-full max-w-md; }
-    .kin { @apply block rounded-lg border-2 bg-page px-2 py-2.5 text-center hover:bg-tint sm:px-4; border-color: var(--color-frame); overflow-wrap: anywhere; }
+    .kin { @apply block rounded-xl border-[1.5px] bg-page px-2 py-2.5 text-center hover:bg-tint sm:px-4; border-color: var(--color-frame); overflow-wrap: anywhere; }
     .kin b { @apply font-semibold; }
     .kin small { @apply block text-sm leading-snug text-soft; }
     .kin.end { @apply bg-teal text-white hover:bg-deep; }
@@ -260,6 +285,11 @@
     :is(.display):lang(ha) { font-family: 'Noto Sans', sans-serif; font-weight: 600; }
     :is(.display):lang(ha-Arab) { font-family: 'Alkalami', 'Harmattan', sans-serif; font-weight: 400; }
     .hero { background: linear-gradient(var(--color-teal), light-dark(#1d8a83, #0f6462)); @apply text-white; }
+    /* Other pages than the front page: lower, with the pattern of the walls of old Hausa houses carved into the far end. */
+    section.hero:not(:has(.wall)) { @apply relative isolate overflow-hidden; background: linear-gradient(100deg, var(--color-deep), var(--color-teal) 60%, light-dark(#14776f, #0f5d5b)); }
+    section.hero:not(:has(.wall))::after { @apply pointer-events-none absolute inset-y-0 end-0 -z-1 w-[min(44rem,70%)] bg-white opacity-[.13] content-['']; --to: to left; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M3 43 23 8l20 35M13 43l10-17 10 17'/%3E%3C/svg%3E") right bottom / 46px, linear-gradient(var(--to), #000, transparent); mask-composite: intersect; }
+    [dir='rtl'] section.hero:not(:has(.wall))::after { --to: to right; }
+    section.hero:not(:has(.wall)) > .max-w-page { @apply md:py-10; }
     .wall { @apply flex items-end; height: clamp(19rem, 34vw, 26rem); }
     .tower { @apply flex h-full flex-1 flex-col items-center justify-end; min-width: 0; }
     .tower i { width: 78%; flex: 1; background: linear-gradient(90deg, var(--color-brick) 62%, var(--color-brick-dark) 62%); clip-path: polygon(50% 0, 72% 14px, 86% 100%, 14% 100%, 28% 14px); }
@@ -292,7 +322,11 @@
     .tile > span { @apply grid size-15 place-items-center rounded-2xl border border-line bg-page text-link shadow-sm transition duration-150; }
     .tile:is(:hover, :active) > span { @apply bg-tint; }
     .tile:active > span { @apply scale-90; }
-    .rows { @apply divide-y divide-line overflow-hidden rounded-2xl border border-line bg-page; }
+    .rows { @apply divide-y divide-line overflow-hidden; }
+    @media (width >= 64rem) {
+        .tile { @apply h-full rounded-2xl border border-line bg-page px-2 py-4 text-sm font-semibold hover:border-frame; }
+        .tile > span { @apply size-11 rounded-full border-0 bg-tint shadow-none; }
+    }
     .swipe { @apply -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1; scrollbar-width: none; }
     .swipe > * { @apply w-[min(19rem,82%)] flex-none snap-start; }
     @keyframes app-pill { from { transform: scaleX(.5); opacity: .4; } }
@@ -305,11 +339,10 @@
     }
     @media (width < 64rem) {
         .app { overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-        .app body { background: light-dark(#eef5f3, #061a19); }
         .app #page { animation: app-page .22s ease-out; }
         .app h1 { @apply text-3xl; }
         .app h2 { @apply text-xl; }
-        .app .hero { @apply rounded-b-[1.75rem]; background: linear-gradient(var(--color-deep), var(--color-teal) 45%, light-dark(#1d8a83, #0f6462)); }
+        .app .hero, .app section.hero:not(:has(.wall)) { @apply rounded-b-[1.75rem]; background: linear-gradient(var(--color-deep), var(--color-teal) 45%, light-dark(#1d8a83, #0f6462)); }
         .app .relief { display: none; }
         /* Signing in and joining: the form stands on a wall with pinnacles, all of one height, in front of the sign of the family. */
         .app .gate { background: linear-gradient(var(--color-deep), var(--color-teal) 9rem, light-dark(#1d8a83, #0f6462) 20rem); }
@@ -324,9 +357,9 @@
         .app :is(.button, .button-plain, .button-light) { @apply min-h-12 rounded-full px-6 transition duration-150 active:scale-95; }
         .app .hero :is(.button, .button-light) { @apply min-h-11 border-[1.5px] px-4 text-[.95rem]; }
         .app .hero .button { @apply border-transparent; }
-        .app :is(.card, .panel, .note) { @apply rounded-2xl; }
-        .app :is(.card, .panel) { @apply border border-line shadow-sm; }
-        .app .field { @apply min-h-12 rounded-xl border-line; }
+        /* The towers of the front page stand on the words below them. */
+        .app .hero:has(.wall) { @apply rounded-none; }
+        .app .field { @apply min-h-12; }
         .app form.space-y-5 > .button { @apply w-full; }
         .app .node { @apply rounded-xl; }
         .app .node > :first-child { @apply rounded-s-[.65rem]; }
@@ -340,10 +373,10 @@
 /* Outside the layers, because these change spacing that the views set themselves. */
 @media (width < 64rem) {
     .app :is(.hero > *, #page > * > .max-w-page, #page > .pt-10) { padding-top: 1.25rem; padding-bottom: 1.5rem; }
+    .app .hero:has(.wall) > * { padding-bottom: 0 !important; }
     /* A row of filters slides sideways instead of taking three lines. */
     .app body:has(.gate) footer { @apply bg-page text-soft; }
     .app .gate .hero > * { padding-top: .5rem; padding-bottom: 2.5rem; }
     .app .chips { @apply -mx-4 flex-nowrap overflow-x-auto px-4; scrollbar-width: none; }
-    .app .chips > * { @apply flex-none rounded-full border border-line bg-page; }
-    .app .chips > [aria-pressed='true'] { @apply border-teal bg-teal; }
+    .app .chips > * { @apply flex-none; }
 }

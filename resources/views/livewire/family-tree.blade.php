@@ -1,13 +1,12 @@
-<div class="pt-10 pb-6 md:pt-14">
-    <div class="mx-auto max-w-page px-4">
-        <h1>{{ __('Family tree') }}</h1>
-        <div class="mt-4 max-w-xl">
-            @if ($me)
-                <p>{{ __('You are :name.', ['name' => $me->displayName()]) }}</p>
-                <x-child-of :person="$me" :deep="true" />
-            @endif
+<div class="pb-6">
+    <section class="hero">
+        <div class="mx-auto max-w-page px-4 py-8 md:py-12">
+            <h1>{{ __('Family tree') }}</h1>
+            @if ($me) <div class="mt-3 text-lg [&_span]:text-white!"><p>{{ __('You are :name.', ['name' => $me->displayName()]) }}</p><x-child-of :person="$me" :deep="true" /></div> @endif
         </div>
-        <div class="mt-5 flex flex-wrap items-end gap-3">
+    </section>
+    <div class="mx-auto max-w-page px-4">
+        <div class="mt-6 flex flex-wrap items-end gap-3">
             <div class="w-full max-w-md"><livewire:person-picker wire:model.live="find" :label="__('Search all names')" key="find" /></div>
             @if ($me) <button class="button-plain" wire:click="showMe">{{ __('Show where I am') }}</button> @endif
             @if ($top) <a class="button-plain" href="{{ route('tree.whole') }}"><x-icon name="whole" class="me-2 size-5!" />{{ config('family.tree_export') ? __('See it all, save or share') : __('See it all at a glance') }}</a> @endif
@@ -62,6 +61,6 @@
             @if (config('family.through')) <p class="mt-2 text-sm text-soft"><span class="node mothers mb-0! inline-flex! px-2 py-0.5"><i class="half"></i></span> {{ __('With this mark: belongs to the family through the mother. Without it: through the father, or not known yet.') }}</p> @endif
         </div>
     @else
-        <p class="note mx-4 mt-6">{{ __('There are no names in the record yet.') }}</p>
+        <div class="mx-auto max-w-page px-4"><x-empty icon="tree" class="mt-6">{{ __('There are no names in the record yet.') }}</x-empty></div>
     @endif
 </div>

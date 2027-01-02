@@ -1,8 +1,9 @@
 @php($names = fn ($link) => collect($link['shared'])->map(fn ($id) => $people[$id]->displayName())->join(', ', ' '.__('and').' '))
 @php($steps = fn ($count) => $count === 1 ? __('1 step') : __(':count steps', ['count' => $count]))
-<div class="mx-auto max-w-page px-4 py-10 md:py-14">
-    <h1>{{ __('How are we related?') }}</h1>
-    <div class="mt-6 grid max-w-4xl gap-4 sm:grid-cols-2">
+<div>
+<x-hero :title="__('How are we related?')" />
+<div class="mx-auto max-w-page px-4 py-10">
+    <div class="grid max-w-4xl gap-4 sm:grid-cols-2">
         <livewire:person-picker wire:model.live="first" :label="__('First person')" key="first" />
         <livewire:person-picker wire:model.live="second" :label="__('Second person')" key="second" />
     </div>
@@ -55,6 +56,7 @@
             @endif
         </section>
     @else
-        <p class="note mt-8 max-w-2xl">{{ __('Choose two people above to see how they are related.') }}</p>
+        <x-empty icon="related" class="mt-8">{{ __('Choose two people above to see how they are related.') }}</x-empty>
     @endif
+</div>
 </div>

@@ -2,12 +2,11 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
         <h1 class="mt-2">{{ __('Relatives who guide') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Ask an experienced relative to guide you with school, work or a business. Only the two of you read what you write here.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page space-y-12 px-4 py-10">
     @if ($open->isNotEmpty() || $over->isNotEmpty())
         <section id="mine">
@@ -91,10 +90,10 @@
             <x-select name="field" :label="__('Field')" :options="['' => __('All')] + App\Enums\Field::options()" wire:model.live="field" />
         </div>
         <p class="mt-5 text-soft" role="status">{{ __('People: :count', ['count' => number_format($guides->total())]) }}</p>
-        @if ($guides->isEmpty()) <p class="note mt-4 max-w-xl">{{ $filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody offers to guide yet. Could you be the first?') }}</p> @endif
+        @if ($guides->isEmpty()) <x-empty icon="people" class="mt-4">{{ $filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody offers to guide yet. Could you be the first?') }}</x-empty> @endif
         <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($guides as $user)
-                <li class="flex h-full flex-col rounded-xl border-[1.5px] border-line p-4 wrap-anywhere" wire:key="guide-{{ $user->id }}">
+                <li class="card flex h-full flex-col p-4! wrap-anywhere" wire:key="guide-{{ $user->id }}">
                     <div><x-person-link :person="$user->person" /></div>
                     @if ($user->profile->advice) <p class="mt-3 font-semibold"><bdi>{{ $user->profile->advice }}</bdi></p> @endif
                     <div class="mt-3 space-y-2 empty:hidden">@foreach (($talents[$user->id] ?? collect())->take(2) as $talent) <x-talent :$talent /> @endforeach</div>
@@ -111,7 +110,7 @@
         @endif
     </section>
 
-    <section class="rounded-xl bg-tint p-5">
+    <section class="rounded-2xl bg-tint p-5">
         <h2>{{ __('Can you guide someone?') }}</h2>
         <p class="mt-1 max-w-2xl">{{ $advises ? __('You offer advice, so relatives can ask you here. You say yes or no each time.') : __('Tick “Relatives may ask me for advice” on My page and write what about. You say yes or no each time.') }}</p>
         <p class="mt-3"><a class="button-plain" href="{{ route('me') }}#work">{{ $advises ? __('Change what I offer') : __('Offer my advice') }}</a></p>

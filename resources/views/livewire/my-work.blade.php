@@ -29,7 +29,7 @@
                     </ul>
                 @endif
                 @if ($kind === $which)
-                    <form wire:submit="save" class="mt-4 space-y-5 rounded-lg bg-tint p-4" wire:key="form-{{ $which }}-{{ $editing }}" x-data x-init="$el.querySelector('input')?.focus()">
+                    <form wire:submit="save" class="mt-4 space-y-5 rounded-2xl bg-tint p-4" wire:key="form-{{ $which }}-{{ $editing }}" x-data x-init="$el.querySelector('input')?.focus()">
                         <x-draft-note :from="$draftFrom" class="bg-page!" />
                         <datalist id="known-names">@foreach ($knownNames as $name) <option value="{{ $name }}"></option> @endforeach</datalist>
                         <datalist id="known-places">@foreach ($knownPlaces as $place) <option value="{{ $place }}"></option> @endforeach</datalist>

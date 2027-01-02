@@ -25,7 +25,6 @@
         @endif
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="space-y-8">
     <x-my-book ended />
@@ -150,7 +149,7 @@
             <h2>{{ __('Corrections I suggested') }}</h2>
             <ul class="mt-3 space-y-3">
                 @foreach ($suggestions as $change)
-                    <li class="rounded-lg bg-tint p-4" wire:key="{{ $change->id }}">
+                    <li class="rounded-2xl bg-tint p-4" wire:key="{{ $change->id }}">
                         <a class="link" href="{{ route('people.show', $change->person) }}">{{ $change->person->displayName() }}</a>
                         <p>{{ $change->summary() }}</p>
                         @if ($left = $change->leftOut()) <p>{{ __('Not added: :names', ['names' => $left]) }}</p> @endif

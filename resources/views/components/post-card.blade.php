@@ -1,7 +1,7 @@
 @props(['post'])
 @php($words = $post->words())
 @php($writer = $post->user)
-<a href="{{ route('news.show', $post) }}" {{ $attributes->class('flex h-full flex-col overflow-hidden rounded-xl border-[1.5px] border-line border-t-[6px] border-t-clay bg-page hover:border-frame hover:bg-tint') }}>
+<a href="{{ route('news.show', $post) }}" {{ $attributes->class('flex h-full flex-col overflow-hidden surface') }}>
     @if ($post->picture) <img src="{{ route('picture', [$post->picture, App\Support\Pictures::CARD]) }}" alt="" loading="lazy" decoding="async" class="block aspect-4/3 w-full object-cover"> @endif
     <span class="flex flex-1 flex-col p-4 wrap-anywhere">
         <span class="text-sm font-semibold text-link">{{ $post->kind->label() }}@if ($post->for_house && $post->house) <span class="font-normal text-soft">{{ __('For the house of :name', ['name' => $post->house->displayName()]) }}</span>@endif</span>

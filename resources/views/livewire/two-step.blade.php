@@ -6,7 +6,6 @@
         <p class="mt-3 max-w-2xl text-lg">{{ __('After your password, the site asks for a code from your phone. So nobody can use your account with the password alone.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
 <div class="max-w-2xl space-y-8">
     @if ($needed) <p class="note font-semibold">{{ __('You help to look after the family record, so your account needs this. Switch it on to go on.') }}</p> @endif
@@ -15,7 +14,7 @@
         <section class="panel scroll-mt-24 space-y-4" wire:key="codes-{{ $codes[0] }}" x-init="$nextTick(() => $el.scrollIntoView())" x-data="keeper(@js(implode("\n", $codes)))">
             <h2>{{ __('Keep your recovery codes') }}</h2>
             <p>{{ __('If you lose your phone, one of these codes lets you in. Each works once. Write them on paper or keep them in a safe place that is not on this phone. They are not shown again.') }}</p>
-            <ul class="grid gap-x-6 gap-y-2 rounded-lg bg-tint p-4 font-mono text-lg sm:grid-cols-2" dir="ltr">
+            <ul class="grid gap-x-6 gap-y-2 rounded-2xl bg-tint p-4 font-mono text-lg sm:grid-cols-2" dir="ltr">
                 @foreach ($codes as $one) <li>{{ $one }}</li> @endforeach
             </ul>
             <div class="flex flex-wrap items-center gap-3">
