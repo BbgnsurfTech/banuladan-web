@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\IdeaStatus;
+use App\Enums\Note;
 use App\Livewire\Concerns\KeepsDraft;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
@@ -161,7 +162,7 @@ class Ideas extends Component
                 'quote' => $idea->answer,
                 'button' => __('See the suggestions'),
                 'url' => route('ideas', ['list' => 'mine']),
-            ]);
+            ], [Note::Mine, fn () => __('News about your suggestion')]);
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
 use App\Livewire\Concerns\InMarket;
 use App\Livewire\Concerns\SlowsDown;
 use App\Livewire\Concerns\Tells;
@@ -63,7 +64,7 @@ class ShowShop extends Component
                 'lines' => [__('A relative asks something under your advert in the family market.')],
                 'button' => __('Read and answer'),
                 'url' => route('market.show', $shop),
-            ]);
+            ], [Note::Mine, fn () => __('A question about your advert')]);
         }
     }
 
@@ -84,7 +85,7 @@ class ShowShop extends Component
                 'lines' => [__('The seller answered your question in the family market.')],
                 'button' => __('Read the answer'),
                 'url' => route('market.show', $shop),
-            ]);
+            ], [Note::Mine, fn () => __('An answer to your question in the family market')]);
         }
     }
 
@@ -112,7 +113,7 @@ class ShowShop extends Component
             'quote' => $shop->stopped_because,
             'button' => __('Open my advert'),
             'url' => route('market.show', $shop),
-        ]);
+        ], [Note::Mine, fn () => __('Your advert was taken down')]);
     }
 
     public function putBack(): void
