@@ -117,6 +117,14 @@ document.addEventListener('livewire:navigated', () => {
     first = false;
 });
 
+// A picture shimmers until it is there, or until it is clear that it will not come. These events do not rise, so they are caught on the way down.
+for (const event of ['load', 'error']) document.addEventListener(event, ({ target }) => target.classList?.remove('shimmer'), true);
+// Pictures that were there before this file, or that got the class back when the page was written again.
+const settle = () => document.querySelectorAll('img.shimmer').forEach((picture) => picture.complete && picture.classList.remove('shimmer'));
+settle();
+document.addEventListener('livewire:navigated', settle);
+document.addEventListener('livewire:init', () => window.Livewire.hook('morphed', settle));
+
 // The part of the page that shows what the site is doing. Every page has its own, but the site is watched only once.
 let teller = null;
 

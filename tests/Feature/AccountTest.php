@@ -621,6 +621,9 @@ class AccountTest extends TestCase
         $this->get($url, $tag)->assertStatus(304);
         $this->assertStringContainsString('private', $this->get(route('picture', $name))->headers->get('Cache-Control'));
         $this->get(route('picture', $name).'/33')->assertNotFound();
+        $this->assertSame([Pictures::SIZE, Pictures::SIZE], Pictures::shape($name));
+        $this->assertNull(Pictures::shape('gone.jpg'));
+        $this->get(route('people.show', $this->child))->assertOk()->assertSee('shimmer', false);
         $this->get(route('picture', [$name, Pictures::LARGE]))->assertOk();
         $this->assertCount(2, $small());
 

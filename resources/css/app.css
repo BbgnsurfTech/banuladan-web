@@ -436,6 +436,16 @@
     @media (prefers-reduced-motion: reduce) { .helper-button .eyes, .helper-panel[open] { animation: none; } }
 }
 
+/* A light that runs over the place of a picture until it is there. resources/js/app.js takes the class away then.
+   Outside the layers, because a face has a colour of its own behind it. */
+.shimmer {
+    background: linear-gradient(100deg, transparent 35%, light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .16)) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat light-dark(#d5e5e3, #1b4344);
+    animation: shimmer 1.4s ease-in-out .15s infinite;
+}
+[dir=rtl] .shimmer { animation-direction: reverse; }
+@keyframes shimmer { from { background-position-x: 150%; } to { background-position-x: -50%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; } }
+
 /* Outside the layers, because these change spacing that the views set themselves. */
 @media (width < 64rem) {
     .app :is(.hero > *, #page > * > .max-w-page, #page > .pt-10) { padding-top: 1.25rem; padding-bottom: 1.5rem; }

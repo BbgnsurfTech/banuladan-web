@@ -29,7 +29,7 @@
     @endif
 
     <section>
-        @if ($shop->picture) <x-shop-picture :name="$shop->name" :picture="$shop->picture" :size="App\Support\Pictures::PAGE" class="mb-6 max-h-96 rounded-xl" /> @endif
+        @if ($shop->picture) <x-shop-picture :name="$shop->name" :picture="$shop->picture" :size="App\Support\Pictures::PAGE" :style="($shape = App\Support\Pictures::shape($shop->picture)) ? 'aspect-ratio: '.implode(' / ', $shape) : null" class="mb-6 max-h-96 rounded-xl" /> @endif
         <p class="max-w-2xl text-lg whitespace-pre-line wrap-anywhere" dir="auto">{{ $shop->about }}</p>
     </section>
 
