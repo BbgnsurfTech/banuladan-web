@@ -101,7 +101,7 @@ class ShowPerson extends Component
             'outside' => $through ? $this->person->parents->find($kinship->fatherOutside($this->person->id)) : null,
             'relation' => $other ? $kinship->term($viewer->person_id, $this->person->id) : null,
             'details' => $concealed ? [] : ($this->person->user?->profile?->seenBy($viewer) ?? []),
-            'picture' => app(Pictures::class)->of($this->person),
+            'picture' => app(Pictures::class)->of($this->person, Pictures::LARGE),
             'shops' => config('family.market') && ! $concealed && $this->person->user ? $this->person->user->shops()->shown()->latest('id')->get() : collect(),
             'voices' => config('family.voices') && ! $concealed ? Recording::query()->heardBy($viewer)->where('person_id', $this->person->id)->latest('id')->get() : collect(),
             'employment' => $concealed ? null : $this->person->user?->profile?->employmentFor($viewer),

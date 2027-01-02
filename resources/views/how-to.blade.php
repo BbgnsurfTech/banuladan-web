@@ -32,7 +32,7 @@
                                 @foreach ($topic['steps'] as $step)
                                     <li class="flex gap-3"><span class="inline-flex size-7 flex-none items-center justify-center rounded-full bg-teal text-sm font-bold text-white" aria-hidden="true">{{ $loop->iteration }}</span><span class="min-w-0 flex-1 pt-0.5 xl:flex xl:items-start xl:justify-between xl:gap-6"><span class="min-w-0">{{ App\Support\HowTo::text($step) }}</span>
                                         @if ($picture = App\Support\HowTo::picture($id, $loop->iteration))
-                                            <a href="{{ $picture['url'] }}" target="_blank" class="mt-3 mb-2 block w-fit max-sm:-ms-10 max-sm:w-[calc(100%+2.5rem)] xl:mt-0 xl:w-96 xl:flex-none"><img src="{{ $picture['url'] }}" width="{{ $picture['width'] }}" height="{{ $picture['height'] }}" loading="lazy" alt="{{ __('Picture for step :number. It opens larger.', ['number' => $loop->iteration]) }}" class="h-auto max-w-full max-sm:w-full rounded-xl border-[1.5px] border-line"></a>
+                                            <a href="{{ $picture['url'] }}" target="_blank" class="mt-3 mb-2 block w-fit max-sm:-ms-10 max-sm:w-[calc(100%+2.5rem)] xl:mt-0 xl:w-96 xl:flex-none"><img src="{{ $picture['url'] }}" width="{{ $picture['width'] }}" height="{{ $picture['height'] }}" loading="lazy" decoding="async" alt="{{ __('Picture for step :number. It opens larger.', ['number' => $loop->iteration]) }}" class="h-auto max-w-full max-sm:w-full rounded-xl border-[1.5px] border-line"></a>
                                         @endif
                                     </span></li>
                                 @endforeach
