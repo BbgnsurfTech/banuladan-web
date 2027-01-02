@@ -287,7 +287,7 @@ const [, , site, language, folder] = process.argv;
     await page.locator('#reason').fill('...');
     await shot(page, 'take-down-2', [[2, 'form[wire\\:submit=takeDown]']], [has(page, 'section.card', '#reason')]);
     await go(page, '/admin');
-    await shot(page, 'start-1', [[1, 'section.border-clay']], ['h1']);
+    await shot(page, 'start-1', [[1, 'section[data-todo]']], ['h1']);
     await go(page, '/admin/access');
     const invite = page.locator('form[wire\\:submit=invite]');
     await find(page, picker(invite).first(), 'Kabir');

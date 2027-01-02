@@ -57,9 +57,9 @@
     </div>
     <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p class="text-soft" role="status">{{ __('Accounts: :count', ['count' => number_format($users->total())]) }}</p>
-        <div class="flex rounded-lg border border-soft p-0.5" role="group" aria-label="{{ __('View') }}">
+        <div class="segments" role="group" aria-label="{{ __('View') }}">
             @foreach (['cards' => __('Cards'), 'table' => __('Table')] as $value => $text)
-                <button type="button" wire:click="$set('look', '{{ $value }}')" aria-pressed="{{ $look === $value ? 'true' : 'false' }}" class="min-h-10 cursor-pointer rounded-md px-4 font-semibold text-link hover:bg-tint aria-pressed:bg-teal aria-pressed:text-white">{{ $text }}</button>
+                <button type="button" wire:click="$set('look', '{{ $value }}')" aria-pressed="{{ $look === $value ? 'true' : 'false' }}" class="segment">{{ $text }}</button>
             @endforeach
         </div>
     </div>

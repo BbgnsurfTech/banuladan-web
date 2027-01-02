@@ -1,7 +1,7 @@
 <x-admin :title="__('Front page')" :intro="__('What visitors read. A text that is empty in one language is shown in English.')" :$done :$problem>
     <form wire:submit="save">
         <div class="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Language of the texts') }}">
-            @foreach (config('family.locales') as $code => $locale) <button type="button" lang="{{ $code }}" wire:click="$set('lang', '{{ $code }}')" aria-pressed="{{ $lang === $code ? 'true' : 'false' }}" class="{{ $lang === $code ? 'button' : 'button-plain' }}">{{ $locale['label'] }}</button> @endforeach
+            @foreach (config('family.locales') as $code => $locale) <button type="button" lang="{{ $code }}" wire:click="$set('lang', '{{ $code }}')" aria-pressed="{{ $lang === $code ? 'true' : 'false' }}" class="option">{{ $locale['label'] }}</button> @endforeach
             @if ($lang !== 'en' && $ai) <button type="button" class="link min-h-11 cursor-pointer px-3" wire:click="translate" wire:loading.attr="disabled" wire:target="translate"><span wire:loading.remove wire:target="translate">{{ __('Fill the empty texts with AI') }}</span><span wire:loading wire:target="translate">{{ __('Working on it') }}</span></button> @endif
         </div>
         @php($dir = config("family.locales.$lang.dir"))

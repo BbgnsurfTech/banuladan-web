@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('voices') }}">{{ __('Back to the voices') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('voices') }}">{{ __('Back to the voices') }}</a></p>
         <h1 class="mt-2 wrap-anywhere" dir="auto">{{ $recording->title }}</h1>
         <p class="mt-3 text-lg">{{ __('Told by :name', ['name' => $person->displayName()]) }}</p>
         @if ($keeps)
@@ -14,7 +14,6 @@
         @endif
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-8">
     @if ($there)

@@ -8,10 +8,9 @@
         <a class="button flex-none self-start md:self-auto" href="{{ route('opportunities.new') }}">{{ __('Share an opportunity') }}</a>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if (config('family.directory'))
-        <section class="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-tint p-5">
+        <section class="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-tint p-5">
             <div class="min-w-60 flex-1"><h2>{{ __('Relatives who guide') }}</h2>
                 <p class="mt-1">{{ $asked ? __('Relatives who wait for your answer: :count', ['count' => $asked]) : __('Someone in the family did it before you. Ask them to guide you with school, work or a business.') }}</p></div>
             <a class="button-plain" href="{{ route('guides') }}">{{ $asked ? __('Read and answer') : __('Find a guide') }}</a>
@@ -43,7 +42,7 @@
     </div>
     <p class="mt-5 text-soft" role="status">{{ __('Opportunities: :count', ['count' => number_format($openings->total())]) }}</p>
     @if ($openings->isEmpty())
-        <p class="note mt-4 max-w-xl">{{ $filtered ? __('Nothing like that yet. Try another word, or choose All.') : __('Nothing is here yet. Did you see a job, a scholarship or a course? Share it.') }}</p>
+        <x-empty icon="opportunities" class="mt-4">{{ $filtered ? __('Nothing like that yet. Try another word, or choose All.') : __('Nothing is here yet. Did you see a job, a scholarship or a course? Share it.') }}</x-empty>
     @endif
     <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($openings as $opening) <li wire:key="{{ $opening->id }}"><x-opening-card :$opening /></li> @endforeach

@@ -8,7 +8,6 @@
         @if ($decides) <button type="button" class="button-light flex-none cursor-pointer self-start md:self-auto" wire:click="$toggle('asking')" aria-expanded="{{ $asking ? 'true' : 'false' }}">{{ __('Add a question') }}</button> @endif
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if ($asking && $decides)
         <form wire:submit="ask" class="panel mb-10 max-w-3xl space-y-5">
@@ -34,11 +33,11 @@
     </div>
     <div class="chips mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('What to show') }}">
         @foreach ($counts as $which => [$text, $count])
-            <button type="button" class="min-h-11 cursor-pointer rounded-lg border-[1.5px] border-line px-4 font-semibold hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="show('{{ $which }}')" aria-pressed="{{ $list === $which ? 'true' : 'false' }}">{{ $text }} ({{ number_format($count) }})</button>
+            <button type="button" class="option" wire:click="show('{{ $which }}')" aria-pressed="{{ $list === $which ? 'true' : 'false' }}">{{ $text }} ({{ number_format($count) }})</button>
         @endforeach
     </div>
     @if ($questions->isEmpty())
-        <p class="note mt-6 max-w-xl">{{ trim($search) !== '' ? __('No question here has that name.') : ['open' => __('There are no open questions now.'), 'mine' => __('You have not answered a question yet.'), 'answered' => __('No open question has an answer yet.'), 'settled' => __('No question is settled yet.')][$list] }}</p>
+        <x-empty icon="records" class="mt-6">{{ trim($search) !== '' ? __('No question here has that name.') : ['open' => __('There are no open questions now.'), 'mine' => __('You have not answered a question yet.'), 'answered' => __('No open question has an answer yet.'), 'settled' => __('No question is settled yet.')][$list] }}</x-empty>
     @endif
 
     <ul class="mt-6 max-w-3xl space-y-6">
@@ -66,7 +65,7 @@
                     @if ($words['choices'])
                         <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('Your answer') }}">
                             @foreach ($words['choices'] as $at => $choice)
-                                <button type="button" class="min-h-11 cursor-pointer rounded-lg border border-soft px-4 py-2 font-semibold text-link hover:bg-tint aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="choose({{ $question->id }}, {{ $at }})" aria-pressed="{{ $own?->choice === $at ? 'true' : 'false' }}" dir="auto">{{ $choice }}</button>
+                                <button type="button" class="option" wire:click="choose({{ $question->id }}, {{ $at }})" aria-pressed="{{ $own?->choice === $at ? 'true' : 'false' }}" dir="auto">{{ $choice }}</button>
                             @endforeach
                         </div>
                     @endif
@@ -80,7 +79,7 @@
                         </form>
                     @else
                         @if ($own?->note)
-                            <div class="mt-4 rounded-lg bg-tint p-4 wrap-anywhere"><p class="font-semibold">{{ __('Your answer') }}</p><p class="whitespace-pre-line" dir="auto">{{ $own->note }}</p>@if ($own->heard_from) <p class="text-sm text-soft">{{ __('From:') }} <bdi>{{ $own->heard_from }}</bdi></p> @endif</div>
+                            <div class="mt-4 rounded-2xl bg-tint p-4 wrap-anywhere"><p class="font-semibold">{{ __('Your answer') }}</p><p class="whitespace-pre-line" dir="auto">{{ $own->note }}</p>@if ($own->heard_from) <p class="text-sm text-soft">{{ __('From:') }} <bdi>{{ $own->heard_from }}</bdi></p> @endif</div>
                         @endif
                         <div class="mt-2 flex flex-wrap gap-x-6">
                             <button type="button" class="link min-h-11 cursor-pointer font-semibold" wire:click="write({{ $question->id }})">{{ $own?->note ? __('Change what I wrote') : __('Write what you know') }}<span class="sr-only">: {{ $title }}</span></button>

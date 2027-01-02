@@ -4,14 +4,14 @@
 ])
 @php($adds = $kind === 'parent')
 @php($several = in_array($kind, ['child', 'spouse'], true))
-<div class="mx-auto max-w-2xl px-4 py-10 md:py-14">
-    <p class="app:hidden"><a class="link" href="{{ route('people.show', $person) }}">{{ __('Back to :name', ['name' => $person->displayName()]) }}</a></p>
-    <h1 class="mt-4">{{ __('Suggest a correction') }}</h1>
-    <p class="mt-3">{{ __('A custodian of this house reads it first. Nothing changes until they agree.') }}</p>
+<div>
+<x-hero :title="__('Suggest a correction')" :intro="__('A custodian of this house reads it first. Nothing changes until they agree.')" :back="[route('people.show', $person), __('Back to :name', ['name' => $person->displayName()])]" />
+<div class="mx-auto max-w-page px-4 py-10">
+<div class="max-w-2xl">
     @if ($sent) <p class="note mt-4" role="status">{{ __('Thank you. Your suggestion was sent. You can follow it on your page.') }}</p> @endif
     @if ($kind === 'child' && App\Support\Answerer::open()) <p class="mt-3">{{ __('Do you have a whole list, on paper or in a message?') }} <a class="link" href="{{ route('people.list', $person) }}">{{ __('Let :helper read it', ['helper' => App\Support\Assistant::name()]) }}</a></p> @endif
     <x-draft-note :from="$draftFrom" class="mt-4" />
-    <form wire:submit="send" class="panel mt-6 space-y-5">
+    <form wire:submit="send" class="panel space-y-5 not-first:mt-6">
         <div>
             <label for="kind" class="mb-1 block font-semibold">{{ __('What should change?') }}</label>
             <select id="kind" class="field" wire:model.live="kind">
@@ -33,7 +33,7 @@
         @if ($several)
             <ol class="space-y-4">
                 @foreach ($people as $line => $one)
-                    <li class="rounded-lg bg-tint p-4" wire:key="{{ $line }}" @if ($loop->last && ! $loop->first) x-data x-init="$el.querySelector('input')?.focus()" @endif>
+                    <li class="rounded-2xl bg-tint p-4" wire:key="{{ $line }}" @if ($loop->last && ! $loop->first) x-data x-init="$el.querySelector('input')?.focus()" @endif>
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="text-base font-semibold">{{ $kind === 'child' ? __('Child :number', ['number' => $loop->iteration]) : __('Husband or wife :number', ['number' => $loop->iteration]) }}</h2>
                             @if (count($people) > 1) <button type="button" class="link min-h-11 cursor-pointer" x-on:click="([...$el.closest('li').querySelectorAll('input')].every((box) => ! box.value) || confirm(@js(__('Remove this one? What you wrote in it is lost.')))) && $wire.removeLine(@js($line))" aria-label="{{ __('Remove number :number', ['number' => $loop->iteration]) }}">{{ __('Remove') }}</button> @endif
@@ -76,4 +76,6 @@
         <button class="button">{{ __('Send the suggestion') }}</button>
         <x-draft :parts="['kind', 'name', 'sex', 'role', 'other', 'people', 'wrong', 'note']" :kept="$draftFrom" />
     </form>
+</div>
+</div>
 </div>

@@ -33,7 +33,7 @@
         </a>
     @endif
 
-    <ul class="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-8" aria-label="{{ __('What you can do here') }}">
+    <ul class="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-8 lg:gap-3" aria-label="{{ __('What you can do here') }}">
         @foreach ($actions as [$icon, $href, $text])
             <li><a href="{{ $href }}" class="tile"><span><x-icon :name="$icon" class="size-7!" /></span>{{ $text }}</a></li>
         @endforeach

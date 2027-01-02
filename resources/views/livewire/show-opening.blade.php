@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('opportunities') }}">{{ __('Back to the opportunities') }}</a></p>
         <p class="mt-2">{{ $opening->kind->label() }}@if ($opening->field), {{ $opening->field->label() }}@endif</p>
         <h1 class="mt-1 wrap-anywhere"><bdi>{{ $opening->title }}</bdi></h1>
         @if ($opening->host || $opening->town) <p class="mt-2 text-lg"><bdi>{{ implode(', ', array_filter([$opening->host, $opening->town])) }}</bdi></p> @endif
@@ -13,11 +13,10 @@
         </div>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-6">
     @if ($opening->stopped_at)
-        <div class="rounded-xl border-[1.5px] border-clay p-5">
+        <div class="card border-clay!">
             <p class="font-semibold">{{ __('This was taken down. Members do not see it.') }}</p>
             <p class="mt-1">{{ __('The reason:') }} <bdi>{{ $opening->stopped_because }}</bdi></p>
         </div>

@@ -8,7 +8,6 @@
         <a class="button flex-none self-start md:self-auto" href="{{ route('market.new') }}">{{ __('Place an advert') }}</a>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if ($mine->isNotEmpty())
         <section class="mb-10">
@@ -35,7 +34,7 @@
     </div>
     <p class="mt-5 text-soft" role="status">{{ __('Adverts: :count', ['count' => number_format($shops->total())]) }}</p>
     @if ($shops->isEmpty())
-        <p class="note mt-4 max-w-xl">{{ $search !== '' || $trade !== '' || $kind !== '' ? __('Nothing like that yet. Try another word, or choose All.') : __('The market is still empty. Be the first to show what you sell or do.') }}</p>
+        <x-empty icon="market" class="mt-4">{{ $search !== '' || $trade !== '' || $kind !== '' ? __('Nothing like that yet. Try another word, or choose All.') : __('The market is still empty. Be the first to show what you sell or do.') }}</x-empty>
     @endif
     <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($shops as $shop) <li wire:key="{{ $shop->id }}"><x-shop-card :$shop /></li> @endforeach

@@ -2,7 +2,7 @@
 <div class="relative">
     <label for="{{ $id }}" class="mb-1 block font-semibold">{{ $label }}</label>
     @if ($chosen)
-        <div class="flex min-h-11 items-center gap-3 rounded-lg border border-soft px-3 py-1">
+        <div class="flex min-h-11 items-center gap-3 rounded-xl border border-edge bg-page px-3 py-1">
             <span class="flex-1"><span class="font-semibold">{{ $chosen->displayName() }}</span>
                 @if ($latin = $chosen->latinName()) <span class="latin">{{ $latin }}</span> @endif
                 <x-child-of :person="$chosen" />
@@ -16,7 +16,7 @@
             @if ($total > $people->count()) <p class="sr-only">{{ __('Names: :count', ['count' => $total]) }}. {{ __('Type more of the name to see fewer.') }}</p> @endif
         </div>
         @if ($people->isNotEmpty())
-        <ul class="absolute inset-x-0 top-full z-20 mt-1 max-h-96 divide-y divide-line overflow-auto rounded-lg border-[1.5px] border-frame bg-page shadow-xl">
+        <ul class="absolute inset-x-0 top-full z-20 mt-1 max-h-96 divide-y divide-line overflow-auto rounded-xl border border-line bg-page shadow-xl">
             @if ($near) <li class="px-4 py-2 text-sm text-soft">{{ __('Nobody is written exactly like this. These names are close.') }}</li> @endif
             @foreach ($people as $person)
                 <li wire:key="{{ $person->id }}">

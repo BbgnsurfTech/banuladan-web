@@ -1,17 +1,17 @@
-<div class="mx-auto max-w-page px-4 py-10 md:py-14">
-    <h1>{{ __('Requests') }}</h1>
-    <p class="mt-2"><a class="link inline-flex min-h-11 items-center" href="{{ route('how-to') }}#let-in">{{ __('Read how to do this') }}</a></p>
+<div>
+<x-hero :title="__('Requests')"><a class="button-light" href="{{ route('how-to') }}#let-in">{{ __('Read how to do this') }}</a></x-hero>
+<div class="mx-auto max-w-page px-4 py-10">
     @unless (auth()->user()->hasEnabledTwoFactorAuthentication()) <p class="note mt-3 max-w-2xl">{{ __('Your account can change the family record. Protect it with a code from your phone, besides your password.') }} <a class="link inline-flex min-h-11 items-center" href="{{ route('two-step') }}">{{ __('Switch on two-step sign-in') }}</a></p> @endunless
 
     @if ($fathers) <p class="mt-3">{{ __('Children whose father is not recorded: :count.', ['count' => number_format($fathers)]) }} <a class="link inline-flex min-h-11 items-center" href="{{ route('fathers') }}">{{ __('Fill in the fathers') }}</a></p> @endif
 
     <section class="mt-8">
         <h2>{{ __('People who ask to join') }} ({{ $waiting }})</h2>
-        @if (! $waiting) <p class="note mt-3 max-w-xl">{{ __('No one is waiting.') }}</p>
+        @if (! $waiting) <x-empty icon="requests" class="mt-3">{{ __('No one is waiting.') }}</x-empty>
         @else
-            <div class="mt-4 inline-flex max-w-full flex-wrap rounded-lg border border-soft p-0.5" role="group" aria-label="{{ __('Filter by email') }}">
+            <div class="segments mt-4" role="group" aria-label="{{ __('Filter by email') }}">
                 @foreach ($emails as $value => [$text, $number])
-                    <button type="button" wire:click="$set('email', '{{ $value }}')" aria-pressed="{{ $email === $value ? 'true' : 'false' }}" class="min-h-10 cursor-pointer rounded-md px-4 font-semibold text-link hover:bg-tint aria-pressed:bg-teal aria-pressed:text-white">{{ $text }} ({{ $number }})</button>
+                    <button type="button" wire:click="$set('email', '{{ $value }}')" aria-pressed="{{ $email === $value ? 'true' : 'false' }}" class="segment">{{ $text }} ({{ $number }})</button>
                 @endforeach
             </div>
             <p class="mt-2 text-soft">{{ __('You can let someone in once they have confirmed their email.') }}</p>
@@ -21,7 +21,7 @@
                     <button class="button-plain" wire:click="askToChoose">{{ __('Send them an email') }}</button>
                 </div>
             @endif
-            @if ($claims->isEmpty()) <p class="note mt-4 max-w-xl" role="status">{{ __('No request fits this.') }}</p> @endif
+            @if ($claims->isEmpty()) <x-empty icon="requests" class="mt-4" role="status">{{ __('No request fits this.') }}</x-empty> @endif
         @endif
         <ul class="mt-4 space-y-5">
             @foreach ($claims as $claim)
@@ -38,7 +38,7 @@
                     </div>
                     <div class="space-y-5">
                         @if ($claim->person)
-                            <div class="rounded-lg bg-tint p-4">
+                            <div class="rounded-2xl bg-tint p-4">
                                 <p class="font-semibold">{{ $claim->missing ? __('They are not in the record yet. This is where they say they belong:') : __('They say that this is them:') }}</p>
                                 <x-chosen :$claim />
                                 @if ($claim->missing && $claim->person->children->isNotEmpty())
@@ -64,7 +64,7 @@
 
     <section class="mt-12">
         <h2>{{ __('Corrections') }} ({{ $changes->count() }})</h2>
-        @if ($changes->isEmpty()) <p class="note mt-3 max-w-xl">{{ __('No corrections are waiting.') }}</p> @endif
+        @if ($changes->isEmpty()) <x-empty icon="requests" class="mt-3">{{ __('No corrections are waiting.') }}</x-empty> @endif
         <ul class="mt-4 space-y-5">
             @foreach ($changes as $change)
                 <li class="panel grid gap-x-10 gap-y-5 lg:grid-cols-2" wire:key="change-{{ $change->id }}">
@@ -143,4 +143,5 @@
         </ul>
     </section>
     @endif
+</div>
 </div>

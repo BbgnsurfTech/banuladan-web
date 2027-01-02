@@ -1,12 +1,11 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $person ? route('people.show', $person) : route('records') }}">{{ $person ? __('Back to :name', ['name' => $person->displayName()]) : __('Back to the records office') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ $person ? route('people.show', $person) : route('records') }}">{{ $person ? __('Back to :name', ['name' => $person->displayName()]) : __('Back to the records office') }}</a></p>
         <h1 class="mt-2">{{ $person ? __('Family list for :name', ['name' => $person->displayName()]) : __('Add a family list') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __(':helper, the AI helper, copies the names from your list, and the site compares them with the record. You look them over, and a custodian decides. Nothing enters the tree before that.', ['helper' => App\Support\Assistant::name()]) }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-3xl px-4 py-10">
 @if (! $person)
     <div class="panel">
@@ -24,7 +23,7 @@
             <form wire:submit="read" class="mt-4 space-y-5" x-data="{ sending: 0 }" @photo-start="sending++" @photo-end="sending--">
                 <x-textarea name="text" :label="__('Paste or write the list')" rows="8" wire:model="text" maxlength="12000" />
                 <x-photo name="photo" :label="__('Or a photograph of it')" :longest="2000" :help="__('Take it from straight above, in good light, one page at a time. The site does not keep the photograph.')" />
-                <p class="rounded-lg bg-tint p-4">{{ $service ? __('The list and the photograph are sent to :service, an AI service outside this site. Leave out phone numbers, addresses and anything that should stay in the family.', ['service' => $service]) : __('The list and the photograph are sent to an AI service outside this site. Leave out phone numbers, addresses and anything that should stay in the family.') }}</p>
+                <p class="rounded-2xl bg-tint p-4">{{ $service ? __('The list and the photograph are sent to :service, an AI service outside this site. Leave out phone numbers, addresses and anything that should stay in the family.', ['service' => $service]) : __('The list and the photograph are sent to an AI service outside this site. Leave out phone numbers, addresses and anything that should stay in the family.') }}</p>
                 @if ($problem !== '') <p class="error" role="alert">{{ $problem }}</p> @endif
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <button class="button" :disabled="sending > 0" wire:loading.attr="disabled" wire:target="read">{{ __('Read the names') }}</button>
@@ -54,7 +53,7 @@
                 @if ($group !== $before)
                     <h3 class="mt-8 mb-3 text-lg font-semibold" wire:key="group-{{ $key }}">{{ $row['as'] === 'spouse' ? __('Married to :name', ['name' => $upper]) : ($row['other'] !== '' ? __('Children of :name and :other', ['name' => $upper, 'other' => $rows[$row['other']]['name']]) : __('Children of :name', ['name' => $upper])) }}</h3>
                 @endif
-                <div @class(['mb-3 rounded-lg border-[1.5px] p-4', 'border-clay' => $one['open'], 'border-line' => ! $one['open'], 'bg-tint' => $one['linked'] || $one['lost'] || $row['choice'] === 'leave']) wire:key="row-{{ $key }}" role="group" aria-label="{{ $row['name'] }}">
+                <div @class(['mb-3 rounded-2xl border p-4', 'border-clay' => $one['open'], 'border-line' => ! $one['open'], 'bg-page' => ! ($one['linked'] || $one['lost'] || $row['choice'] === 'leave'), 'bg-tint' => $one['linked'] || $one['lost'] || $row['choice'] === 'leave']) wire:key="row-{{ $key }}" role="group" aria-label="{{ $row['name'] }}">
                     <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1.1fr)]">
                         <x-input :name="$id.'.name'" :label="$row['number'] !== '' ? __('Name, number :number', ['number' => $row['number']]) : __('Name')" wire:model.live.blur="{{ $id }}.name" dir="auto" autocomplete="off" maxlength="255" />
                         <x-select :name="$id.'.sex'" :label="__('Male or female')" :options="['' => __('Not known'), 'm' => __('Male'), 'f' => __('Female')]" wire:model.live="{{ $id }}.sex" />

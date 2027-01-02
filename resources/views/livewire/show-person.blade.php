@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('people') }}">{{ __('Back to all names') }}</a></p>
         <div class="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center app:mt-0! app:flex-col app:items-center! app:gap-3 app:text-center">
             <x-face :name="$person->displayName()" :$picture big />
             <div>
@@ -34,7 +34,6 @@
         @unless ($concealed) <p class="mt-3 app:mt-1 app:text-center"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('privacy', ['record' => $person->record_no]) }}#ask">{{ __('Ask to hide this name or take it out') }}</a></p> @endunless
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div>
     @if ($twin = $person->possibleDuplicateOf)

@@ -10,7 +10,7 @@
         <button type="button" class="link min-h-11 cursor-pointer" wire:click="back">{{ __('Back to the names') }}</button>
         <x-draft-note :from="$draftFrom" class="mt-3" />
         <form wire:submit="save" class="mt-3 space-y-6" novalidate>
-            <div class="rounded-lg bg-tint p-4">
+            <div class="rounded-2xl bg-tint p-4">
                 <span class="text-xl font-semibold">{{ $person->displayName() }}</span>
                 @if ($latin = $person->latinName()) <span class="latin">{{ $latin }}</span> @endif
                 <x-child-of :$person :deep="true" />

@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('market') }}">{{ __('Back to the market') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('market') }}">{{ __('Back to the market') }}</a></p>
         <h1 class="mt-2 wrap-anywhere"><bdi>{{ $shop->name }}</bdi></h1>
         <p class="mt-2 text-lg">{{ $shop->trade->label() }}@if ($shop->town), <bdi>{{ $shop->town }}</bdi>@endif</p>
         <div class="mt-6 flex flex-wrap gap-3 empty:hidden">
@@ -16,11 +16,10 @@
         </div>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-12">
     @if ($shop->stopped_at)
-        <div class="rounded-xl border-[1.5px] border-clay p-5">
+        <div class="card border-clay!">
             <p class="font-semibold">{{ __('This advert was taken down. Members do not see it.') }}</p>
             <p class="mt-1">{{ __('The reason:') }} <bdi>{{ $shop->stopped_because }}</bdi></p>
             @if ($own) <p class="mt-1">{{ __('Change what is wrong, then ask a custodian or administrator to put it back.') }}</p> @endif
@@ -39,7 +38,7 @@
             <h2>{{ __('What you can get here') }}</h2>
             <ul class="mt-4 grid gap-5 sm:grid-cols-2">
                 @foreach ($wares as $ware)
-                    <li class="flex flex-col overflow-hidden rounded-xl border-[1.5px] border-line" wire:key="ware-{{ $ware->id }}">
+                    <li class="flex flex-col card overflow-hidden p-0!" wire:key="ware-{{ $ware->id }}">
                         @if ($ware->picture) <a href="{{ route('picture', $ware->picture) }}" target="_blank" aria-label="{{ __('Larger picture of :name', ['name' => $ware->name]) }}"><x-shop-picture :name="$ware->name" :picture="$ware->picture" class="aspect-4/3" /></a> @endif
                         <div class="flex flex-1 flex-col p-4 wrap-anywhere">
                             <h3 class="text-lg font-semibold"><bdi>{{ $ware->name }}</bdi></h3>
@@ -60,7 +59,7 @@
         <ul class="mt-4 space-y-4">
             @foreach ($questions as $item)
                 @php($person = $item->user->person)
-                <li class="rounded-lg bg-tint p-4 wrap-anywhere" wire:key="question-{{ $item->id }}">
+                <li class="rounded-2xl bg-tint p-4 wrap-anywhere" wire:key="question-{{ $item->id }}">
                     <div class="flex items-start gap-3">
                         <x-face :name="$item->user->shownName()" :picture="$person ? app(App\Support\Pictures::class)->of($person) : null" />
                         <div class="min-w-0 flex-1">

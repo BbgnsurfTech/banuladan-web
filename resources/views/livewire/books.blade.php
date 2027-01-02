@@ -6,7 +6,6 @@
         <p class="mt-3 max-w-2xl text-lg">{{ __('The books you have paid for, to download again, and your receipts.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if ($started)
         <div class="note mb-6 max-w-2xl"><p>{{ __('You started a payment that has not arrived yet. If you have paid, look again in a few minutes. Do not pay twice.') }}</p>

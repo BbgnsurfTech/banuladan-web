@@ -1,21 +1,18 @@
 <x-page :title="__('How to')">
+<x-hero :title="__('How to')" :intro="__('Short steps for the work you do on this site.').' '.__('In the pictures, a red frame shows what to press or fill in, with the number of the step. The names in them are invented.')" />
 <div x-data="guide" @scroll.window.throttle.100ms="read()" @resize.window.throttle.250ms="read()" class="mx-auto grid max-w-page items-start gap-x-12 gap-y-8 px-4 py-8 md:py-12 lg:grid-cols-[18rem_minmax(0,1fr)]">
-    <div class="lg:col-start-2">
-        <h1>{{ __('How to') }}</h1>
-        <p class="mt-3 max-w-2xl text-lg text-soft">{{ __('Short steps for the work you do on this site.') }} {{ __('In the pictures, a red frame shows what to press or fill in, with the number of the step. The names in them are invented.') }}</p>
-    </div>
     {{-- On a phone the menu scrolls away, so this bar says where the reader is. --}}
     <div x-show="passed" x-cloak class="fixed inset-x-0 top-15 app:top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex min-h-12 items-center gap-3 border-b border-line bg-tint px-4 lg:hidden">
         <span class="size-2.5 flex-none rounded-full bg-clay" aria-hidden="true"></span>
         <span class="min-w-0 flex-1 truncate font-semibold" x-text="title"></span>
         <a href="#guide" class="link flex min-h-11 items-center whitespace-nowrap">{{ __('All topics') }}</a>
     </div>
-    <nav id="guide" x-ref="menu" aria-label="{{ __('In this guide') }}" class="rounded-xl border-t-[6px] border-clay bg-tint p-4 lg:sticky lg:top-24 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+    <nav id="guide" x-ref="menu" aria-label="{{ __('In this guide') }}" class="card p-3! lg:sticky lg:top-24 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
         @foreach ($parts as $part)
-            <p @class(['px-2 font-semibold', 'mt-4' => ! $loop->first])>{{ $part['title'] }}</p>
+            <p @class(['px-3 py-1 font-semibold', 'mt-4' => ! $loop->first])>{{ $part['title'] }}</p>
             <ul>
                 @foreach ($part['topics'] as $id => $topic)
-                    <li><a href="#{{ $id }}" @click="go(@js($id))" :aria-current="now === @js($id) && 'true'" class="block rounded-lg border-s-4 border-transparent px-2 py-2 hover:bg-page aria-[current=true]:border-clay aria-[current=true]:bg-teal aria-[current=true]:font-semibold aria-[current=true]:text-white">{{ $topic['title'] }}</a></li>
+                    <li><a href="#{{ $id }}" @click="go(@js($id))" :aria-current="now === @js($id) && 'true'" class="block rounded-lg px-3 py-2 hover:bg-tint aria-[current=true]:bg-teal aria-[current=true]:font-semibold aria-[current=true]:text-white">{{ $topic['title'] }}</a></li>
                 @endforeach
             </ul>
         @endforeach

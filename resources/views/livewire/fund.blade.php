@@ -6,12 +6,11 @@
         <p class="mt-3 max-w-2xl text-lg">{{ __('What relatives gave, and what it was used for. The site only keeps the book. No money goes through it.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <div class="max-w-48"><x-select name="year" :label="__('Year')" :options="['' => __('All years')] + array_combine($years, $years)" wire:model.live="year" /></div>
     <dl class="mt-6 grid gap-4 sm:grid-cols-3">
         @foreach ([[__('Given'), $given], [__('Used to help'), $helped], [__('Left in the fund today'), $left]] as [$text, $sum])
-            <div class="flex flex-col-reverse justify-end rounded-xl bg-tint p-5"><dt class="text-soft">{{ $text }}</dt><dd class="font-display text-3xl font-bold wrap-anywhere"><bdi>{{ FundEntry::money($sum) }}</bdi></dd></div>
+            <div class="flex flex-col-reverse justify-end card"><dt class="text-soft">{{ $text }}</dt><dd class="font-display text-4xl font-bold wrap-anywhere"><bdi>{{ FundEntry::money($sum) }}</bdi></dd></div>
         @endforeach
     </dl>
 
