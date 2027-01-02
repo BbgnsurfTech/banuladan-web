@@ -2709,5 +2709,11 @@
     "The name of the site, its first language, the time zone and the country code.": "سُونَنْ شَافِنْ، هَرْشٜنْسَ نَا فَرْکُواْ، یَنْکِنْ لُوکَثِی دَ لَمْبَرْ ڨَسَا.",
     "Who may join, who must use two-step sign-in, and who answers questions about privacy.": "وَطَنْدَ زَا سُو إِیَا شِغَ، وَطَنْدَ دُولٜ سُو یِی أَمْفَانِی دَ شِغَ تَا مَتَاکِی بِیُ، دَ وَنْدَ یَکٜىٰ أَمْسَا تَمْبَیُویِی کَنْ سِرِّی.",
     "Switch the market, family life, voices and other parts on or off.": "کُنَّا کُواْ کَشٜىٰ کَاسُوَا، رَایُوَرْ إِیَالِی، مُرْیُویِی دَ سَوْرَنْ سَسَّا.",
-    "What the family calls an uncle, an aunt and other relatives.": "یَدَّ إِیَالِی سُکٜىٰ کِرَنْ کَاوُ، غُوغُّواْ دَ سَوْرَنْ ۑَنْعُوَا."
+    "What the family calls an uncle, an aunt and other relatives.": "یَدَّ إِیَالِی سُکٜىٰ کِرَنْ کَاوُ، غُوغُّواْ دَ سَوْرَنْ ۑَنْعُوَا.",
+    "or": "کُواْ",
+    "Step :step of :count": "مَتَاکِی نَا :step ثِکِنْ :count",
+    "Your family": "إِیَالِنْکَ",
+    "Help us know you": "تَیْمَکَا مُو غَانٜ کَ",
+    "Your account": "أَسُسُنْکَ",
+    "You are signed out.": "کَ فِیتَ دَغَ شَافِنْ."
 }

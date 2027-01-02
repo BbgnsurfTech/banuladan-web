@@ -15,7 +15,7 @@
             <button class="button">{{ __('Sign in') }}</button>
             <p class="text-soft">{{ __('No codes either? Ask another administrator of the family to switch off your second step. Then your password is enough again.') }}</p>
         </form>
-        <p><button type="button" class="link min-h-11 cursor-pointer" x-on:click="lost = ! lost" x-text="lost ? @js(__('I have my phone')) : @js(__('I do not have my phone'))"></button></p>
-        <p><a class="link inline-flex min-h-11 items-center" href="{{ route('login') }}">{{ __('Start again') }}</a></p>
+        <p class="app:text-center"><button type="button" class="link min-h-11 cursor-pointer" x-on:click="lost = ! lost" x-text="lost ? @js(__('I have my phone')) : @js(__('I do not have my phone'))"></button></p>
+        <p class="app:text-center"><a class="link inline-flex min-h-11 items-center" href="{{ route('login') }}">{{ __('Start again') }}</a></p>
     </div>
 </x-sign-in-box>

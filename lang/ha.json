@@ -2709,5 +2709,11 @@
     "The name of the site, its first language, the time zone and the country code.": "Sunan shafin, harshensa na farko, yankin lokaci da lambar ƙasa.",
     "Who may join, who must use two-step sign-in, and who answers questions about privacy.": "Waɗanda za su iya shiga, waɗanda dole su yi amfani da shiga ta mataki biyu, da wanda yake amsa tambayoyi kan sirri.",
     "Switch the market, family life, voices and other parts on or off.": "Kunna ko kashe kasuwa, rayuwar iyali, muryoyi da sauran sassa.",
-    "What the family calls an uncle, an aunt and other relatives.": "Yadda iyali suke kiran kawu, goggo da sauran 'yan'uwa."
+    "What the family calls an uncle, an aunt and other relatives.": "Yadda iyali suke kiran kawu, goggo da sauran 'yan'uwa.",
+    "or": "ko",
+    "Step :step of :count": "Mataki na :step cikin :count",
+    "Your family": "Iyalinka",
+    "Help us know you": "Taimaka mu gane ka",
+    "Your account": "Asusunka",
+    "You are signed out.": "Ka fita daga shafin."
 }
