@@ -2,6 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Enums\Note;
+use App\Models\User;
+use App\Support\Push;
 use Closure;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -34,9 +37,17 @@ class FamilyMail extends Notification
         });
     }
 
-    /** A mail server that is down must not undo the work that the email tells about. */
-    public static function deliver(mixed $to, Closure $text): bool
+    /**
+     * A mail server that is down must not undo the work that the email tells about.
+     *
+     * @param  ?array{Note, Closure(): string}  $phone  the kind and the words of a notification on the phone about the same. Without names: see Push
+     */
+    public static function deliver(mixed $to, Closure $text, ?array $phone = null): bool
     {
+        if ($phone) {
+            rescue(fn () => Push::tell($to instanceof User ? [$to] : $to, $phone[0], $phone[1], $text($to)['url']));
+        }
+
         return rescue(function () use ($to, $text) {
             Notifications::send($to, new self($text));
 

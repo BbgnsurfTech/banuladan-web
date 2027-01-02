@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\Note;
 use App\Livewire\Concerns\Tells;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
@@ -207,7 +208,7 @@ class Requests extends Component
                 'quote' => $answer ?: null,
                 'button' => __('My page'),
                 'url' => route('me'),
-            ]);
+            ], [Note::Mine, fn () => $answer ? __('About your correction') : __('Your correction is in the record')]);
         }
     }
 

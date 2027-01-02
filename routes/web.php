@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\PhoneController;
+use App\Http\Controllers\PhoneNotesController;
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\StartController;
 use App\Http\Controllers\VoiceController;
@@ -152,6 +153,7 @@ Route::middleware(['auth', MembersOnly::class])->group(function () {
     Route::livewire('/opportunities/{opening}/edit', EditOpening::class)->whereNumber('opening')->name('opportunities.edit');
     Route::livewire('/fund', Fund::class)->name('fund');
     Route::livewire('/me', MyPage::class)->name('me');
+    Route::post('/phone/notes', PhoneNotesController::class)->middleware('throttle:20,1,phone-notes')->name('phone.notes');
     Route::livewire('/requests', Requests::class)->name('requests');
     Route::livewire('/fathers', Fathers::class)->name('fathers');
 
