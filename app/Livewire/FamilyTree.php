@@ -98,8 +98,25 @@ class FamilyTree extends Component
             'top' => $top,
             'me' => $me,
             'open' => $path,
+            'whole' => $this->whole($path, $people),
             'columns' => $top ? $this->columns($top, $path, $people) : [],
         ])->title(__('Family tree'));
+    }
+
+    /**
+     * Where "See the whole tree" starts: from the name that was chosen last. Someone without children is shown in the family of the parent.
+     *
+     * @return array<string, int> the record numbers for the address, and nothing when the founder is chosen
+     */
+    private function whole(array $path, Collection $people): array
+    {
+        $chosen = $people[end($path) ?: 0] ?? null;
+        $from = collect($path)->reverse()->map(fn (int $id) => $people[$id])->first(fn (Person $person) => $person->children_count > 0);
+        if (! $from || ($from->id === $this->start() && $chosen->is($from))) {
+            return [];
+        }
+
+        return ['from' => $from->record_no] + ($chosen->is($from) ? [] : ['mark' => $chosen->record_no]);
     }
 
     /** @return array<int, array{title: string, people: Collection<int, Person>, after: ?Person}> */

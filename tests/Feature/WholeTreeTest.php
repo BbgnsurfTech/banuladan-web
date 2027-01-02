@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Livewire\Admin\Parts;
+use App\Livewire\FamilyTree;
 use App\Livewire\ShowWholeTree;
 use App\Models\ParentLink;
 use App\Models\Person;
@@ -69,6 +70,20 @@ class WholeTreeTest extends TestCase
         $this->actingAs($this->user('Garba', Role::Admin));
         $this->get('/tree')->assertSee('Hauwa')->assertSee($picture);
         $this->get('/tree/whole')->assertDontSee('Hauwa')->assertDontSee($picture)->assertSee('[3,0,"Name hidden","",1]', false);
+    }
+
+    public function test_from_the_tree_it_starts_at_the_chosen_person(): void
+    {
+        $this->actingAs($this->user('Lami'));
+        $link = fn (array $to) => 'href="'.e(route('tree.whole', $to)).'"';
+        $tree = Livewire::test(FamilyTree::class)->assertSee($link([]), false);
+        $tree->call('showMe')->assertSee($link(['from' => 5]), false);
+        // Garba has no children, so he is shown in the family of his father.
+        $tree->set('find', $this->p['Garba']->id)->assertSee($link(['from' => 4, 'mark' => 6]), false);
+        $tree->call('toggle', $this->p['Hauwa']->id)->assertSee($link(['from' => 3]), false);
+        $tree->call('toggle', $this->p['Hauwa']->id)->assertSee($link([]), false);
+
+        $this->get('/tree/whole?from=4&mark=6')->assertSee('This is the family of Idi.')->assertSee($link([]), false)->assertSee(route('tree', ['show' => 6]));
     }
 
     public function test_it_is_for_members_only(): void

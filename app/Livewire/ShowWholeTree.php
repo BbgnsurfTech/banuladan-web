@@ -16,6 +16,10 @@ class ShowWholeTree extends Component
     #[Url]
     public ?int $from = null;
 
+    /** The record number of the person who was chosen in the tree, to find them again in the drawing. */
+    #[Url]
+    public ?int $mark = null;
+
     /** The name chosen in the search box. */
     public ?int $find = null;
 
@@ -37,7 +41,7 @@ class ShowWholeTree extends Component
             'people' => $people,
             'whole' => $start === $founder,
             'name' => $people[0][2] ?? '',
-            'you' => auth()->user()->person?->record_no,
+            'marks' => array_values(array_filter([auth()->user()->person?->record_no, $this->mark])),
             'file' => (Str::slug(config('family.name')) ?: 'family').'-tree',
         ])->title(__('The family at a glance'));
     }

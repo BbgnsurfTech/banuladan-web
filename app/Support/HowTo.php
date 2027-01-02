@@ -338,6 +338,7 @@ class HowTo
             ], 'note' => __('On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.')],
             ...config('family.tree_export') ? ['share-tree' => ['title' => __('See the whole family and share it'), 'page' => 'tree.whole', 'steps' => [
                 __('Open {Family tree} and press {See the whole tree}. Zoom with two fingers or with the buttons {Zoom in} and {Zoom out}.'),
+                __('It starts from the person you chose in the tree. Press {The whole family} to see everyone.'),
                 __('For a smaller part, press someone and then {Show only this family}, or choose fewer {Generations}.'),
                 __('Press {Save or share}, then {Make a picture} or {Make a PDF}. When it is ready, save it or send it to your relatives.'),
             ], 'note' => __('It shows real names, so send it only to people of the family.')]] : [],
