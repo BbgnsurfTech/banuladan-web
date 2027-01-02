@@ -26,6 +26,7 @@
             <legend class="font-display text-xl font-bold">{{ __('The family record') }}</legend>
             <x-tick :label="__('Records office')" :help="__('Members see the open questions about the record and write what they know. When this is off, the questions and answers are kept but nobody sees them.')" wire:model="office" />
             <x-tick :label="__('Show who belongs through their mother')" :help="__('The tree and the pages of people say when someone belongs to the family through their mother, because the father is of another family. It changes nothing about what they may do.')" wire:model="through" />
+            <x-tick :label="__('Save and share the tree')" :help="__('Members can make a picture or a PDF of the tree and send it to relatives. Such a file leaves the site with the names on it. Hidden names and photographs are never in it.')" wire:model="tree_export" />
         </fieldset>
         <button class="button">{{ __('Save') }}</button>
     </form>

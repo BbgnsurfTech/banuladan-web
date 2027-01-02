@@ -66,6 +66,9 @@ return [
     // Whether the tree and the pages of people show who belongs to the family through their mother.
     'through' => true,
 
+    // Whether members can save or share the family tree as a picture or a PDF. Such a file leaves the site, with names on it.
+    'tree_export' => true,
+
     // Whether members see the open questions about the record, and can answer them.
     'office' => true,
 

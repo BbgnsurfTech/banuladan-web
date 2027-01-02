@@ -330,6 +330,11 @@ class HowTo
                 __('Press {How are we related?} to see the line between the two of you.'),
                 __('The answer gives the family word first, and the exact term below it.'),
             ], 'note' => __('On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.')],
+            ...config('family.tree_export') ? ['share-tree' => ['title' => __('See the whole family and share it'), 'page' => 'tree.whole', 'steps' => [
+                __('Open {Family tree} and press {See it all, save or share}. Zoom with two fingers or with the buttons {Zoom in} and {Zoom out}.'),
+                __('For a smaller part, press someone and then {Show only this family}, or choose fewer {Generations}.'),
+                __('Press {Save or share}, then {Make a picture} or {Make a PDF}. When it is ready, save it or send it to your relatives.'),
+            ], 'note' => __('It shows real names, so send it only to people of the family.')]] : [],
             ...config('family.through') ? ['through' => ['title' => __('See who belongs through the father or the mother'), 'page' => 'people', 'steps' => [
                 __('Open {Names} and choose under {Belongs to the family}: {Through the father}, {Through the mother} or {Not known yet}.'),
                 __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),
