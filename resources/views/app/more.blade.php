@@ -6,6 +6,7 @@
         <span class="min-w-0 flex-1"><span class="block text-lg leading-snug font-semibold"><bdi>{{ $person?->displayName() ?? $user->name }}</bdi></span><span class="block text-soft">{{ __('My page') }}</span></span>
         <x-icon name="next" class="size-5! text-soft rtl:-scale-x-100" />
     </a>
+    <ul class="rows"><x-app-row :href="route('books')" icon="books">{{ __('My family books') }}</x-app-row></ul>
     @foreach ($groups as $group => $rows)
         @continue(! $rows)
         <section>
