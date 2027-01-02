@@ -33,6 +33,14 @@
                 </div>
                 <p class="text-soft">{{ __('Members see this name on the page Ask and wherever the AI helps. The site also tells them that it is an AI and not a relative.') }}</p>
                 <x-input name="ask_limit" type="number" min="1" max="500" :label="__('Questions and drafts for each member on one day')" wire:model="ask_limit" inputmode="numeric" required />
+                <div>
+                    <x-input name="ask_limit_all" type="number" min="0" max="100000" :label="__('For all members together on one day (0 is without a limit)')" wire:model="ask_limit_all" inputmode="numeric" required />
+                    <p class="mt-2 text-soft">{{ __('This keeps the cost down. In the last day members used the AI :count times.', ['count' => number_format($used)]) }}</p>
+                </div>
+                <div>
+                    <x-input name="ask_keep" type="number" min="0" max="3650" :label="__('Days to keep the conversations of a member (0 keeps none)')" wire:model="ask_keep" inputmode="numeric" required />
+                    <p class="mt-2 text-soft">{{ __('Only the member can read them. When a member asks the same again, the earlier answer opens and the AI is not paid again.') }}</p>
+                </div>
                 <button class="button">{{ __('Save') }}</button>
             </form>
         @endif

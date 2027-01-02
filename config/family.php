@@ -92,6 +92,12 @@ return [
     'ask' => true,
     'ask_limit' => 20,
 
+    // How often all members together can use the AI on one day, to keep the cost down. 0 means without a limit.
+    'ask_limit_all' => 0,
+
+    // For how many days a member can read earlier conversations with the AI helper again. 0 means that none are kept.
+    'ask_keep' => 365,
+
     // Whether the face of the AI helper stands as a round button in the corner of every page and opens the same chat there.
     'ask_button' => true,
 

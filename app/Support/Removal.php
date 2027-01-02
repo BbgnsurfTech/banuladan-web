@@ -14,6 +14,7 @@ use App\Models\ParentLink;
 use App\Models\Person;
 use App\Models\PersonName;
 use App\Models\Recording;
+use App\Models\TalkTurn;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -143,6 +144,7 @@ class Removal
             }
             $log()->where('subject_type', $type)->where('subject_id', $gone->subject_id)->update(['before' => null, 'after' => null]);
             $log()->where('id', $id)->update(['before' => json_encode(['record_no' => $gone->before['record_no']])]);
+            TalkTurn::whereJsonContains('named', $gone->subject_id)->delete();
             Change::create(['user_id' => auth()->id(), 'subject_type' => $type, 'subject_id' => $gone->subject_id, 'action' => 'erased', 'reason' => 'Erased for good', 'before' => null, 'after' => null]);
         });
     }

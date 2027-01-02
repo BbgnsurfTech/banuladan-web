@@ -293,7 +293,7 @@ document.addEventListener('alpine:init', () => {
         },
         watch() {
             // Looking around only shows a thin line. The update page shows its own steps.
-            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', 'dropUpload', 'correct', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
+            const light = ['previousPage', 'nextPage', 'gotoPage', 'setPage', 'choose', 'clear', 'toggle', 'showMe', 'showWaiting', 'startJoining', 'edit', 'sortBy', 'change', 'open', 'back', 'keep', 'go', 'everything', 'clearWare', 'addStep', 'addLine', 'removeLine', 'switchLine', 'removeStep', 'write', 'leave', 'addName', 'dropName', 'filter', 'show', 'finishLater', 'moveUp', 'dropUpload', 'correct', 'drop', '_startUpload', '_finishUpload', '_uploadErrored', '_removeUpload'];
             // The page Ask says itself what it is doing.
             const silent = ['prepare', 'backup', 'fetch', 'keepDraft', 'ask', 'step', 'hear', '__lazyLoad'];
             window.Livewire.interceptMessage(({ message, onSend, onFinish }) => {
@@ -617,8 +617,9 @@ document.addEventListener('alpine:init', () => {
             box.style.height = 'auto';
             box.style.height = box.scrollHeight + 2 + 'px';
         },
-        async send() {
-            const question = this.$wire.question.trim();
+        // With a place, the question that stands there is asked anew. That button sends an event, because it is gone from the page before the answer comes.
+        async send(again = null, old = '') {
+            const typed = this.$wire.question, question = old || typed.trim();
             if (this.waiting) return;
             if (!question) return this.$root.querySelector('textarea').focus();
             this.finish?.();
@@ -627,8 +628,9 @@ document.addEventListener('alpine:init', () => {
             this.$nextTick(() => this.$refs.waiting.scrollIntoView({ block: 'center', behavior: this.calm ? 'auto' : 'smooth' }));
             let answered = false;
             try {
-                let more = await this.$wire.ask();
+                let more = await this.$wire.ask(again);
                 this.$wire.question = '';
+                if (more === 'earlier') return this.earlier();
                 while (more && !this.left) {
                     const step = await this.$wire.step();
                     this.seen = [...new Set([...this.seen, ...step.seen])];
@@ -641,7 +643,13 @@ document.addEventListener('alpine:init', () => {
             this.waiting = false;
             const last = [...this.$refs.talk.querySelectorAll('[data-answer]')].pop();
             if (answered) this.$dispatch('helper-answered');
-            answered && last ? this.tell(last) : this.$wire.question = question;
+            answered && last ? this.tell(last) : this.$wire.question = typed;
+        },
+        // The same question had an answer already. The site opened it, and it is not written out slowly again.
+        earlier() {
+            this.hush();
+            this.waiting = false;
+            this.$nextTick(() => this.$refs.talk.querySelector('[data-found]')?.scrollIntoView({ block: 'nearest', behavior: this.calm ? 'auto' : 'smooth' }));
         },
         talk() {
             let at = 0;

@@ -26,6 +26,9 @@ class Lookup
     /** @var array<string, array{int, int}> the pairs whose relationship was worked out */
     public array $pairs = [];
 
+    /** @var int[] everyone whose name was given away, so that a saved answer can close when one of them is hidden later */
+    public array $named = [];
+
     public function __construct(private User $user, private Kinship $kinship) {}
 
     /** @param array<string, mixed> $wanted one entry of the AI's list */
@@ -160,7 +163,12 @@ class Lookup
 
     private function name(Person $person): string
     {
-        return $person->name_hidden ? '(this person asked to hide the name)' : $person->name;
+        if ($person->name_hidden) {
+            return '(this person asked to hide the name)';
+        }
+        $this->named[$person->id] = $person->id;
+
+        return $person->name;
     }
 
     /** @return array<string, mixed> enough to tell namesakes apart */

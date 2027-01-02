@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Support\Answerer;
 use App\Support\Assistant;
 use App\Support\Settings;
 use Illuminate\Validation\ValidationException;
@@ -36,6 +37,10 @@ class Ai extends Component
 
     public string $ask_limit = '';
 
+    public string $ask_limit_all = '';
+
+    public string $ask_keep = '';
+
     public string $helper = '';
 
     public string $helper_ajami = '';
@@ -43,7 +48,7 @@ class Ai extends Component
     public function mount(): void
     {
         $this->fillIn();
-        $this->fill(['ask' => (bool) config('family.ask'), 'ask_button' => (bool) config('family.ask_button'), 'ask_limit' => (string) config('family.ask_limit'), 'helper' => (string) config('family.helper'), 'helper_ajami' => (string) config('family.helper_ajami')]);
+        $this->fill(['ask' => (bool) config('family.ask'), 'ask_button' => (bool) config('family.ask_button'), 'ask_limit' => (string) config('family.ask_limit'), 'ask_limit_all' => (string) config('family.ask_limit_all'), 'ask_keep' => (string) config('family.ask_keep'), 'helper' => (string) config('family.helper'), 'helper_ajami' => (string) config('family.helper_ajami')]);
     }
 
     public function updatedProvider(): void
@@ -79,10 +84,10 @@ class Ai extends Component
 
     public function saveAsking(): void
     {
-        $this->ask_limit = trim($this->ask_limit);
+        [$this->ask_limit, $this->ask_limit_all, $this->ask_keep] = [trim($this->ask_limit), trim($this->ask_limit_all), trim($this->ask_keep)];
         [$this->helper, $this->helper_ajami] = [trim($this->helper), trim($this->helper_ajami)];
-        $this->validate(['ask' => 'boolean', 'ask_button' => 'boolean', 'ask_limit' => 'required|integer|min:1|max:500', 'helper' => 'required|string|max:30', 'helper_ajami' => 'nullable|string|max:30']);
-        $this->keep(['family.helper' => $this->helper, 'family.helper_ajami' => $this->helper_ajami, 'family.ask' => $this->ask, 'family.ask_button' => $this->ask_button, 'family.ask_limit' => (int) $this->ask_limit]);
+        $this->validate(['ask' => 'boolean', 'ask_button' => 'boolean', 'ask_limit' => 'required|integer|min:1|max:500', 'ask_limit_all' => 'required|integer|min:0|max:100000', 'ask_keep' => 'required|integer|min:0|max:3650', 'helper' => 'required|string|max:30', 'helper_ajami' => 'nullable|string|max:30']);
+        $this->keep(['family.helper' => $this->helper, 'family.helper_ajami' => $this->helper_ajami, 'family.ask' => $this->ask, 'family.ask_button' => $this->ask_button, 'family.ask_limit' => (int) $this->ask_limit, 'family.ask_limit_all' => (int) $this->ask_limit_all, 'family.ask_keep' => (int) $this->ask_keep]);
     }
 
     public function findModels(): void
@@ -149,6 +154,7 @@ class Ai extends Component
             'saved' => $saved ? ['name' => $names[$saved['provider']] ?? $saved['provider'], 'model' => $saved['model'], 'end' => mb_substr($saved['key'], -4)] : null,
             'same' => $saved && $saved['provider'] === $this->provider,
             'chosen' => $settings->has('family.ai.service') || $settings->has('family.ai.key'),
+            'used' => Answerer::used(),
             'names' => $names,
             'keys' => config("family.ai.providers.{$this->provider}.keys"),
         ])->title(__('AI help'));

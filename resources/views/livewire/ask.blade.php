@@ -3,14 +3,17 @@
     'broken' => __('The recording did not arrive. Please try again, or type it.')])
 @php($bubble = 'rounded-3xl rounded-ee-md bg-teal px-4 py-2.5 text-lg text-white whitespace-pre-line wrap-anywhere')
 @php($round = 'grid size-11 flex-none cursor-pointer place-items-center rounded-full')
+@php($day = fn ($at) => Illuminate\Support\Carbon::parse($at)->timezone(config('family.timezone'))->format('d/m/Y'))
 @php($field = $panel ? 'helper-question' : 'question')
 {{-- A chat: the conversation in the middle, oldest first, and the box for the question always at the bottom. The rest is in "chat" in resources/js/app.js.
      It is the page Ask, and with $panel it stands in the window of <x-helper>, where it scrolls by itself. --}}
-<div @class(['flex flex-1 flex-col', 'min-h-0 overflow-y-auto overscroll-contain' => $panel]) x-data="chat(@js([__('Reading your question'), __('Looking for the names'), __('Following the family lines'), __('Checking parents and children'), __('Putting it into words')]))" x-on:chat-send="send()">
+<div @class(['flex flex-1 flex-col', 'min-h-0 overflow-y-auto overscroll-contain' => $panel]) x-data="chat(@js([__('Reading your question'), __('Looking for the names'), __('Following the family lines'), __('Checking parents and children'), __('Putting it into words')]))" x-on:chat-send="send()" x-on:chat-again="send($event.detail.at, $event.detail.question)">
     <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-4 pb-6">
         <div class="flex items-center justify-end gap-3">
             @if (! $panel) <h1 class="min-w-0 flex-1 text-2xl!">{{ __('Ask :helper', ['helper' => $helper]) }}</h1> @endif
-            @if ($turns) <button type="button" class="link min-h-11 cursor-pointer" wire:click="clear" x-show="! waiting">{{ __('New conversation') }}</button> @endif
+            @php($tool = 'flex min-h-11 min-w-11 flex-none cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-page px-3 font-semibold text-link hover:border-frame hover:bg-tint')
+            @if ($talks->isNotEmpty()) <button type="button" class="{{ $tool }}" x-on:click="$refs.earlier.showModal()" x-show="! waiting" aria-haspopup="dialog" data-earlier><x-icon name="earlier" class="size-5!" />{{ __('Earlier') }}</button> @endif
+            @if ($turns) <button type="button" class="{{ $tool }}" wire:click="clear" x-show="! waiting"><x-icon name="share" class="size-5!" /><span class="{{ $panel ? 'sr-only' : 'max-sm:sr-only' }}">{{ __('New conversation') }}</span></button> @endif
         </div>
 
         @if (! $turns)
@@ -23,6 +26,16 @@
                         <button type="button" class="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl border border-line bg-page px-4 py-2.5 text-start font-semibold shadow-sm hover:border-frame hover:bg-tint" @click="$wire.question = @js($example); send()"><span class="flex-1">{{ $example }}</span><x-icon name="next" class="size-5! text-link rtl:-scale-x-100" /></button>
                     @endforeach
                 </div>
+                @if ($talks->isNotEmpty())
+                    <section class="mx-auto mt-6 max-w-md text-start">
+                        <h3 class="text-base font-semibold">{{ __('Earlier conversations') }}</h3>
+                        <ul class="divide-y divide-line">
+                            @foreach ($talks->take(3) as $one)
+                                <li wire:key="last-{{ $one->id }}"><button type="button" class="flex min-h-12 w-full cursor-pointer items-center gap-3 py-2 text-start hover:bg-tint" wire:click="open({{ $one->id }})"><span class="min-w-0 flex-1 truncate text-link" dir="auto">{{ $one->title }}</span><bdi class="flex-none text-sm text-soft">{{ $day($one->updated_at) }}</bdi></button></li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
             </div>
         @endif
 
@@ -30,8 +43,21 @@
             @foreach ($turns as $at => $turn)
                 <li class="space-y-4" wire:key="turn-{{ $at }}-{{ md5($turn['question'].$turn['answer']) }}">
                     <div class="ms-auto w-fit max-w-[85%]"><h2 class="sr-only">{{ __('Your question') }}</h2><p class="{{ $bubble }}" dir="auto">{{ $turn['question'] }}</p></div>
-                    <div class="card scroll-mt-20 scroll-mb-40 rounded-3xl! rounded-ss-md! p-4! sm:p-5!" data-answer>
+                    <div class="card scroll-mt-20 scroll-mb-40 rounded-3xl! rounded-ss-md! p-4! sm:p-5!" data-answer @if ($found === $at) data-found @endif>
                         <p class="mb-2 flex items-center gap-2 font-semibold text-link"><x-helper-face class="size-7" />{{ __(':helper, AI helper', ['helper' => $helper]) }}</p>
+                        @php($old = $found === $at || $day($turn['at']) !== $day(now()))
+                        @if ($old || $closed[$at])
+                            <div class="mb-3 flex flex-wrap items-center gap-x-4 rounded-xl bg-tint px-3 py-1.5 text-sm">
+                                <p class="min-w-48 flex-1 py-1">{{ $found === $at ? __('You asked this before. This is the answer of :date, and it did not count as a question.', ['date' => $day($turn['at'])]) : __('Answered on :date', ['date' => $day($turn['at'])]) }}</p>
+                                <button type="button" class="link min-h-11 cursor-pointer font-semibold" x-on:click="$dispatch('chat-again', { at: {{ $at }}, question: @js($turn['question']) })" :disabled="waiting" data-again>{{ __('Ask again') }}<span class="sr-only">: {{ $turn['question'] }}</span></button>
+                            </div>
+                        @endif
+                        @if ($closed[$at])
+                            <p class="text-lg" data-words>{{ __('A name in this answer is hidden now, or no longer in the record. So the answer is not shown any more.') }}</p><div data-after></div>
+                    </div>
+                </li>
+                            @continue
+                        @endif
                         <p class="text-lg whitespace-pre-line wrap-anywhere" dir="auto" data-words>{{ $turn['answer'] }}</p>
                         <div data-after>
                             @if ($turn['pairs'])
@@ -101,12 +127,38 @@
         </form>
     </div>
 
+    <dialog x-ref="earlier" wire:ignore.self class="m-auto max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-page text-ink shadow-2xl backdrop:bg-black/40 open:flex" aria-labelledby="earlier-title" x-on:click="$event.target === $el && $el.close()">
+        <div class="flex flex-none items-center gap-2 ps-5 pe-2 pt-2">
+            <h2 id="earlier-title" tabindex="-1" autofocus class="min-w-0 flex-1 text-xl! outline-none">{{ __('Earlier conversations') }}</h2>
+            <button type="button" class="{{ $round }} text-soft hover:bg-tint" x-on:click="$refs.earlier.close()"><x-icon name="close" /><span class="sr-only">{{ __('Close') }}</span></button>
+        </div>
+        {{-- Its own part, because the button that opens the dialog could not find it otherwise. --}}
+        <div class="flex min-h-0 flex-1 flex-col" x-data="{ find: '' }">
+        @if ($talks->count() > 7)
+            <div class="flex-none px-5 pt-2"><label for="find-talk" class="sr-only">{{ __('Search in your questions') }}</label><input id="find-talk" type="search" class="field" x-model="find" placeholder="{{ __('Search in your questions') }}" dir="auto"></div>
+        @endif
+        <ul class="mt-2 min-h-0 flex-1 divide-y divide-line overflow-y-auto px-5">
+            @foreach ($talks as $one)
+                <li class="flex items-center gap-1" wire:key="talk-{{ $one->id }}" x-show="! find.trim() || @js(mb_strtolower($one->title)).includes(find.trim().toLowerCase())">
+                    <button type="button" class="min-h-14 min-w-0 flex-1 cursor-pointer py-2 text-start hover:bg-tint" x-on:click="$refs.earlier.close()" wire:click="open({{ $one->id }})" @if ($one->id === $talk) aria-current="true" @endif><span class="line-clamp-2 wrap-anywhere {{ $one->id === $talk ? 'font-semibold text-link' : '' }}" dir="auto">{{ $one->title }}</span><bdi class="text-sm text-soft">{{ $day($one->updated_at) }}</bdi></button>
+                    <button type="button" class="{{ $round }} text-soft hover:bg-tint" wire:click="drop({{ $one->id }})" wire:confirm="{{ __('Delete this conversation?') }}"><x-icon name="bin" class="size-5!" /><span class="sr-only">{{ __('Delete') }}: {{ $one->title }}</span></button>
+                </li>
+            @endforeach
+        </ul>
+        </div>
+        <div class="flex flex-none flex-wrap items-center justify-between gap-x-4 border-t border-line px-5 py-2 text-sm text-soft">
+            <p class="min-w-48 flex-1">{{ __('Only you can read them. They are deleted :days days after the last question.', ['days' => $keep]) }}</p>
+            @if ($talks->isNotEmpty()) <button type="button" class="link min-h-11 cursor-pointer" x-on:click="$refs.earlier.close()" wire:click="dropAll" wire:confirm="{{ __('Delete all your conversations?') }}">{{ __('Delete all') }}</button> @endif
+        </div>
+    </dialog>
+
     <dialog x-ref="about" wire:ignore class="m-auto max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl bg-page p-6 text-ink shadow-2xl backdrop:bg-black/40" aria-labelledby="about-title" x-on:click="$event.target === $el && $el.close()">
         <h2 id="about-title" tabindex="-1" autofocus class="outline-none">{{ __('About :helper', ['helper' => $helper]) }}</h2>
         <div class="mt-3 space-y-3">
             <p>{{ __(':helper is the AI helper of this site, not a relative. Ask in Hausa, English or Ajami. The site works out every relationship from the family record, and :helper puts the answer into words.', ['helper' => $helper]) }}</p>
             <p>{{ $service ? __('Your question, and the names and family links looked up for it, are sent to :service, an AI service outside this site. It gets no contact details, no dates and no hidden names.', ['service' => $service]) : __('Your question, and the names and family links looked up for it, are sent to an AI service outside this site. It gets no contact details, no dates and no hidden names.') }}</p>
             <p>{{ $hears ? __('When you speak, the sound goes to the same service, which writes it down. It is not kept on this site. Each time counts as one question of the day.') : __('To speak instead of typing, press the box and then the microphone on the keyboard of your phone.') }}</p>
+            @if ($keep) <p>{{ __('Your conversations are kept for :days days after the last question. Only you can read them, and you can delete them under Earlier.', ['days' => $keep]) }}</p> @endif
             <p>{{ __('Answers can be wrong, and the record has gaps. Ask an elder about anything important.') }}</p>
         </div>
         <button type="button" class="button mt-5 w-full" x-on:click="$refs.about.close()">{{ __('Close') }}</button>

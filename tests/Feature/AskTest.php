@@ -7,10 +7,13 @@ use App\Livewire\Admin\Ai;
 use App\Livewire\Ask;
 use App\Models\Person;
 use App\Models\RecordQuestion;
+use App\Models\Talk;
+use App\Models\TalkTurn;
 use App\Models\User;
 use App\Support\Assistant;
 use App\Support\Kinship;
 use App\Support\Lookup;
+use App\Support\Upkeep;
 use App\Support\Voices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -244,5 +247,116 @@ class AskTest extends TestCase
         config(['family.ai.service' => ['provider' => 'anthropic', 'url' => 'https://api.anthropic.com', 'key' => 'k', 'model' => 'm']]);
         $token = $this->speaks();
         Livewire::actingAs($this->member)->test(Ask::class)->assertDontSee('dictation(', false)->assertSee('microphone on the keyboard')->call('hear', $token)->assertNotFound();
+    }
+
+    private function page(?User $user = null): Testable
+    {
+        return Livewire::actingAs($user ?? $this->member)->test(Ask::class);
+    }
+
+    public function test_conversations_are_kept_for_the_member_alone(): void
+    {
+        $this->says(['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is an elder.'], ['answer' => 'Yes, the same.'], ['answer' => 'A new one.'], ['answer' => 'It goes on.']);
+        $page = $this->ask($this->page(), 'Who is Idris?');
+        $this->ask($page, 'The same one?');
+        $talk = Talk::sole();
+        $this->assertSame(['Who is Idris?', 2], [$talk->title, $talk->turns()->count()]);
+        $this->assertSame([true, false], $talk->turns->pluck('alone')->all());
+        $this->assertContains($this->id(7), $talk->turns[0]->named);
+
+        $this->ask($page->call('clear'), 'Something else?');
+        $this->assertSame(2, Talk::count());
+
+        // It opens again with everything, and goes on where it stopped.
+        $page = $this->page()->assertSee('Who is Idris?')->assertDontSee('He is an elder.')->call('open', $talk->id)->assertSee('He is an elder.')->assertSee('Yes, the same.');
+        $this->ask($page, 'And now?')->assertSee('It goes on.');
+        $this->assertSame([3, 2], [$talk->turns()->count(), count($this->sent(4)['earlier_in_this_conversation'])]);
+
+        $other = User::factory()->create(['person_id' => $this->id(7)]);
+        $this->page($other)->assertDontSee('Who is Idris?')->call('open', $talk->id)->assertSet('turns', [])->assertDontSee('He is an elder.')->call('drop', $talk->id);
+        $this->assertSame(2, Talk::count());
+
+        $this->page()->call('open', $talk->id)->call('drop', $talk->id)->assertSet('turns', [])->assertSet('talk', null);
+        $this->assertSame([1, 1], [Talk::count(), TalkTurn::count()]);
+        $this->page()->call('dropAll')->assertDontSee('Something else?');
+        $this->assertSame(0, TalkTurn::count());
+    }
+
+    public function test_the_same_question_opens_the_earlier_answer_and_costs_nothing(): void
+    {
+        $this->travel(1)->hours(); // the family was only just written down
+        config(['family.ask_limit' => 2]);
+        $this->says(['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is an elder.'], ['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is a grandfather.']);
+        $this->ask($this->page(), 'Who is Idris?');
+        $this->travel(2)->days();
+        $page = $this->page()->set('question', ' who is  IDRIS')->call('ask')->assertReturned(fn ($first) => $first === 'earlier')->assertSet('question', '')->assertSee('He is an elder.')->assertSee('You asked this before')->assertSee('Ask again');
+        Http::assertSentCount(2);
+        $this->assertSame([1, 1], [Talk::count(), TalkTurn::count()]);
+
+        // Nobody else gets it, and neither does a reader of another language.
+        $other = User::factory()->create(['person_id' => $this->id(7)]);
+        $this->actingAs($other);
+        $this->assertNull(TalkTurn::earlier($other, 'Who is Idris?'));
+        $this->assertNotNull(TalkTurn::earlier($this->member, 'Who is Idris?'));
+        app()->setLocale('ha');
+        $this->assertNull(TalkTurn::earlier($this->member, 'Who is Idris?'));
+        app()->setLocale('en');
+
+        // Asked anew, the AI does not see its old answer, and the new one counts from then on.
+        $this->actingAs($this->member);
+        $page->call('ask', 0)->assertReturned(fn ($first) => $first === true)->call('step')->call('step')->assertSee('He is a grandfather.');
+        $this->assertSame([], $this->sent(2)['earlier_in_this_conversation']);
+        $this->assertSame('He is a grandfather.', TalkTurn::earlier($this->member, 'Who is Idris?')->answer);
+    }
+
+    public function test_an_earlier_answer_is_not_used_when_the_record_changed(): void
+    {
+        $this->travel(1)->hours(); // the family was only just written down
+        $this->says(['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is an elder.'], ['answer' => 'Nothing is known.']);
+        $page = $this->ask($this->page(), 'Who is Idris?');
+        $this->ask($page, 'Who is Nobody?');
+        $this->travel(1)->days();
+        $this->assertNotNull(TalkTurn::earlier($this->member, 'Who is Idris?'));
+        $this->assertNull(TalkTurn::earlier($this->member, 'Who is Nobody?'), 'it was not asked alone, and names no one');
+
+        $link = Person::where('record_no', 7)->sole()->children()->first();
+        $link->update(['name' => $link->name.' Junior']);
+        $this->assertNull(TalkTurn::earlier($this->member, 'Who is Idris?'));
+    }
+
+    public function test_an_answer_closes_when_a_name_in_it_is_hidden(): void
+    {
+        $this->says(['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is an elder.'], ['answer' => 'Next.']);
+        $page = $this->ask($this->page(), 'Who is Idris?');
+        Person::where('record_no', 7)->sole()->update(['name_hidden' => true]);
+        $page = $this->page()->call('open', Talk::sole()->id)->assertDontSee('He is an elder.')->assertSee('is hidden now');
+        $this->assertNull(TalkTurn::earlier($this->member, 'Who is Idris?'));
+        $this->ask($page, 'And then?');
+        $this->assertSame([], $this->sent(2)['earlier_in_this_conversation']);
+    }
+
+    public function test_an_administrator_limits_the_cost_and_how_long_conversations_are_kept(): void
+    {
+        $this->travel(1)->hours(); // the family was only just written down
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => Role::Admin])->save();
+        Livewire::actingAs($admin)->test(Ai::class)->set('ask_keep', '-1')->call('saveAsking')->assertHasErrors('ask_keep')
+            ->set('ask_keep', '30')->set('ask_limit_all', '1')->call('saveAsking')->assertHasNoErrors();
+        $this->says(['look_ups' => [$this->look('person', '', 7)]], ['answer' => 'He is an elder.'], ['answer' => 'Not kept.']);
+        $this->ask($this->page(), 'Who is Idris?');
+
+        // The day is used up for everyone, and what was answered can still be read.
+        $this->page($admin)->set('question', 'Who?')->call('ask')->assertReturned(false)->assertSee('The family has used Ladani');
+        $this->page()->set('question', 'Who is Idris?')->call('ask')->assertReturned(fn ($first) => $first === 'earlier');
+        $this->actingAs($this->member)->get('/privacy')->assertSee('for 30 days after the last question');
+
+        $this->travel(31)->days();
+        Upkeep::run();
+        $this->assertSame([0, 0], [Talk::count(), TalkTurn::count()]);
+
+        config(['family.ask_keep' => 0, 'family.ask_limit_all' => 0]);
+        $this->ask($this->page(), 'Who is Halima?')->assertSee('Not kept.');
+        $this->assertSame(0, Talk::count());
+        $this->get('/privacy')->assertDontSee('Your conversations with');
     }
 }
