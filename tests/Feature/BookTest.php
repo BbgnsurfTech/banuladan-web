@@ -149,8 +149,9 @@ class BookTest extends TestCase
         Notification::assertSentToTimes($user, FamilyMail::class, 1);
         $this->assertFalse($order->fresh()->test);
 
-        $this->get('/branches/5/book')->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->get('/books')->assertOk()->assertSee($order->reference)->assertSee('Download the PDF');
+        $book = $this->get('/branches/5/book')->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertSame((string) strlen($book->getContent()), $book->headers->get('Content-Length'));
+        $this->get('/books')->assertOk()->assertSee($order->reference)->assertSee('Download the PDF')->assertSee('Your book is being made');
         $this->post('/branches/5/book')->assertRedirect('/books');
         $this->assertSame(1, BookOrder::count(), 'nobody pays twice');
         $this->get('/branches/3/book')->assertRedirect();

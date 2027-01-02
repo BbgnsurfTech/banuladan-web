@@ -130,6 +130,8 @@ Pictures of members, posts and the market go through `App\Support\Pictures`. `of
 
 A form that takes a file uses `<x-file>` and `<x-send>` inside `x-data="upload('file')"`. It shows how much of the file has been sent, and a press on the button before the file has arrived is kept and carried out afterwards. A plain `wire:loading` without `wire:target` would switch the button off during the whole upload.
 
+A family book is fetched by the page and then offered to keep (`<x-book-links>`, `book` in `app.js`), because an installed iPhone app would open the file with no way back. An iPhone gets its share window with “Save to Files”. Other devices ask for a place when the browser can (`showSaveFilePicker`), and otherwise use the downloads. The book is only in the memory of the open page and is never stored by the site on the phone. Without JavaScript the links still download it.
+
 Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-draft>`, table `drafts`). Only the writer sees it, on My page. A draft that is not touched for 90 days is deleted. A visitor who asks to join keeps it in their session, without the password.
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Parts of the site.
