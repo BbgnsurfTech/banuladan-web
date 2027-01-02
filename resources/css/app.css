@@ -137,6 +137,52 @@
     .node.open :is(small, .latin) { color: #d5ecea; }
     .node.marked { @apply border-hot; box-shadow: 0 0 0 1.5px var(--color-hot); }
 
+    /* A picture in the tree, or a drawn figure for those without one. */
+    .avatar { @apply block flex-none rounded-full bg-tint; }
+    .avatar .cloth { fill: light-dark(#4f9692, #4d908c); }
+    .avatar .cap { fill: light-dark(#0a6766, #8fd6cf); }
+    .avatar .skin { fill: light-dark(#a8683f, #c08457); }
+
+    /* The tree on a phone: a row of faces for each generation. The lines within a row slide along with it, and
+       resources/js/app.js draws the one from the chosen face down to its children. */
+    .tree-rows { @apply relative overflow-x-clip pb-4; --stub: 1.1rem; }
+    .tree-row { @apply relative; }
+    .tree-row .stem { @apply pointer-events-none block h-5 w-full overflow-visible; }
+    .tree-family { @apply relative mx-auto mb-3 flex w-fit max-w-[calc(100%-2rem)] items-center rounded-full border-[1.5px] border-clay bg-page text-sm font-semibold; }
+    .tree-family::after { @apply absolute top-full left-1/2 h-3.5 w-0.5 -translate-x-1/2 bg-clay content-['']; }
+    .tree-family > :first-child { @apply shrink-0 px-3.5; }
+    .tree-family button { @apply min-h-11 cursor-pointer rounded-s-full text-link hover:bg-tint; }
+    .tree-family a { @apply flex min-h-11 min-w-0 items-center gap-1 rounded-e-full border-s border-line ps-3 pe-3 text-link hover:bg-tint; }
+    .tree-row ul { @apply flex snap-x overflow-x-auto px-2; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .tree-face { @apply relative w-22.5 flex-none snap-center px-px; }
+    .tree-face:first-child { margin-inline-start: auto; }
+    .tree-face:last-child { margin-inline-end: auto; }
+    .tree-row + .tree-row .tree-face { padding-top: var(--stub); }
+    .tree-row + .tree-row .tree-face::before { @apply absolute inset-x-0 top-0 border-t-2 border-clay content-['']; height: var(--stub); }
+    .tree-row + .tree-row .tree-face::after { @apply absolute top-0 left-1/2 w-0.5 -translate-x-1/2 bg-clay content-['']; height: var(--stub); }
+    .tree-row + .tree-row .tree-face:first-child::before { @apply rounded-ss-xl border-s-2; inset-inline-start: calc(50% - 1px); }
+    .tree-row + .tree-row .tree-face:last-child::before { @apply rounded-se-xl border-e-2; inset-inline-end: calc(50% - 1px); }
+    .tree-row + .tree-row .tree-face:is(:first-child, :last-child):not(:only-child)::after, .tree-row + .tree-row .tree-face:only-child::before { content: none; }
+    .tree-face > * { @apply relative flex w-full cursor-pointer flex-col items-center rounded-xl pt-1 pb-1.5 text-center text-sm leading-tight; -webkit-tap-highlight-color: transparent; }
+    .tree-face .halo { @apply relative mb-1.5 rounded-full border-2 border-line p-0.5 transition duration-150; }
+    .tree-face :active > .halo { @apply scale-92; }
+    .tree-face .avatar { @apply size-16; }
+    .tree-face .halo b { @apply absolute -end-1.5 -bottom-1 grid h-6 min-w-6 place-items-center rounded-full border-2 border-page bg-teal px-1 text-xs text-white; }
+    .tree-face .name { @apply max-w-full rounded-lg py-0.5 text-[.8125rem] font-semibold tracking-tight; overflow-wrap: anywhere; }
+    .tree-face small { @apply text-xs text-soft; }
+    .tree-face small.you { @apply mt-0.5 rounded-full bg-brick px-2 py-0.5 font-semibold text-[#2a1207]; }
+    .tree-face.mothers .halo { @apply border-dashed border-clay; }
+    .tree-face.open .halo { @apply border-solid border-frame; box-shadow: 0 0 0 2px var(--color-frame); }
+    .tree-face.open .name { @apply bg-teal px-1.5 text-white; }
+    .tree-face.marked .halo { @apply border-solid border-hot; box-shadow: 0 0 0 2px var(--color-hot); }
+    .tree-face .waiting .halo::after { @apply absolute -inset-1 rounded-full border-4 border-transparent border-t-hot content-['']; animation: teller-turn .8s linear infinite; }
+    /* Everyone at once, for finding one of many children. */
+    .tree-row[data-all='true'] ul { @apply flex-wrap justify-center gap-y-2; }
+    .tree-row[data-all='true'] .tree-face { margin-inline: 0; padding-top: 0 !important; }
+    .tree-row[data-all='true'] .tree-face::before, .tree-row[data-all='true'] .tree-face::after { content: none !important; }
+    .tree-face .name:lang(ha-Arab) { @apply text-lg leading-snug; }
+    [dir='rtl'] .tree-face .latin { @apply text-center text-xs; }
+
     /* A round mark with the first letters of a name. */
     .face { @apply inline-flex size-11 flex-none items-center justify-center rounded-full bg-brick font-display font-bold text-[#2a1207]; }
     .face.big { @apply size-20 text-3xl sm:size-24 sm:text-4xl; }

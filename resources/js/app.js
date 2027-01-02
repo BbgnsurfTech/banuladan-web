@@ -344,6 +344,92 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // The tree on a phone. Keeps the chosen faces in the middle of their rows, and draws the line from each to its children.
+    window.Alpine.data('familyRows', () => ({
+        init() {
+            this.off = new AbortController();
+            this.depth = this.rows().length;
+            this.watch = new MutationObserver(() => requestAnimationFrame(() => this.settle()));
+            this.watch.observe(this.$root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-open', 'data-all'] });
+            this.size = new ResizeObserver(() => this.draw());
+            this.size.observe(this.$root);
+            this.$root.addEventListener('scroll', () => this.soon(), { capture: true, passive: true, signal: this.off.signal });
+            document.fonts?.ready.then(() => this.draw());
+            requestAnimationFrame(() => {
+                this.centre('auto');
+                this.draw();
+                // "Back" returns to where the reader was.
+                if (!scrollY) this.toMarked('auto');
+            });
+            this.quit = window.Livewire?.on('tree-shown', () => setTimeout(() => { this.centre('auto'); this.toMarked(); }, 60));
+        },
+        destroy() {
+            this.off.abort();
+            this.watch.disconnect();
+            this.size.disconnect();
+            cancelAnimationFrame(this.next);
+            this.quit?.();
+        },
+        calm: () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'),
+        rows() {
+            return [...this.$root.querySelectorAll('.tree-row')];
+        },
+        soon() {
+            cancelAnimationFrame(this.next);
+            this.next = requestAnimationFrame(() => this.draw());
+        },
+        settle() {
+            if (!this.$root?.offsetWidth) return;
+            this.centre();
+            this.draw();
+            const deeper = this.rows().length > this.depth;
+            this.depth = this.rows().length;
+            if (deeper && !this.hold) this.follow();
+        },
+        centre(behavior) {
+            this.rows().forEach((row) => {
+                const face = row.querySelector('[data-marked]') ?? row.querySelector('[data-open]');
+                if (!face || row.dataset.all === 'true') return;
+                const list = face.parentElement.getBoundingClientRect(), box = face.getBoundingClientRect();
+                const left = box.left + box.width / 2 - list.left - list.width / 2;
+                if (Math.abs(left) > 2) face.parentElement.scrollBy({ left, behavior: behavior ?? this.calm() });
+            });
+        },
+        draw() {
+            if (!this.$root?.offsetWidth) return;
+            this.rows().forEach((row, at, rows) => {
+                const stem = row.querySelector('.stem'), from = rows[at - 1]?.querySelector('[data-open] > *');
+                if (!stem || !from) return;
+                const box = stem.getBoundingClientRect(), face = from.getBoundingClientRect();
+                const middle = box.width / 2, centre = face.left + face.width / 2 - box.left;
+                const x = Math.min(box.width - 10, Math.max(10, centre));
+                const y = x === centre && rows[at - 1].dataset.all !== 'true' ? face.bottom - box.top : 0;
+                const side = Math.sign(middle - x), bend = Math.min(9, Math.abs(middle - x) / 2), turn = box.height / 2;
+                stem.firstElementChild.setAttribute('d', `M${x} ${y}V${turn - bend}Q${x} ${turn} ${x + side * bend} ${turn}H${middle - side * bend}Q${middle} ${turn} ${middle} ${turn + bend}V${box.height}`);
+            });
+        },
+        // The part of the screen between the bar at the top and the one at the bottom.
+        view() {
+            const bar = document.querySelector('.app-tabs');
+            return { top: (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + 8, bottom: innerHeight - (bar?.offsetHeight ?? 0) - 12 };
+        },
+        // Shows the new row, without losing the face that was pressed.
+        follow() {
+            const rows = this.rows(), last = rows.at(-1).getBoundingClientRect(), above = rows.at(-2)?.getBoundingClientRect();
+            const { top, bottom } = this.view();
+            const down = Math.min(last.bottom - bottom, (above ?? last).top - top);
+            if (down > 0) scrollBy({ top: down, behavior: this.calm() });
+        },
+        toMarked(behavior) {
+            const face = this.$root?.offsetWidth && this.$root.querySelector('[data-marked]');
+            if (!face) return;
+            this.hold = true;
+            setTimeout(() => (this.hold = false), 700);
+            const { top, bottom } = this.view(), box = face.getBoundingClientRect();
+            scrollBy({ top: box.top + box.height / 2 - (top + bottom) / 2, behavior: behavior ?? this.calm() });
+        },
+    }));
+
     // A question on the page Ask. The words change while the site works, and the answer then appears word by word.
     window.Alpine.data('chat', (words) => ({
         waiting: false,
