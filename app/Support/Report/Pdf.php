@@ -22,6 +22,7 @@ class Pdf
             'fontDir' => [resource_path('fonts')],
             'fontdata' => [
                 'notosans' => ['R' => 'NotoSans-Regular.ttf', 'B' => 'NotoSans-Bold.ttf'],
+                'familykufi' => ['R' => 'FamilyKufi-Bold.ttf', 'B' => 'FamilyKufi-Bold.ttf'],
                 'familyajami' => ['R' => 'FamilyAjami-Regular.ttf', 'B' => 'FamilyAjami-Bold.ttf', 'useOTL' => 0xFF],
             ],
             'default_font' => $rtl ? 'familyajami' : 'notosans', 'backupSubsFont' => ['notosans'], 'useSubstitutions' => true,

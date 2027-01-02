@@ -223,6 +223,19 @@ class Analytics
             'rows' => array_map(fn (int $number) => ['label' => $number === 10 ? '10+' : (string) $number, 'values' => [$count[$number] ?? 0]], range(1, max(array_keys($count))))];
     }
 
+    /** The first word of a name that is not a title such as "Alhaji". */
+    public static function firstName(string $name): ?string
+    {
+        foreach (preg_split('/[\s(),]+/u', $name, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $key = Text::fold($word);
+            if ($key !== '' && ! in_array($key, self::TITLES, true)) {
+                return $word;
+            }
+        }
+
+        return null;
+    }
+
     private function names(string $sex): ?array
     {
         $names = [];
@@ -230,12 +243,8 @@ class Analytics
             if ($person->sex !== $sex || $person->name_hidden) {
                 continue;
             }
-            foreach (preg_split('/[\s(),]+/u', $person->name, -1, PREG_SPLIT_NO_EMPTY) as $word) {
-                $key = Text::fold($word);
-                if ($key !== '' && ! in_array($key, self::TITLES, true)) {
-                    $names[$key][] = $word;
-                    break;
-                }
+            if ($word = self::firstName($person->name)) {
+                $names[Text::fold($word)][] = $word;
             }
         }
         $names = array_filter($names, fn (array $same) => count($same) > 1);

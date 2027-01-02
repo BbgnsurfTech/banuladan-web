@@ -355,6 +355,7 @@ class HowTo
                 __('Open the branch or house. The whole family in one book is at the bottom of {Branches}.'),
                 __('Under {Family book} you see the price. Press {Pay and download}, and pay by card, bank transfer or USSD on the page of Paystack.'),
                 __('Then press {Download the PDF}, or {In large letters} for an elder. Under {My family books} you find it again, with your receipt.'),
+                __('To be in the book yourself, open {My page}, add a picture that all members may see, and tick {Print my picture and these words in the family book}.'),
                 __('Print it or send it to a printing shop. At a gathering, let people write on the last page what is missing or wrong.'),
             ], 'note' => __('The book names living people. Give it to the family only, and do not post it in a public group.')],
             'voices' => ['title' => __('Record an elder'), 'page' => 'voices.new', 'steps' => [

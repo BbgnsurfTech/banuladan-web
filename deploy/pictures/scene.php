@@ -97,3 +97,6 @@ app(Settings::class)->put(['family.fund' => true, 'family.paystack.key' => 'sk_l
 
 // A family book that is paid, for the page with the books of this reader.
 BookOrder::begin($member, $person(2))->forceFill(['by' => BookOrder::PAYSTACK, 'paid_at' => now(), 'until' => now()->addDays(30)])->save();
+
+// Already asked, so that the question does not stand in every picture.
+Profile::query()->update(['in_book' => false]);

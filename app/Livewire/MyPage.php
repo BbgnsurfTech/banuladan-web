@@ -32,6 +32,11 @@ class MyPage extends Component
     /** Empty until the member has chosen who sees their picture. */
     public string $picture_for = '';
 
+    /** Whether the picture and the few words may be printed in the family book. Nobody is in it without saying yes. */
+    public bool $in_book = false;
+
+    public string $brief = '';
+
     public array $profile = [];
 
     public array $visible = [];
@@ -48,6 +53,8 @@ class MyPage extends Component
     {
         $this->startOver();
         $this->picture_for = auth()->user()->profile?->picture ? auth()->user()->profile->audience('picture')->value : '';
+        $this->in_book = (bool) auth()->user()->profile?->in_book;
+        $this->brief = (string) auth()->user()->profile?->brief;
         $this->openDraft();
     }
 
@@ -150,6 +157,15 @@ class MyPage extends Component
         }
         $user->refresh();
         $this->say(__('Your picture is saved.'));
+    }
+
+    public function saveBook(): void
+    {
+        $this->brief = trim($this->brief);
+        $this->validate(['in_book' => 'boolean', 'brief' => 'nullable|string|max:160']);
+        Profile::updateOrCreate(['user_id' => auth()->id()], ['in_book' => $this->in_book, 'brief' => $this->brief ?: null]);
+        auth()->user()->refresh();
+        $this->say($this->in_book ? __('You are in the next family book that is made.') : __('Your picture and words stay out of the family book.'));
     }
 
     public function removePicture(): void

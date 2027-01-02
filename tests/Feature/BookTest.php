@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Livewire\Admin\Books;
 use App\Livewire\Admin\HistoryEditor;
+use App\Livewire\MyPage;
+use App\Livewire\Question;
 use App\Models\BookOrder;
 use App\Models\Marriage;
 use App\Models\ParentLink;
@@ -13,13 +15,17 @@ use App\Models\User;
 use App\Notifications\FamilyMail;
 use App\Support\History;
 use App\Support\Kinship;
+use App\Support\Pictures;
 use App\Support\Report\Book;
+use App\Support\Report\BookArt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -57,13 +63,14 @@ class BookTest extends TestCase
         $book = (new Book(app(Kinship::class), $head))->contents();
         $this->assertSame(['Audu'], $book['intro']['line']);
         $this->assertSame([5, 3], [$book['intro']['names'], $book['intro']['generations']]);
-        $this->assertSame(['', '1', '2'], array_column($book['families'], 'number'));
-        $this->assertSame(['Asabe'], $book['families'][0]['spouses']);
-        $this->assertSame(['Ladi (2)'], $book['families'][1]['spouses']);
-        $this->assertSame(['1.1', '1.2'], array_column($book['families'][1]['children'], 'number'));
-        $this->assertSame('Mother: Ladi', $book['families'][1]['children'][0]['other']);
-        $this->assertSame(['1.1'], array_column($book['families'][2]['children'], 'number'), 'a child of cousins has one number');
-        $this->assertSame([['Bala', '1'], ['Kande', '1.1'], ['Ladi', '2']], $book['index']);
+        $families = array_merge(...array_column($book['chapters'], 'families'));
+        $this->assertSame(['', '1', '2'], array_column($families, 'number'));
+        $this->assertSame(['Asabe'], $families[0]['spouses']);
+        $this->assertSame(['Ladi (2)'], $families[1]['spouses']);
+        $this->assertSame(['1.1', '1.2'], array_column($families[1]['children'], 'number'));
+        $this->assertSame('Mother: Ladi', $families[1]['children'][0]['other']);
+        $this->assertSame(['1.1'], array_column($families[2]['children'], 'number'), 'a child of cousins has one number');
+        $this->assertSame([['Bala', '1', 'B'], ['Kande', '1.1', 'K'], ['Ladi', '2', 'L']], $book['index']);
         // Even for an administrator, who sees the name on the site.
         $this->assertStringNotContainsString('Sirri', json_encode($book));
 
@@ -220,6 +227,63 @@ class BookTest extends TestCase
         foreach (['Our story', 'How it began', 'Audu ya zo.', 'أَوْدُ'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
-        $this->assertLessThan(strpos($html, 'How to read this book'), strpos($html, 'أَوْدُ'));
+        $this->assertLessThan(strrpos($html, 'The house in numbers'), strpos($html, 'أَوْدُ'));
+    }
+
+    public function test_a_face_is_only_printed_after_its_owner_agreed(): void
+    {
+        [$user, $old, $branch, $house] = $this->family();
+        $user->forceFill(['person_id' => $house->id])->save();
+        $file = Pictures::path('test-'.Str::random(12).'.jpg');
+        File::ensureDirectoryExists(dirname($file), 0700);
+        imagejpeg(imagecreatetruecolor(20, 20), $file);
+        $user->profile()->create(['picture' => basename($file), 'audiences' => ['picture' => 'members']]);
+        $faces = fn () => (new Book(app(Kinship::class), $old))->contents()['portraits'];
+
+        try {
+            $this->assertSame([], $faces(), 'nobody is in the book without saying yes');
+            $question = Livewire::actingAs($user->fresh())->test(Question::class)->assertSee('Yes, print it');
+            $question->call('later')->assertDontSee('Yes, print it');
+            session()->forget('later.book');
+            Livewire::actingAs($user->fresh())->test(Question::class)->call('book', true)->assertDontSee('Yes, print it');
+            Livewire::actingAs($user->fresh())->test(MyPage::class)->assertSet('in_book', true)->set('brief', str_repeat('a', 161))->call('saveBook')->assertHasErrors('brief')
+                ->set('brief', 'Teacher')->call('saveBook')->assertHasNoErrors();
+            $this->assertSame('Teacher', $faces()[0]['brief']);
+            $this->assertStringStartsWith('data:image/jpeg', $faces()[0]['face']);
+
+            // The picture follows who may see it, and a hidden name takes everything out.
+            $user->profile()->update(['audiences' => json_encode(['picture' => 'close'])]);
+            $this->assertNull($faces()[0]['face']);
+            $house->update(['name_hidden' => true]);
+            $this->assertSame([], $faces());
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function test_the_summary_counts_the_house_and_shows_what_deserves_a_second_look(): void
+    {
+        [, $old, $branch] = $this->family();
+        foreach (range(20, 25) as $n) {
+            $this->person($n, $n < 22 ? 'Sani' : 'Son '.$n, 'm', $branch);
+        }
+        app(Kinship::class)->forget();
+        $book = (new Book(app(Kinship::class), $old))->contents();
+        $this->assertSame([11, 4], [$book['summary']['tiles'][0][1], $book['summary']['tiles'][1][1]]);
+        $this->assertSame([9, 1], array_column($book['limbs'], 'count'));
+        $checks = array_column($book['summary']['checks'], null, 'title');
+        $this->assertSame([['Sani', '1.2'], ['Sani', '1.3']], $checks['The same name twice among the children of one person']['people']);
+        $this->assertArrayHasKey('The mother is not recorded', $checks);
+        $this->assertArrayNotHasKey('Very many children for one person', $checks);
+    }
+
+    public function test_the_tree_has_one_leaf_for_each_person_however_big_the_house_is(): void
+    {
+        foreach ([[[1 => 1]], array_fill(0, 24, [1 => 1, 2 => 6, 3 => 90]), [[1 => 1, 2 => 17, 3 => 1800], [1 => 1]]] as $limbs) {
+            $tree = BookArt::tree($limbs, false);
+            $leaves = preg_match_all('/<path d="(M[^"]+)" fill="(?:'.implode('|', BookArt::GENERATIONS).')"/', $tree['shapes'], $found) ? substr_count(implode('', $found[1]), 'M') : 0;
+            $this->assertSame(array_sum(array_map(array_sum(...), $limbs)), $leaves);
+            $this->assertCount(count($limbs), $tree['places']);
+        }
     }
 }
