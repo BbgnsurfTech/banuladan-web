@@ -324,7 +324,7 @@ class HowTo
                 __('Press {Show in the tree} on their page to see the family around them.'),
                 __('Press {How are we related?} to see the line between the two of you.'),
                 __('The answer gives the family word first, and the exact term below it.'),
-            ]],
+            ], 'note' => __('On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.')],
             ...config('family.through') ? ['through' => ['title' => __('See who belongs through the father or the mother'), 'page' => 'people', 'steps' => [
                 __('Open {Names} and choose under {Belongs to the family}: {Through the father}, {Through the mother} or {Not known yet}.'),
                 __('In {Family tree}, a half-filled mark and a softer colour show who belongs through the mother. Their own page says through whom, and who the father is.'),

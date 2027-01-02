@@ -2552,5 +2552,9 @@
     "When you speak, the sound goes to the same service, which writes it down. It is not kept on this site. Each time counts as one question of the day.": "Idan ka yi magana, ana aika muryar zuwa wannan kamfanin, wanda yake rubuta ta. Ba a ajiye ta a wannan shafi. Kowane lokaci ana ƙirga shi a matsayin tambaya ɗaya ta yau.",
     "Open {Ask :helper} and type your question in Hausa, English or Ajami. If the page shows {Speak}, you can also say it. Add the name of the father, so that the right person is found.": "Buɗe {Ask :helper} ka rubuta tambayarka da Hausa, Turanci ko Ajami. Idan shafin ya nuna {Speak}, za ka iya faɗa ma. Ƙara sunan uba, domin a sami mutumin da ya dace.",
     "If you spoke, press {I have finished} and check the words, above all the names. Then press the arrow. The page shows what it is looking up, and then the answer appears.": "Idan ka yi magana, danna {I have finished} ka duba kalmomin, musamman sunayen. Sannan ka danna kibiyar. Shafin yana nuna abin da yake nema, sannan amsar ta bayyana.",
-    "What you speak on the page Ask becomes text, and the sound is not kept on this site.": "Abin da ka faɗa a shafin Tambaya yana zama rubutu, kuma ba a ajiye muryar a wannan shafi."
+    "What you speak on the page Ask becomes text, and the sound is not kept on this site.": "Abin da ka faɗa a shafin Tambaya yana zama rubutu, kuma ba a ajiye muryar a wannan shafi.",
+    "Show all :count": "Nuna duka :count",
+    "Show in one row": "Nuna a layi ɗaya",
+    "Press a face to see the children, and slide a row sideways to see everyone in it. The number is how many children are recorded. Without a number, pressing opens the page of that person.": "Taɓa fuska domin ganin 'ya'yan mutum. Ja layi gefe domin ganin kowa a ciki. Lambar ita ce yawan 'ya'ya da aka rubuta. Idan babu lamba, za a buɗe shafin mutumin.",
+    "On a phone the tree has a row of faces for each generation. Press a face to see the children in the row below.": "A waya, bishiyar tana da layin fuskoki na kowane ƙarni. Taɓa fuska domin ganin 'ya'ya a layin ƙasa."
 }

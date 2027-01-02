@@ -132,6 +132,8 @@ Long forms save themselves as a draft while someone types (`KeepsDraft`, `<x-dra
 
 Members write their own work, education and skills on My page (`MyWork`, `Talent`), and find each other by them at `/skills`. Each entry has its own audience, and `Talent::seenBy()` is the one place that decides who reads it. An administrator can switch it off under Site settings.
 
+The tree (`/tree`, `FamilyTree`) opens one path of names, a generation at a time. On a wide screen each generation is a column (`<x-node>`), and on a phone a row of faces that slides sideways (`<x-tree-face>`). Both show `<x-avatar>`: the picture when this reader may see it (`Pictures::of`), and otherwise a drawn man, woman or plain figure. A hidden name always gets the plain figure.
+
 `Kinship::through()` says whether someone belongs to the family through the father or through the mother, for the mark in the tree, the line on a person's page and the filter on Names. It works this out from the recorded parents and never guesses: without a recorded father it says so. A daughter's descendants keep the label. Custodians fill in a missing father for all children of one mother at `/fathers`. An administrator can switch the label off under Site settings. It describes the line only, so never use it to decide what someone may do.
 
 The records office (`/records`) holds the questions that the record cannot answer itself: `RecordQuestion` and `RecordAnswer`. Members answer, and those who decide on the record read the answers and settle the question. A list of questions comes in as a private CSV under Administration (`QuestionList`), with record numbers in braces in place of names, so no names are in the code and hidden names stay hidden.
