@@ -3,9 +3,7 @@
         <form method="post" action="{{ route('two-factor.login.store') }}" class="space-y-5" x-show="! lost">
             @csrf
             <p>{{ __('Open the app on your phone that makes the codes, and type the code for :family.', ['family' => config('family.name')]) }}</p>
-            <div><label for="code" class="mb-1 block font-semibold">{{ __('Code with six numbers') }}</label>
-                <input id="code" name="code" class="field" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required autofocus x-on:change="$el.value = $el.value.replace(/\D/g, '')">
-                @error('code') <p class="error" role="alert">{{ __('This code is not right. Wait for the next one, and check that the clock of your phone is right.') }}</p> @enderror</div>
+            <x-code :label="__('Code with six numbers')" :problem="__('This code is not right. Wait for the next one, and check that the clock of your phone is right.')" autofocus />
             <button class="button">{{ __('Sign in') }}</button>
         </form>
         <form method="post" action="{{ route('two-factor.login.store') }}" class="space-y-5" x-show="lost" x-cloak>

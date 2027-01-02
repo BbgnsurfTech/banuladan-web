@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Parts;
 use App\Livewire\EditPost;
 use App\Livewire\News;
 use App\Livewire\ShowPost;
@@ -196,7 +196,7 @@ class NewsTest extends TestCase
         $post = $this->share();
         $admin = User::factory()->create(['role' => Role::Admin]);
         $this->actingAs($this->reader)->get('/')->assertOk()->assertSee('A wedding');
-        Livewire::actingAs($admin)->test(Site::class)->assertSet('news', true)->set('news', false)->call('save')->assertHasNoErrors();
+        Livewire::actingAs($admin)->test(Parts::class)->assertSet('news', true)->set('news', false)->call('save')->assertHasNoErrors();
         config(['family.news' => false]);
         foreach (['/news', '/news/new', "/news/$post->id"] as $url) {
             $this->actingAs($this->reader)->get($url)->assertNotFound();

@@ -229,7 +229,7 @@ class HowTo
                 __('No codes either? Call them yourself, on a number you know, to be sure that it is them.'),
                 __('Find them in {Access and custodians} and press {Switch off their two-step sign-in}. Their password is then enough, and they can switch it on with the new phone.'),
                 __('If that phone had a passkey, ask them to remove it on {My page}, under {Passkeys}.'),
-                __('Under {Site settings} you can say who must use two-step sign-in. Switch it on for your own account first.'),
+                __('Under {Joining and privacy} you can say who must use two-step sign-in. Switch it on for your own account first.'),
             ], 'note' => __('If you are the only administrator and lost your phone and your codes, open the terminal in cPanel, go to the folder of the site and type: php artisan family:two-step-off your@email')],
             'paid-books' => ['title' => __('Let members pay for a family book'), 'page' => 'admin.books', 'steps' => [
                 __('Open {Paid family books}. Write what a book costs and for how many days it can be downloaded, and press {Save}.'),

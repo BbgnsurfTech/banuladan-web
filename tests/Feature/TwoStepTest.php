@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Livewire\Admin\Access;
-use App\Livewire\Admin\Site;
+use App\Livewire\Admin\Joining;
 use App\Livewire\TwoStep;
 use App\Models\User;
 use App\Notifications\FamilyMail;
@@ -80,7 +80,7 @@ class TwoStepTest extends TestCase
         $this->post('/login', ['email' => $this->user->email, 'password' => 'password'])->assertRedirect('/two-factor-challenge');
         $this->assertGuest();
         $this->get('/people')->assertRedirect('/login');
-        $this->get('/two-factor-challenge')->assertOk()->assertSee('Your second step');
+        $this->get('/two-factor-challenge')->assertOk()->assertSee('Your second step')->assertSee('autocomplete="one-time-code"', false)->assertSee('name="recovery_code"', false);
         $this->post('/two-factor-challenge', ['code' => '123'])->assertRedirect('/two-factor-challenge')->assertSessionHasErrors('code');
         $this->assertGuest();
         $this->post('/two-factor-challenge', ['code' => $this->code($this->user)])->assertRedirect('/people');
@@ -101,10 +101,10 @@ class TwoStepTest extends TestCase
     public function test_an_administrator_can_ask_for_it_but_only_after_switching_it_on(): void
     {
         $admin = $this->member(Role::Admin);
-        $site = Livewire::actingAs($admin)->test(Site::class)->set('two_step', 'deciders')->call('save')->assertHasErrors('two_step');
+        $site = Livewire::actingAs($admin)->test(Joining::class)->set('two_step', 'deciders')->call('save')->assertHasErrors('two_step');
         $this->switchOn($admin);
         $this->actingAs($admin->fresh());
-        Livewire::test(Site::class)->set('two_step', 'deciders')->call('save')->assertHasNoErrors();
+        Livewire::test(Joining::class)->set('two_step', 'deciders')->call('save')->assertHasNoErrors();
 
         $this->get('/people')->assertOk();
         $this->actingAs($this->member(Role::Member))->get('/people')->assertOk();
@@ -135,6 +135,16 @@ class TwoStepTest extends TestCase
         $page->set('password', 'password')->call('newCodes')->assertCount('codes', 8);
         $page->set('password', 'password')->call('stop')->assertHasNoErrors();
         $this->assertNull($this->user->fresh()->two_factor_secret);
+    }
+
+    public function test_every_password_can_be_shown(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('aria-label="Show password"', false)->assertSee('autocomplete="current-password"', false);
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getFilename() !== 'password.blade.php') {
+                $this->assertDoesNotMatchRegularExpression('/<input[^>]*type="password"/', file_get_contents($file), $file->getFilename().' needs <x-password>');
+            }
+        }
     }
 
     public function test_someone_who_waits_has_no_such_page(): void

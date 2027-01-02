@@ -20,7 +20,7 @@ class Device extends Model
 
     protected function casts(): array
     {
-        return ['address' => 'encrypted', 'keys' => 'encrypted:array'];
+        return ['address' => 'encrypted', 'keys' => 'encrypted:array', 'news_at' => 'datetime'];
     }
 
     public function user(): BelongsTo

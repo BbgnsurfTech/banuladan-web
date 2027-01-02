@@ -161,6 +161,57 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // The code of the second step (resources/views/components/code.blade.php). The boxes only show what stands in the field.
+    window.Alpine.data('sixNumbers', () => ({
+        value: '',
+        from: -1,
+        to: -1,
+        look() {
+            const field = this.$refs.field;
+            const active = document.activeElement === field;
+            this.value = field.value;
+            this.from = active ? Math.min(field.selectionStart, 5) : -1;
+            this.to = active ? Math.max(field.selectionEnd, this.from + 1) : -1;
+        },
+        here(i) {
+            return i >= this.from && i < this.to;
+        },
+        // Runs before Livewire reads the field. A number typed among six takes the place of the one after it.
+        tidy() {
+            const field = this.$refs.field;
+            const clean = (text) => text.replace(/\D/g, '');
+            const at = clean(field.value.slice(0, field.selectionStart)).length;
+            let text = clean(field.value);
+            if (text.length === 7) text = text.slice(0, at) + text.slice(at + 1);
+            text = text.slice(0, 6);
+            if (field.value !== text) {
+                field.value = text;
+                field.setSelectionRange(at, at);
+            }
+            this.look();
+        },
+        // A whole code replaces what is there, also when it is copied with a space or with words around it.
+        paste(event) {
+            const code = event.clipboardData?.getData('text').match(/(?<!\d)\d{3}[\s-]?\d{3}(?!\d)/)?.[0];
+            if (!code) return;
+            event.preventDefault();
+            this.$refs.field.value = code;
+            this.$refs.field.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        // Pressing a box chooses its number, so that the next one typed replaces it.
+        press(event) {
+            const field = this.$refs.field;
+            const box = field.getBoundingClientRect();
+            const i = Math.floor((event.clientX - box.left) / box.width * 6);
+            i < field.value.length ? field.setSelectionRange(i, i + 1) : field.setSelectionRange(6, 6);
+            this.look();
+        },
+        // A code that was sent and was wrong is replaced by typing the next one.
+        again() {
+            if (this.$refs.field.value.length === 6) this.$refs.field.select();
+            this.look();
+        },
+    }));
 
     // The bar at the top on a phone. It shows the title of the page once the title itself has scrolled away.
     window.Alpine.data('appBar', () => ({
@@ -617,10 +668,73 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // A form with a file, which is sent as soon as it is chosen. On a slow connection that takes a while, so the form
+    // shows how much has arrived. A press on the button is kept until the file is here. See <x-file> and <x-send>.
+    window.Alpine.data('upload', (name) => ({
+        sending: 0,
+        part: 0,
+        waiting: false,
+        here: false,
+        lost: false,
+        init() {
+            const form = this.$root;
+            const off = new AbortController();
+            this.off = () => off.abort();
+            const on = (event, what, capture = false) => form.addEventListener(event, what, { capture, signal: off.signal });
+            on('livewire-upload-start', () => {
+                this.sending++;
+                Object.assign(this, { part: 0, here: false, lost: false });
+            });
+            on('livewire-upload-progress', (event) => { this.part = event.detail.progress; });
+            on('livewire-upload-finish', () => this.end(true));
+            on('livewire-upload-error', () => this.end(false)); // the server says what is wrong with the file
+            on('livewire-upload-cancel', () => this.end(false));
+            on('submit', (event) => {
+                if (!this.sending) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                this.waiting = true;
+            }, true);
+            // Another file can be chosen once this one is here, or after "Cancel".
+            on('click', (event) => {
+                if (!this.sending || event.target.type !== 'file') return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+            // Without a connection Livewire would wait for the file for ever.
+            this.free = window.Livewire.interceptRequest(({ request, onError, onFailure }) => {
+                const ours = () => [...request.messages].some((message) => message.component.id === this.$wire.$id && [...message.actions].some((action) => ['_startUpload', '_finishUpload', '_uploadErrored'].includes(action.name)));
+                const lose = () => {
+                    if (!this.sending || !ours()) return;
+                    this.stop();
+                    this.lost = true;
+                };
+                onError(lose);
+                onFailure(lose);
+            });
+        },
+        destroy() {
+            this.off();
+            this.free();
+        },
+        stop() {
+            for (let left = this.sending; left > 0; left--) this.$wire.$cancelUpload(name);
+        },
+        end(here) {
+            this.sending = Math.max(0, this.sending - 1);
+            if (this.sending) return;
+            const go = here && this.waiting;
+            Object.assign(this, { here, waiting: false });
+            // Livewire first finishes the request that brought the file.
+            if (go) setTimeout(() => this.$root?.isConnected && this.$root.requestSubmit());
+        },
+    }));
+
     // A photo in a form. It is made smaller here and sent at once, and the form keeps it when it is saved.
     window.Alpine.data('photo', (name, longest = 1200) => ({
         preview: null,
         busy: false,
+        part: 0,
         wrong: false,
         async open(event) {
             const file = event.target.files[0];
@@ -628,6 +742,7 @@ document.addEventListener('alpine:init', () => {
             if (!file || this.busy) return;
             this.busy = true;
             this.wrong = false;
+            this.part = 0;
             this.$dispatch('photo-start');
             try {
                 const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -639,7 +754,7 @@ document.addEventListener('alpine:init', () => {
                 pen.imageSmoothingQuality = 'high';
                 pen.drawImage(image, 0, 0, canvas.width, canvas.height);
                 const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-                await new Promise((done, fail) => this.$wire.upload(name, new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                await new Promise((done, fail) => this.$wire.upload(name, new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail, (event) => { this.part = event.detail.progress; }));
                 this.preview = canvas.toDataURL('image/jpeg', 0.8);
             } catch {
                 this.wrong = true;
@@ -1010,6 +1125,7 @@ document.addEventListener('alpine:init', () => {
         y: 0.5,
         held: null,
         busy: false,
+        part: 0,
         wrong: false,
         async open(event) {
             const file = event.target.files[0];
@@ -1065,11 +1181,12 @@ document.addEventListener('alpine:init', () => {
         },
         async save() {
             this.busy = true;
+            this.part = 0;
             this.wrong = false;
             try {
                 if (this.photo) {
                     const blob = await new Promise((done) => this.$refs.canvas.toBlob(done, 'image/jpeg', 0.88));
-                    await new Promise((done, fail) => this.$wire.upload('picture', new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail));
+                    await new Promise((done, fail) => this.$wire.upload('picture', new File([blob], 'picture.jpg', { type: 'image/jpeg' }), done, fail, (event) => { this.part = event.detail.progress; }));
                 }
                 await this.$wire.savePicture();
                 if (!this.$root.querySelector('.error[role=alert]:not([x-show])')) this.stop();

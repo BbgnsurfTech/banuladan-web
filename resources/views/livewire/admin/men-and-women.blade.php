@@ -1,11 +1,7 @@
 <x-admin :title="__('Men and women')" :intro="__('Mark many people as men or women at once, so that the site can say uncle or aunt, son or daughter. Only people who are not marked yet are filled in.')" :$done :$problem>
-    <form wire:submit="check" class="panel max-w-2xl space-y-5">
-        <div>
-            <label for="file" class="mb-1 block font-semibold">{{ __('CSV file') }}</label>
-            <input id="file" type="file" accept=".csv,text/csv" class="field" wire:model="file">
-            @error('file') <p class="error" role="alert">{{ $message }}</p> @enderror
-        </div>
-        <button class="button" wire:loading.attr="disabled">{{ __('Check the file') }}</button>
+    <form wire:submit="check" x-data="upload('file')" class="panel max-w-2xl space-y-5">
+        <x-file :label="__('CSV file')" accept=".csv,text/csv" />
+        <x-send for="check">{{ __('Check the file') }}</x-send>
         <p class="text-soft">{{ __('The file needs the columns "record_no", "name" and "sex". Checking changes nothing.') }}</p>
     </form>
     @if ($result)

@@ -26,6 +26,10 @@ class Notifications extends Component
 
     public bool $push = true;
 
+    public string $quiet_from = '';
+
+    public string $quiet_to = '';
+
     public string $problem = '';
 
     private const EVENTS = ['join', 'suggestion', 'decision', 'market', 'guidance', 'backup_failed', 'update'];
@@ -36,14 +40,14 @@ class Notifications extends Component
             $this->events[$event] = (bool) config("family.notify.$event");
         }
         $this->roles = config('family.notify.join_roles');
-        $this->fill(['push' => (bool) config('family.push'), 'weekly' => (bool) config('family.weekly'), 'weekly_day' => (string) config('family.weekly_day'), 'weekly_hourly' => (string) config('family.weekly_hourly')]);
+        $this->fill(['push' => (bool) config('family.push'), 'quiet_from' => (string) config('family.push_quiet_from'), 'quiet_to' => (string) config('family.push_quiet_to'), 'weekly' => (bool) config('family.weekly'), 'weekly_day' => (string) config('family.weekly_day'), 'weekly_hourly' => (string) config('family.weekly_hourly')]);
     }
 
     public function save(): void
     {
         $this->validate(['events.*' => 'boolean', 'roles' => ($this->events['join'] ?? false) ? 'required|array' : 'array', 'roles.*' => 'in:custodian,elder,admin',
-            'push' => 'boolean', 'weekly' => 'boolean', 'weekly_day' => 'required|integer|between:0,6', 'weekly_hourly' => 'required|integer|between:4,1000']);
-        $values = ['family.notify.join_roles' => array_values($this->roles), 'family.push' => $this->push, 'family.weekly' => $this->weekly, 'family.weekly_day' => (int) $this->weekly_day, 'family.weekly_hourly' => (int) $this->weekly_hourly];
+            'push' => 'boolean', 'quiet_from' => 'required|integer|between:0,23', 'quiet_to' => 'required|integer|between:0,23', 'weekly' => 'boolean', 'weekly_day' => 'required|integer|between:0,6', 'weekly_hourly' => 'required|integer|between:4,1000']);
+        $values = ['family.notify.join_roles' => array_values($this->roles), 'family.push' => $this->push, 'family.push_quiet_from' => (int) $this->quiet_from, 'family.push_quiet_to' => (int) $this->quiet_to, 'family.weekly' => $this->weekly, 'family.weekly_day' => (int) $this->weekly_day, 'family.weekly_hourly' => (int) $this->weekly_hourly];
         foreach (self::EVENTS as $event) {
             $values["family.notify.$event"] = (bool) ($this->events[$event] ?? false);
         }
