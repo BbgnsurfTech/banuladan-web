@@ -18,6 +18,7 @@ class Upkeep
     public static function run(): void
     {
         // Before the pause of a quarter of an hour: what could not be sent at once should not wait that long.
+        rescue(fn () => Push::remind());
         rescue(fn () => Push::send(20));
         if (! Cache::add('upkeep', true, 900)) {
             return;

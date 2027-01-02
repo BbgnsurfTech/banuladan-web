@@ -16,6 +16,7 @@
     @if ($here || $others)
         <fieldset class="mt-4 border-t border-line pt-3"><legend class="sr-only">{{ __('What they are about') }}</legend>
             <p class="font-semibold" aria-hidden="true">{{ __('What they are about') }}</p>
+            @if ($quiet = App\Support\Push::quietHours()) <p class="text-soft">{{ __('At night (:hours) nothing comes. It waits until the morning.', ['hours' => $quiet]) }}</p> @endif
             @foreach ($choices as $kind) <x-tick :label="$kind->label()" :help="$kind->help()" wire:model.live="kinds.{{ $kind->value }}" /> @endforeach
         </fieldset>
     @endif

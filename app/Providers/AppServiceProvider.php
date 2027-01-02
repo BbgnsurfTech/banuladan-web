@@ -43,7 +43,11 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => app()->isProduction() ? Password::min(10)->uncompromised() : Password::min(8));
         URL::forceHttps(app()->isProduction());
         // The next reader of this phone must not get what is meant for the one who leaves.
-        Event::listen(fn (Logout $event) => $event->user instanceof User && Device::here($event->user)?->delete());
+        Event::listen(function (Logout $event) {
+            if ($event->user instanceof User) {
+                Device::here($event->user)?->delete();
+            }
+        });
         // Livewire checks these again on every action, not only when the page opens.
         Livewire::addPersistentMiddleware([MembersOnly::class, AdminsOnly::class]);
         ResetPassword::toMailUsing(fn ($user, string $token) => FamilyMail::message($user, [

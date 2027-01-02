@@ -42,9 +42,31 @@ class Push
     /** After so many hours it is no news any more. */
     private const HOURS = 24;
 
+    /** A phone gets one about Family life in so many hours. What comes in between waits, and becomes one notification. */
+    private const NEWS_HOURS = 2;
+
+    /** From this hour, in the family's time zone, members are reminded of what they come to tomorrow. */
+    private const REMIND_HOUR = 9;
+
     public static function on(): bool
     {
         return (bool) config('family.push');
+    }
+
+    /** Whether it is night for the family. Then everything waits until the morning. The same hour twice means that there is no night. */
+    public static function quiet(): bool
+    {
+        [$from, $to, $now] = [(int) config('family.push_quiet_from'), (int) config('family.push_quiet_to'), now(config('family.timezone'))->hour];
+
+        return $from <= $to ? $now >= $from && $now < $to : $now >= $from || $now < $to;
+    }
+
+    /** "22:00 - 07:00", or null without quiet hours. */
+    public static function quietHours(): ?string
+    {
+        [$from, $to] = [(int) config('family.push_quiet_from'), (int) config('family.push_quiet_to')];
+
+        return $from === $to ? null : sprintf('%02d:00 - %02d:00', $from, $to);
     }
 
     /** The public half of the key of this site. The pair is made the first time that someone needs it, and stands encrypted among the settings. */
@@ -97,7 +119,7 @@ class Push
      * @param  iterable<User>  $users
      * @param  Closure(): string  $text  built in the language of each reader. No names in it
      */
-    public static function tell(iterable $users, Note $kind, Closure $text, string $url): void
+    public static function tell(iterable $users, Note $kind, Closure $text, string $url, ?Post $post = null): void
     {
         if (! self::on()) {
             return;
@@ -108,10 +130,11 @@ class Push
         $path .= ($place = parse_url($url, PHP_URL_FRAGMENT)) ? "#$place" : '';
         $words = [];
         foreach ($users->keys()->chunk(500) as $some) {
-            $rows = Device::whereIn('user_id', $some)->get(['id', 'user_id'])->map(function (Device $device) use ($users, $text, $path, &$words) {
+            $rows = Device::whereIn('user_id', $some)->get(['id', 'user_id', 'news_at'])->map(function (Device $device) use ($users, $text, $path, $post, &$words) {
                 $locale = $users[$device->user_id]->preferredLocale();
 
-                return ['device_id' => $device->id, 'text' => $words[$locale] ??= (new self)->withLocale($locale, $text), 'path' => $path, 'due_at' => now(), 'created_at' => now()];
+                return ['device_id' => $device->id, 'text' => $words[$locale] ??= (new self)->withLocale($locale, $text), 'path' => $path, 'post_id' => $post?->id, 'created_at' => now(),
+                    'due_at' => $post && $device->news_at ? max(now(), $device->news_at->addHours(self::NEWS_HOURS)) : now()];
             });
             DB::table('phone_notes')->insert($rows->all());
         }
@@ -123,7 +146,25 @@ class Push
     {
         $readers = User::whereNotNull('approved_at')->whereKeyNot($post->user_id)->whereIn('id', Device::select('user_id'))->get();
         self::tell($post->for_house ? $readers->filter(fn (User $user) => $post->seenBy($user)) : $readers, Note::News,
-            fn () => __('There is something new in Family life.'), route('news.show', $post));
+            fn () => __('There is something new in Family life.'), route('news.show', $post), $post);
+    }
+
+    /** The day before, for those who said that they come. Once for each announcement, unless its day changes. */
+    public static function remind(): void
+    {
+        $now = now(config('family.timezone'));
+        if (! self::on() || ! config('family.news') || $now->hour < self::REMIND_HOUR) {
+            return;
+        }
+        $day = $now->copy()->addDay();
+        $posts = Post::where('replies', true)->whereNull('stopped_at')->whereNull('reminded_at')
+            ->whereBetween('starts_at', [$day->copy()->startOfDay()->utc(), $day->copy()->endOfDay()->utc()])->get();
+        foreach ($posts as $post) {
+            if (Post::whereKey($post->id)->whereNull('reminded_at')->update(['reminded_at' => now()])) {
+                $coming = User::whereIn('id', $post->answers()->where('coming', 'yes')->select('user_id'))->get()->filter(fn (User $user) => $user->isMember() && $post->seenBy($user));
+                self::tell($coming, Note::Reminder, fn () => __('Tomorrow is something that you said you would come to.'), route('news.show', $post));
+            }
+        }
     }
 
     /** After the page is answered, so that nobody waits for it. */
@@ -137,12 +178,13 @@ class Push
      */
     public static function send(int $seconds = 40): int
     {
-        if (! self::on()) {
+        if (! self::on() || self::quiet()) {
             return 0;
         }
 
         return (int) Cache::lock('push.send', $seconds + 60)->get(function () use ($seconds) {
             DB::table('phone_notes')->where('created_at', '<', now()->subHours(self::HOURS))->delete();
+            self::join();
             $until = microtime(true) + $seconds;
             $sent = 0;
             while (microtime(true) < $until) {
@@ -155,6 +197,34 @@ class Push
 
             return $sent;
         });
+    }
+
+    /** Before sending: leaves out what was read or taken away while it waited, and makes one of several that say the same on the same phone. */
+    private static function join(): void
+    {
+        $drop = fn (Collection $notes) => $notes->pluck('id')->chunk(500)->each(fn ($ids) => DB::table('phone_notes')->whereIn('id', $ids)->delete());
+        $notes = DB::table('phone_notes')->where('due_at', '<=', now())->orderBy('id')->get();
+        $posts = Post::findMany($notes->pluck('post_id')->filter()->unique())->keyBy('id');
+        $devices = $posts->isEmpty() ? collect() : Device::with('user')->findMany($notes->whereNotNull('post_id')->pluck('device_id')->unique())->keyBy('id');
+        $old = $notes->filter(function ($note) use ($posts, $devices) {
+            if (! $note->post_id) {
+                return false;
+            }
+            $user = $devices->get($note->device_id)?->user;
+
+            return ! $user || $user->news_seen_at?->gte($note->created_at) || ! $posts->get($note->post_id)?->seenBy($user);
+        });
+        $drop($old);
+
+        foreach ($notes->diffKeys($old)->groupBy(fn ($note) => $note->device_id.'|'.($note->post_id ? 'news' : $note->path.'|'.$note->text)) as $same) {
+            if ($same->count() > 1) {
+                $drop($same->slice(1));
+                if ($same[0]->post_id) {
+                    $text = (new self)->withLocale($devices[$same[0]->device_id]->user->preferredLocale(), fn () => __('There are several new things in Family life.'));
+                    DB::table('phone_notes')->where('id', $same[0]->id)->update(['text' => $text, 'path' => route('news', absolute: false)]);
+                }
+            }
+        }
     }
 
     /** One for the member who asks for it, at once. Says whether the service took it. */
@@ -175,6 +245,7 @@ class Push
             DB::table('phone_notes')->where('id', $note->id)->update(['tries' => $note->tries + 1, 'due_at' => now()->addMinutes(5 * 2 ** $note->tries)]);
         }
         $answers = self::deliver($open->map(fn ($note) => (object) ['device' => $devices[$note->device_id], 'text' => $note->text, 'path' => $note->path]));
+        Device::whereIn('id', $open->filter(fn ($note, int $at) => $note->post_id && $answers[$at])->pluck('device_id'))->update(['news_at' => now()]);
         $finished = $open->filter(fn ($note, int $at) => $answers[$at] !== null || $note->tries + 1 >= self::TRIES);
         DB::table('phone_notes')->whereIn('id', $finished->pluck('id'))->delete();
 
