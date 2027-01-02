@@ -219,11 +219,14 @@
     @keyframes app-pill { from { transform: scaleX(.5); opacity: .4; } }
     @keyframes app-page { from { opacity: 0; transform: translateY(10px); } }
 
+    /* As wide as --breakpoint-nav. */
+    @media (width < 78rem) {
+        body:has(.app-tabs) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+        body:has(.app-tabs) .menu { max-height: calc(100dvh - 8.25rem - env(safe-area-inset-bottom)); }
+    }
     @media (width < 64rem) {
         .app { overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
         .app body { background: light-dark(#eef5f3, #061a19); }
-        body:has(.app-tabs) { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
-        body:has(.app-tabs) .menu { max-height: calc(100dvh - 8.25rem - env(safe-area-inset-bottom)); }
         .app #page { animation: app-page .22s ease-out; }
         .app h1 { @apply text-3xl; }
         .app h2 { @apply text-xl; }
