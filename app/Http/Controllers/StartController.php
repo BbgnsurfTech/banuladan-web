@@ -8,7 +8,7 @@ use App\Support\Pages;
 use App\Support\Pictures;
 use Illuminate\Contracts\View\View;
 
-/** The two screens that only the installed app links to: its home, and everything that has no place in the bar at the bottom. */
+/** The two screens that only phones link to: its home, and everything that has no place in the bar at the bottom. */
 class StartController extends Controller
 {
     public function start(): View
