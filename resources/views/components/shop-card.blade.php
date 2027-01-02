@@ -1,6 +1,6 @@
 @props(['shop'])
 @php($seller = $shop->user)
-<a href="{{ route('market.show', $shop) }}" {{ $attributes->class('flex h-full flex-col overflow-hidden rounded-xl border-[1.5px] border-line bg-page hover:border-frame hover:bg-tint') }}>
+<a href="{{ route('market.show', $shop) }}" {{ $attributes->class('flex h-full flex-col overflow-hidden surface') }}>
     <x-shop-picture :name="$shop->name" :picture="$shop->picture ?? $shop->wares->firstWhere('picture')?->picture" class="aspect-4/3" />
     <span class="flex flex-1 flex-col p-4 wrap-anywhere">
         <span class="text-lg leading-snug font-semibold"><bdi>{{ $shop->name }}</bdi></span>

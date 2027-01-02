@@ -3,7 +3,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('news') }}">{{ __('Back to Family life') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ route('news') }}">{{ __('Back to Family life') }}</a></p>
         <p class="mt-2 font-semibold">{{ $post->kind->label() }}</p>
         <h1 class="mt-1 wrap-anywhere" dir="auto">{{ $words['title'] }}</h1>
         @if ($when = $post->whenText()) <p class="mt-3 text-lg"><bdi>{{ $when }}</bdi>@if ($post->place), <bdi>{{ $post->place }}</bdi>@endif</p>
@@ -17,11 +17,10 @@
         </div>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-10">
     @if ($post->stopped_at)
-        <div class="rounded-xl border-[1.5px] border-clay p-5">
+        <div class="card border-clay!">
             <p class="font-semibold">{{ __('This announcement was taken down. Relatives do not see it.') }}</p>
             <p class="mt-1">{{ __('The reason:') }} <bdi>{{ $post->stopped_because }}</bdi></p>
             @if ($own) <p class="mt-1">{{ __('Change what is wrong, then ask a custodian or administrator to put it back.') }}</p> @endif
@@ -57,7 +56,7 @@
         <ul class="mt-4 space-y-4">
             @foreach ($comments as $item)
                 @php($person = $item->user->person)
-                <li class="rounded-lg bg-tint p-4 wrap-anywhere" wire:key="comment-{{ $item->id }}">
+                <li class="rounded-2xl bg-tint p-4 wrap-anywhere" wire:key="comment-{{ $item->id }}">
                     <div class="flex items-start gap-3">
                         <x-face :name="$item->user->shownName()" :picture="$person ? app(App\Support\Pictures::class)->of($person) : null" />
                         <div class="min-w-0 flex-1">
@@ -89,7 +88,7 @@
                     <p class="font-semibold">{{ __('Are you coming?') }}</p>
                     <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('Are you coming?') }}">
                         @foreach (['yes' => __('Yes'), 'maybe' => __('Maybe'), 'no' => __('No')] as $value => $text)
-                            <button type="button" wire:click="answer('{{ $value }}')" aria-pressed="{{ $coming === $value ? 'true' : 'false' }}" class="min-h-11 cursor-pointer rounded-lg border-[1.5px] border-line px-5 font-semibold hover:bg-tint aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white">{{ $text }}</button>
+                            <button type="button" wire:click="answer('{{ $value }}')" aria-pressed="{{ $coming === $value ? 'true' : 'false' }}" class="option">{{ $text }}</button>
                         @endforeach
                     </div>
                     <x-input name="guests" type="number" min="0" max="50" :label="__('How many people come with you?')" wire:model="guests" />

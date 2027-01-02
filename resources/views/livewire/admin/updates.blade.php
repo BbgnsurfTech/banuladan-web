@@ -1,7 +1,7 @@
 <x-admin :title="__('Updates')" :intro="__('New versions come from GitHub, only after all their tests have passed.')" :$done :$problem>
     @if (($last['result'] ?? null) === 'done' && $last['version'] === $installed['version']) <p class="note mb-6 font-semibold">{{ __('Version :version is installed.', ['version' => $last['version']]) }}</p> @endif
     @if (($last['result'] ?? null) === 'undone')
-        <div class="mb-6 rounded-lg border-2 border-hot p-4"><p class="font-semibold">{{ __('Version :version could not be installed. The site is back on the version before, and the record is safe.', ['version' => $last['version']]) }}</p>
+        <div class="mb-6 card border-hot!"><p class="font-semibold">{{ __('Version :version could not be installed. The site is back on the version before, and the record is safe.', ['version' => $last['version']]) }}</p>
             <p class="mt-1 text-sm text-soft"><bdi lang="en">{{ $last['reason'] ?? '' }}</bdi></p></div>
     @endif
     <section class="panel" data-whole x-data="{ step: 0, async go() {

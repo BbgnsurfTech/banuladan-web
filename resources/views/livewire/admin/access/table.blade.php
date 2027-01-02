@@ -53,7 +53,7 @@
             @if ($joining === $user->id || $editing === $user->id)
                 <tr class="max-md:block" wire:key="open-{{ $user->id }}-{{ $joining ? 'join' : $part }}">
                     <td colspan="4" class="pb-5 max-md:block">
-                        <div class="rounded-lg bg-tint p-4 sm:p-5">
+                        <div class="rounded-2xl bg-tint p-4 sm:p-5">
                             @if ($joining === $user->id) @include('livewire.admin.access.join')
                             @elseif ($part === 'houses')
                                 @include('livewire.admin.access.houses')

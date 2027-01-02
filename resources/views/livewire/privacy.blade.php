@@ -6,7 +6,6 @@
         <p class="mt-5"><a class="button-light" href="#ask">{{ __('Ask for something') }}</a></p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <div class="grid gap-5 md:grid-cols-2 [&_li]:mt-2 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:ps-5">
         <section class="card">

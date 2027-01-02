@@ -3,12 +3,11 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $post ? route('news.show', $post) : route('news') }}">{{ $post ? __('See my announcement') : __('Back to Family life') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ $post ? route('news.show', $post) : route('news') }}">{{ $post ? __('See my announcement') : __('Back to Family life') }}</a></p>
         <h1 class="mt-2">{{ $post ? __('Change my announcement') : __('Share news') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Tell the family about a wedding, a naming ceremony or a loss, invite them to a gathering, or show an old photograph.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-3xl px-4 py-10">
     <x-draft-note :from="$draftFrom" class="mb-8" />
     <form wire:submit="save" class="space-y-8" x-data="{ sending: 0 }" @photo-start="sending++" @photo-end="sending--">
@@ -34,7 +33,7 @@
             <x-textarea :name="'texts.'.$first.'.text'" :label="__('What do you want to say?')" rows="7" wire:model="texts.{{ $first }}.text" maxlength="4000" />
             @foreach ($locales as $code => $locale)
                 @continue($code === $first)
-                <details class="rounded-lg border border-line px-4 py-2" wire:key="words-{{ $code }}" @if (implode('', $texts[$code]) !== '') open @endif>
+                <details class="rounded-xl border border-line px-4 py-2" wire:key="words-{{ $code }}" @if (implode('', $texts[$code]) !== '') open @endif>
                     <summary class="flex min-h-11 cursor-pointer items-center font-semibold">{{ __('Also in') }}&nbsp;<span lang="{{ $code }}" dir="{{ $locale['dir'] }}">{{ $locale['label'] }}</span></summary>
                     <div class="space-y-4 pb-3">
                         <x-input :name="'texts.'.$code.'.title'" :label="__('Title')" wire:model="texts.{{ $code }}.title" dir="auto" lang="{{ $code }}" maxlength="120" />

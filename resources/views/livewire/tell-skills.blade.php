@@ -1,4 +1,4 @@
-<form wire:submit="{{ $shown->isEmpty() ? 'read' : 'add' }}" class="mt-6 space-y-4 rounded-lg bg-tint p-4">
+<form wire:submit="{{ $shown->isEmpty() ? 'read' : 'add' }}" class="mt-6 space-y-4 rounded-2xl bg-tint p-4">
     <h3 class="text-xl font-semibold">{{ __('Tell it in your own words') }}</h3>
     <p>{{ __('Write what you do, what you studied and what you can do, in any language. :helper, the AI helper, puts it in the right places, and you choose what is saved.', ['helper' => App\Support\Assistant::name()]) }}</p>
     <x-draft-note :from="$draftFrom" class="bg-page!" />

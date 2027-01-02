@@ -1,18 +1,17 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $shop ? route('market.show', $shop) : route('market') }}">{{ $shop ? __('See my advert') : __('Back to the market') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ $shop ? route('market.show', $shop) : route('market') }}">{{ $shop ? __('See my advert') : __('Back to the market') }}</a></p>
         <h1 class="mt-2 wrap-anywhere">{{ $shop ? $shop->name : __('Place an advert') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ $shop ? __('Every change is in the market as soon as you save it.') : __('First tell your relatives about your business. After that you add your products and services, one by one.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-8">
     <p class="note empty:hidden">{{ $done }}</p>
     <x-draft-note :from="$draftFrom" />
     @if ($shop?->stopped_at)
-        <div class="rounded-xl border-[1.5px] border-clay p-5">
+        <div class="card border-clay!">
             <p class="font-semibold">{{ __('This advert was taken down. Members do not see it.') }}</p>
             <p class="mt-1">{{ __('The reason:') }} <bdi>{{ $shop->stopped_because }}</bdi></p>
             <p class="mt-1">{{ __('Change what is wrong, then ask a custodian or administrator to put it back.') }}</p>
@@ -45,7 +44,7 @@
             @if ($wares->isEmpty()) <p class="mt-2 text-soft">{{ __('Nothing yet. Add the first one below.') }}</p> @endif
             <ul class="mt-4 space-y-3">
                 @foreach ($wares as $item)
-                    <li class="flex items-center gap-4 rounded-xl border-[1.5px] border-line p-3 wrap-anywhere" wire:key="ware-{{ $item->id }}">
+                    <li class="flex items-center gap-4 rounded-xl border border-line p-3 wrap-anywhere" wire:key="ware-{{ $item->id }}">
                         <span class="w-20 flex-none"><x-shop-picture :name="$item->name" :picture="$item->picture" :size="App\Support\Pictures::LARGE" class="aspect-square rounded-lg text-3xl!" /></span>
                         <span class="min-w-0 flex-1"><span class="block font-semibold"><bdi>{{ $item->name }}</bdi></span>
                             <span class="block text-sm text-soft">{{ $item->kind === 'service' ? __('Service') : __('Product') }}@if ($item->price), <bdi>{{ $item->price }}</bdi>@endif</span>

@@ -1,12 +1,5 @@
 <div>
-<section class="hero">
-    <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('me') }}">{{ __('My page') }}</a></p>
-        <h1 class="mt-2">{{ __('Passkeys') }}</h1>
-        <p class="mt-3 max-w-2xl text-lg">{{ __('With a passkey you sign in the way you unlock your phone: with your fingerprint, your face or its code. There is nothing to type and nothing to remember.') }}</p>
-    </div>
-</section>
-<x-relief />
+<x-hero :title="__('Passkeys')" :intro="__('With a passkey you sign in the way you unlock your phone: with your fingerprint, your face or its code. There is nothing to type and nothing to remember.')" :back="[route('me'), __('My page')]" />
 <div class="mx-auto max-w-page px-4 py-10">
 <div class="max-w-2xl space-y-8">
     @if ($passkeys->isNotEmpty())
@@ -14,7 +7,7 @@
             <h2>{{ __('Your passkeys') }}</h2>
             <ul class="mt-4 space-y-3">
                 @foreach ($passkeys as $one)
-                    <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-tint p-4" wire:key="passkey-{{ $one->id }}">
+                    <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-tint p-4" wire:key="passkey-{{ $one->id }}">
                         <div class="min-w-0">
                             <p class="font-semibold wrap-anywhere"><bdi>{{ $one->name }}</bdi></p>
                             <p class="text-soft">@if ($one->authenticator) <bdi>{{ $one->authenticator }}</bdi>. @endif {{ __('Added on :date.', ['date' => $one->created_at->timezone(config('family.timezone'))->format('d/m/Y')]) }}
