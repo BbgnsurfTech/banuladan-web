@@ -174,6 +174,12 @@
         @endif
     </section>
 
+    <section class="card">
+        <h2>{{ __('Passkeys') }}</h2>
+        <p class="mt-2">{{ __('Sign in with your fingerprint, your face or the code of your phone, instead of your password.') }}</p>
+        <p class="mt-3"><a class="button-plain" href="{{ route('passkeys') }}">{{ auth()->user()->hasPasskeysEnabled() ? __('See your passkeys') : __('Add a passkey') }}</a></p>
+    </section>
+
     @if (App\Support\Push::on()) <livewire:phone-notes /> @endif
 
     @if (config('family.weekly'))
