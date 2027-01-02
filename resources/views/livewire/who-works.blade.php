@@ -5,12 +5,11 @@
         <p class="mt-3 max-w-2xl text-lg">{{ auth()->user()->overseesAll() ? __('What members answered when they were asked about work, so that the family can see where help is needed.') : __('What the members of the houses you look after answered when they were asked about work.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="{{ __('What to show') }}">
         @foreach ($tiles as $which => [$text, $many])
             <button type="button" wire:click="$set('show', '{{ $show === $which ? '' : $which }}')" aria-pressed="{{ $show === $which ? 'true' : 'false' }}"
-                class="cursor-pointer rounded-xl border-[1.5px] border-line bg-page p-4 text-start hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white">
+                class="cursor-pointer surface p-4 text-start aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white">
                 <span class="block font-display text-3xl font-bold">{{ number_format($many) }}</span><span class="block">{{ $text }}</span>
             </button>
         @endforeach
@@ -25,7 +24,7 @@
         <x-select name="show" :label="__('Show')" wire:model.live="show" :options="['' => __('Everyone'), 'working' => __('Have work'), 'not' => __('Have no work')] + collect(App\Enums\Employment::options())->map(fn ($text, $value) => $value === 'unsaid' ? __('Would rather not say') : $text)->all() + ['none' => __('No answer yet')]" />
     </div>
     <p class="mt-4 text-soft" role="status">{{ __('Names: :count', ['count' => number_format($members->total())]) }}</p>
-    @if ($members->isEmpty()) <p class="note mt-4 max-w-xl">{{ __('Nobody fits this.') }}</p> @endif
+    @if ($members->isEmpty()) <x-empty icon="employment" class="mt-4">{{ __('Nobody fits this.') }}</x-empty> @endif
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($members as $member)
             @php($answer = $member->profile?->employment)

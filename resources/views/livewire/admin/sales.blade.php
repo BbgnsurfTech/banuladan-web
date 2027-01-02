@@ -55,7 +55,7 @@
             <button class="button" wire:loading.attr="disabled">{{ __('Open the book for them') }}</button>
         </form>
     </details>
-    @if ($orders->isEmpty()) <p class="note mt-6 max-w-2xl">{{ __('Nobody has paid for a book yet.') }}</p> @endif
+    @if ($orders->isEmpty()) <x-empty icon="records" class="mt-6">{{ __('Nobody has paid for a book yet.') }}</x-empty> @endif
     <ul class="mt-6 divide-y divide-line border-y border-line">
         @foreach ($orders as $order)
             <li class="py-4" wire:key="order-{{ $order->id }}">

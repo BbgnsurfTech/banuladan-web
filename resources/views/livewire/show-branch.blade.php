@@ -2,7 +2,7 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches') }}">{{ __('All branches') }}</a>@foreach ($above as $head) <span aria-hidden="true" class="mx-1">/</span> <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches.show', $head) }}">{{ $head->displayName() }}</a>@endforeach</p>
+        <p class="app:hidden"><a class="back" href="{{ route('branches') }}">{{ __('All branches') }}</a>@foreach ($above as $head) <span aria-hidden="true" class="mx-1">/</span> <a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ route('branches.show', $head) }}">{{ $head->displayName() }}</a>@endforeach</p>
         <p class="mt-2 font-semibold">{{ $isBranch ? __('Branch of the family') : __('House in the family') }}</p>
         <h1 class="mt-1 wrap-anywhere">{{ __('The house of :name', ['name' => $name]) }}</h1>
         @if ($latin = $person->latinName()) <span class="latin text-white!">{{ $latin }}</span> @endif
@@ -13,7 +13,6 @@
         </div>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto grid max-w-page items-start gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
 <div class="min-w-0 space-y-12">
     <section>
@@ -22,7 +21,7 @@
             @foreach ($children as $child)
                 <li wire:key="child-{{ $child->id }}">
                     @if ($child->children_count && ! $child->concealed())
-                        <a href="{{ route('branches.show', $child) }}" class="flex h-full flex-col rounded-xl border-[1.5px] border-line bg-page px-4 py-3 hover:border-frame hover:bg-tint">
+                        <a href="{{ route('branches.show', $child) }}" class="flex h-full flex-col surface px-4 py-3">
                             <span class="font-semibold wrap-anywhere">{{ $child->displayName() }}</span>
                             @if ($latin = $child->latinName()) <span class="latin">{{ $latin }}</span> @endif
                             <span class="text-sm text-soft">{{ __('Names in this house: :count', ['count' => number_format($sizes($child))]) }}</span>

@@ -7,7 +7,7 @@
     </form>
     <form wire:submit="save">
         <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('Language of the texts') }}">
-            @foreach (config('family.locales') as $code => $locale) <button type="button" lang="{{ $code }}" wire:click="$set('lang', '{{ $code }}')" aria-pressed="{{ $lang === $code ? 'true' : 'false' }}" class="{{ $lang === $code ? 'button' : 'button-plain' }}">{{ $locale['label'] }}</button> @endforeach
+            @foreach (config('family.locales') as $code => $locale) <button type="button" lang="{{ $code }}" wire:click="$set('lang', '{{ $code }}')" aria-pressed="{{ $lang === $code ? 'true' : 'false' }}" class="option">{{ $locale['label'] }}</button> @endforeach
         </div>
         @if (in_array($lang, $missing, true)) <p class="note mb-4 max-w-2xl">{{ __('There is no history in this language yet, so the book leaves it out.') }}</p> @endif
         @php($dir = config("family.locales.$lang.dir"))

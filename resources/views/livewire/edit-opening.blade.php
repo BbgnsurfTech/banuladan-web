@@ -1,12 +1,11 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $opening ? route('opportunities.show', $opening) : route('opportunities') }}">{{ $opening ? __('Back') : __('Back to the opportunities') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ $opening ? route('opportunities.show', $opening) : route('opportunities') }}">{{ $opening ? __('Back') : __('Back to the opportunities') }}</a></p>
         <h1 class="mt-2 wrap-anywhere">{{ $opening ? __('Change this opportunity') : __('Share an opportunity') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Every member can read it. Share only what you believe is real, and never something that asks for money first.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <form wire:submit="save" class="panel max-w-2xl space-y-5">
         <x-draft-note :from="$draftFrom" />

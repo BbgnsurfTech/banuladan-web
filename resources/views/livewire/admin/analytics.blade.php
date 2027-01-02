@@ -32,7 +32,7 @@
             @if ($section['tiles'])
                 <dl class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                     @foreach ($section['tiles'] as [$text, $value])
-                        <div class="flex flex-col-reverse justify-end rounded-xl border-t-4 border-clay bg-tint p-4"><dt class="leading-snug">{{ $text }}</dt><dd class="text-3xl font-semibold">{{ $value }}</dd></div>
+                        <div class="flex flex-col-reverse justify-end card p-4! sm:p-5!"><dt class="leading-snug">{{ $text }}</dt><dd class="font-display text-4xl font-bold">{{ $value }}</dd></div>
                     @endforeach
                 </dl>
             @endif

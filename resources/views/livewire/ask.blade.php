@@ -72,7 +72,7 @@
         </div>
     </div>
 
-    <div class="sticky bottom-0 z-10 border-t border-line bg-page px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="sticky bottom-0 z-10 border-t border-line bg-canvas px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <form class="mx-auto max-w-3xl" x-on:submit.prevent="state === 'empty' && $dispatch('chat-send')" @helper-closed.window="state === 'recording' && cancel()"
             x-data="@if ($hears) dictation(@js(route('voices.part', 'TOKEN')), {{ App\Support\SpokenQuestion::LONGEST }}, @js($says)) @else { state: 'empty', can: false, wrong: '' } @endif">
             <label for="{{ $field }}" class="sr-only">{{ __('Your question') }}</label>
@@ -101,7 +101,7 @@
         </form>
     </div>
 
-    <dialog x-ref="about" wire:ignore class="m-auto max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border-t-[6px] border-clay bg-page p-6 text-ink shadow-2xl backdrop:bg-black/40" aria-labelledby="about-title" x-on:click="$event.target === $el && $el.close()">
+    <dialog x-ref="about" wire:ignore class="m-auto max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl bg-page p-6 text-ink shadow-2xl backdrop:bg-black/40" aria-labelledby="about-title" x-on:click="$event.target === $el && $el.close()">
         <h2 id="about-title" tabindex="-1" autofocus class="outline-none">{{ __('About :helper', ['helper' => $helper]) }}</h2>
         <div class="mt-3 space-y-3">
             <p>{{ __(':helper is the AI helper of this site, not a relative. Ask in Hausa, English or Ajami. The site works out every relationship from the family record, and :helper puts the answer into words.', ['helper' => $helper]) }}</p>

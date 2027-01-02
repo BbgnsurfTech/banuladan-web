@@ -8,13 +8,12 @@
         <p class="mt-3 max-w-2xl text-lg">{{ __('What should this site do, or do better? Say it here. Everyone sees the suggestions, and can say that they want the same.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <form wire:submit="send" class="panel max-w-3xl space-y-5">
         <h2>{{ __('Your suggestion') }}</h2>
         <x-draft-note :from="$draftFrom" />
         @if ($hears)
-            <div class="space-y-3 rounded-xl bg-tint p-4" x-data="dictation(@js(route('voices.part', 'TOKEN')), {{ App\Support\IdeaHelp::LONGEST }}, @js($says))">
+            <div class="space-y-3 rounded-2xl bg-tint p-4" x-data="dictation(@js(route('voices.part', 'TOKEN')), {{ App\Support\IdeaHelp::LONGEST }}, @js($says))">
                 <p class="font-semibold">{{ __('Say it, and :helper writes it down', ['helper' => $helper]) }}</p>
                 <div x-show="state === 'empty'" class="space-y-2">
                     <button type="button" class="button" x-show="can" x-on:click="record"><svg viewBox="0 0 24 24" class="me-2 size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>{{ __('Speak') }}</button>
@@ -47,10 +46,10 @@
     </div>
     <div class="chips mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('What to show') }}">
         @foreach ($counts as $which => [$words, $many])
-            <button type="button" class="min-h-11 cursor-pointer rounded-lg border-[1.5px] border-line px-4 font-semibold hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="show('{{ $which }}')" aria-pressed="{{ $list === $which ? 'true' : 'false' }}">{{ $words }} ({{ number_format($many) }})</button>
+            <button type="button" class="option" wire:click="show('{{ $which }}')" aria-pressed="{{ $list === $which ? 'true' : 'false' }}">{{ $words }} ({{ number_format($many) }})</button>
         @endforeach
     </div>
-    @if ($ideas->isEmpty()) <p class="note mt-6 max-w-xl">{{ __('There is no suggestion here yet.') }}</p> @endif
+    @if ($ideas->isEmpty()) <x-empty icon="ideas" class="mt-6">{{ __('There is no suggestion here yet.') }}</x-empty> @endif
     <ul class="mt-6 max-w-3xl space-y-5">
         @foreach ($ideas as $idea)
             @php($own = $idea->user_id === auth()->id())
@@ -65,7 +64,7 @@
                     <div class="mt-4 border-s-4 border-clay ps-4"><p class="font-semibold">{{ __('Answer of the administrators') }}</p><p class="whitespace-pre-line wrap-anywhere" dir="auto">{{ $idea->answer }}</p></div>
                 @endif
                 <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    @if (! $own) <button type="button" class="min-h-11 cursor-pointer rounded-lg border border-soft px-4 font-semibold text-link hover:bg-tint aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="want({{ $idea->id }})" aria-pressed="{{ $idea->wanted ? 'true' : 'false' }}">{{ __('I want this too') }}<span class="sr-only">: {{ $idea->title }}</span></button> @endif
+                    @if (! $own) <button type="button" class="option" wire:click="want({{ $idea->id }})" aria-pressed="{{ $idea->wanted ? 'true' : 'false' }}">{{ __('I want this too') }}<span class="sr-only">: {{ $idea->title }}</span></button> @endif
                     <span>{{ __('Wanted by: :count', ['count' => number_format($idea->supporters_count + 1)]) }}</span>
                     @if ($admin && $answering !== $idea->id) <button type="button" class="link min-h-11 cursor-pointer" wire:click="startAnswer({{ $idea->id }})">{{ __('Answer') }}<span class="sr-only">: {{ $idea->title }}</span></button> @endif
                     @if ($own || $admin) <button type="button" class="link min-h-11 cursor-pointer" wire:click="remove({{ $idea->id }})" wire:confirm="{{ __('Delete this suggestion?') }}">{{ __('Delete') }}<span class="sr-only">: {{ $idea->title }}</span></button> @endif

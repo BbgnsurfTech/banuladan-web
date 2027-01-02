@@ -8,7 +8,6 @@
         <a class="button flex-none self-start md:self-auto" href="{{ route('me') }}#work">{{ $mine ? __('Change what I wrote') : __('Add what I do') }}</a>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     @if ($ai)
         <form wire:submit="help" class="panel mb-8 max-w-3xl space-y-4">
@@ -29,7 +28,7 @@
 
     <div class="chips mt-4 flex flex-wrap gap-2" role="group" aria-label="{{ __('What to show') }}">
         @foreach (['people' => __('People'), 'places' => __('Workplaces'), 'skills' => __('Skills and professions')] as $which => $text)
-            <button type="button" class="min-h-11 cursor-pointer rounded-lg border-[1.5px] border-line px-4 font-semibold hover:border-frame aria-pressed:border-teal aria-pressed:bg-teal aria-pressed:text-white" wire:click="show('{{ $which }}')" aria-pressed="{{ $shown === $which ? 'true' : 'false' }}">{{ $text }}</button>
+            <button type="button" class="option" wire:click="show('{{ $which }}')" aria-pressed="{{ $shown === $which ? 'true' : 'false' }}">{{ $text }}</button>
         @endforeach
     </div>
 
@@ -45,13 +44,13 @@
         @endif
         <p class="mt-5 text-soft" role="status">{{ __('People: :count', ['count' => number_format($people->total())]) }}</p>
         @if ($people->isEmpty())
-            <p class="note mt-4 max-w-xl">{{ $wanted ? __('Nobody who fits has written about it yet. Describe it in other words, or ask in Family life.') : ($filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.')) }}</p>
+            <x-empty icon="skills" class="mt-4">{{ $wanted ? __('Nobody who fits has written about it yet. Describe it in other words, or ask in Family life.') : ($filtered ? __('Nobody like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.')) }}</x-empty>
         @endif
         <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($people as $user)
                 @php($all = $talents[$user->id] ?? collect())
                 <li wire:key="{{ $user->id }}">
-                    <a href="{{ route('people.show', $user->person) }}" class="flex h-full flex-col rounded-xl border-[1.5px] border-line bg-page p-4 hover:border-frame hover:bg-tint">
+                    <a href="{{ route('people.show', $user->person) }}" class="flex h-full flex-col surface p-4">
                         <span class="flex items-center gap-3">
                             <x-face :name="$user->person->displayName()" :picture="app(App\Support\Pictures::class)->of($user->person)" />
                             <span class="min-w-0 wrap-anywhere"><span class="block text-lg leading-snug font-semibold"><bdi>{{ $user->person->displayName() }}</bdi></span>
@@ -74,7 +73,7 @@
         @endif
     @else
         <p class="mt-5 text-soft">{{ __('Choose one to see the people.') }}</p>
-        @if ($groups->isEmpty()) <p class="note mt-4 max-w-xl">{{ $filtered ? __('Nothing like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.') }}</p> @endif
+        @if ($groups->isEmpty()) <x-empty icon="skills" class="mt-4">{{ $filtered ? __('Nothing like that yet. Try another word, or choose All.') : __('Nobody has written anything yet. Be the first to add what you do.') }}</x-empty> @endif
         <ul class="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($groups as $group)
                 <li class="border-b border-line" wire:key="{{ $shown }}-{{ $group['key'] }}">

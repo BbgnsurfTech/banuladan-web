@@ -3,12 +3,11 @@
 <div>
 <section class="hero">
     <div class="mx-auto max-w-page px-4 py-8 md:py-12">
-        <p class="app:hidden"><a class="inline-flex min-h-11 items-center underline underline-offset-4" href="{{ $recording ? route('voices.show', $recording) : route('voices') }}">{{ $recording ? __('Back to the recording') : __('Back to the voices') }}</a></p>
+        <p class="app:hidden"><a class="back" href="{{ $recording ? route('voices.show', $recording) : route('voices') }}">{{ $recording ? __('Back to the recording') : __('Back to the voices') }}</a></p>
         <h1 class="mt-2">{{ $recording ? __('Change the recording') : __('Add a recording') }}</h1>
         <p class="mt-3 max-w-2xl text-lg">{{ __('Ask the elder first. Tell them who will hear it, and that it can be deleted whenever they want.') }}</p>
     </div>
 </section>
-<x-relief />
 <div class="mx-auto max-w-page px-4 py-10">
     <form wire:submit="save" class="max-w-3xl space-y-8" x-data="recorder(@js(route('voices.part', 'TOKEN')), @js(App\Support\Voices::largest()), @js($says))">
         <x-draft-note :from="$draftFrom" />
@@ -54,7 +53,7 @@
                 <x-input name="day" type="date" :label="__('Recorded on, if you know')" wire:model="day" />
             </div>
             <x-textarea name="about" :label="__('What is it about?')" rows="3" wire:model="about" maxlength="1000" />
-            <details class="rounded-lg border border-line px-4 py-2" wire:ignore.self @if ($words !== '') open @endif>
+            <details class="rounded-xl border border-line px-4 py-2" wire:ignore.self @if ($words !== '') open @endif>
                 <summary class="flex min-h-11 cursor-pointer items-center font-semibold">{{ __('Write down what is said, if you can') }}</summary>
                 <div class="pb-3"><x-textarea name="words" :label="__('What is said')" rows="8" wire:model="words" maxlength="20000" />
                     <p class="mt-2 text-soft">{{ __('Then those who cannot listen can read it, and the search finds it.') }}</p></div>
